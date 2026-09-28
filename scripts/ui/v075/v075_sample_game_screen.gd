@@ -42,6 +42,9 @@ const V075CardDefinitionRegistry := preload(
 const V075InteractiveCardFaceScene := preload(
 	"res://scenes/ui/v075/V075InteractiveCardFace.tscn"
 )
+const CENTRAL_PUBLIC_ACTION_SCENE := preload(
+	"res://scenes/ui/v075/V075PublicActionArrangement.tscn"
+)
 const PresentationReceiptIdentity := preload(
 	"res://scripts/v075/presentation/v075_presentation_receipt_identity_v2.gd"
 )
@@ -286,9 +289,9 @@ const COMBAT_MAP_DEFAULT_COLOR := Color("#74d9c6")
 @onready var _public_action_feed_panel: PanelContainer = %PublicActionFeedPanel
 @onready var _current_action_banner: Label = %CurrentActionBanner
 @onready var _public_action_feed: RichTextLabel = %PublicActionFeed
-@onready var _central_public_action_arrangement: Control = (
-	%CentralPublicActionArrangement
-)
+@onready var _central_public_action_arrangement: Control = get_node_or_null(
+	"RootMargin/Shell/TableArea/PlanetBoard/PlanetRows/PlanetStageViewport/CentralPublicActionArrangement"
+) as Control
 @onready var _current_action_panel: PanelContainer = %CurrentActionPanel
 @onready var _current_action_title: Label = %CurrentActionTitle
 @onready var _current_action_details: Label = %CurrentActionDetails
@@ -555,8 +558,30 @@ func _exit_tree() -> void:
 	_cancel_pending_final_settlement("TREE_EXIT")
 
 
+func _ensure_central_public_action_arrangement() -> void:
+	if is_instance_valid(_central_public_action_arrangement):
+		return
+	var stage := get_node_or_null(
+		"RootMargin/Shell/TableArea/PlanetBoard/PlanetRows/PlanetStageViewport"
+	) as Control
+	if stage == null:
+		push_error("V075 central public action stage is missing.")
+		return
+	var arrangement := CENTRAL_PUBLIC_ACTION_SCENE.instantiate() as Control
+	if arrangement == null:
+		push_error("V075 central public action scene could not be instantiated.")
+		return
+	arrangement.name = "CentralPublicActionArrangement"
+	stage.add_child(arrangement)
+	arrangement.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	arrangement.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	arrangement.z_index = 35
+	_central_public_action_arrangement = arrangement
+
+
 func _ready() -> void:
 	set_process_input(true)
+	_ensure_central_public_action_arrangement()
 	_configure_commodity_preview_dock()
 	if is_instance_valid(_combat_surface):
 		_combat_surface.connect(

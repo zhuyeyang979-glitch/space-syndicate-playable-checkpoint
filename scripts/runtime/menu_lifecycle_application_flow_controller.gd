@@ -70,9 +70,32 @@ var _menu_input_response_max_ms := 0.0
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
+	_bind_export_safe_menu_signals()
 	call_deferred("_propagate_presentation_settings_to_game_screen")
 	if open_root_on_ready:
 		call_deferred("open_root_menu")
+
+
+func _bind_export_safe_menu_signals() -> void:
+	var overlay := _menu_overlay()
+	if overlay != null:
+		_connect_menu_signal(overlay, &"continue_requested", &"close_to_table")
+		_connect_menu_signal(overlay, &"main_menu_requested", &"open_root_menu")
+		_connect_menu_signal(overlay, &"quick_nav_action_requested", &"_on_root_lobby_action_requested")
+	var screen := _game_screen()
+	if screen == null:
+		return
+	var button := screen.get_node_or_null(
+		"RootMargin/Shell/Header/HeaderMargin/HeaderRows/HeaderPrimaryRow/CommercialMenuButton"
+	) as BaseButton
+	if button != null:
+		_connect_menu_signal(button, &"pressed", &"open_pause_menu")
+
+
+func _connect_menu_signal(source: Object, signal_name: StringName, method_name: StringName) -> void:
+	var handler := Callable(self, method_name)
+	if source.has_signal(signal_name) and not source.is_connected(signal_name, handler):
+		source.connect(signal_name, handler)
 
 
 func prepare_application_page(_action_id: StringName) -> void:

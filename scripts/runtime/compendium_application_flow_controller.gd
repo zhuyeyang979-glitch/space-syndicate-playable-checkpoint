@@ -28,6 +28,23 @@ var _return_count := 0
 var _last_applied_revision := 0
 
 
+func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
+	var overlay := _menu_overlay()
+	if overlay == null:
+		return
+	_connect_overlay_signal(overlay, &"catalog_back_requested", &"back_from_catalog")
+	_connect_overlay_signal(overlay, &"catalog_step_requested", &"step_current_catalog")
+	_connect_overlay_signal(overlay, &"codex_action_requested", &"handle_surface_action")
+
+
+func _connect_overlay_signal(source: Object, signal_name: StringName, method_name: StringName) -> void:
+	var handler := Callable(self, method_name)
+	if source.has_signal(signal_name) and not source.is_connected(signal_name, handler):
+		source.connect(signal_name, handler)
+
+
 func open_cards() -> bool:
 	if _navigation_owner() == null or _navigation_port() == null: return false
 	_navigation_owner().reset_navigation()
