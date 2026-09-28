@@ -1,0 +1,17 @@
+{
+  "schema": "SpaceSyndicatePrivatePlayablePreviewArtifactV1",
+  "designation": "DEVELOPMENT_ONLY_NOT_RELEASE",
+  "source_repository": "zhuyeyang979-glitch/space-syndicate-playable-checkpoint",
+  "source_branch": "checkpoint/2026-09-28-portable-preview-plus3",
+  "source_commit": "8e8a3a2817ed034d7dee4e7ced1c85ecda9c8ef5",
+  "artifact": {
+    "path": "previews/2026-09-28-plus3/SpaceSyndicate-Preview-b2c26c3-plus3-Windows-x86_64.exe",
+    "bytes": 399815616,
+    "sha256": "fbea49e789ad47b0f992a3e0cbc58d635af02b2c19f6c154cdf2d279e701d5b1",
+    "storage": "git-lfs"
+  },
+  "limits": [
+    "Full behavior smoke is not passed.",
+    "Required Gate, production green, human green, and commercial completion are not claimed."
+  ]
+}
