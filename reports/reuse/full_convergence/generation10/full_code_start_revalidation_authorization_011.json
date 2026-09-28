@@ -1,0 +1,145 @@
+{
+  "asset_release_complete": false,
+  "authority": "Existing user authorization to continue actual current-code provenance closure. This finite successor retains the exact auth010 bridge as an intermediate document and adds one fresh-pre-read ordinary final document for the two named continuity tools. It does not authorize product batch patches, historical full-code authorship, full behavior smoke, Required Gate, asset release, production, human or release.",
+  "baseline_tool_before_sha256": "f4dbf4f2abc7442e725c8db798da1a41cf39b8687684e5906c279454c118bfac",
+  "baseline_tool_path": "tools/product_continuity/product_surface_reachability_audit.py",
+  "boundary_completion_anchor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_boundary_completion_001.json",
+    "sha256": "b7a6f3cb0287dfad55e8035688738f244aa2b4b4b4f2f90c5cb800225c659f71"
+  },
+  "boundary_source_paths": [
+    "tools/product_continuity/product_surface_reachability_audit.py",
+    "tools/product_continuity/version_continuity_selftest.py"
+  ],
+  "boundary_successor_path": "reports/reuse/full_convergence/generation10/continuity_source_boundary_successor_001.json",
+  "boundary_task_id": "V076_CONTINUITY_SOURCE_BOUNDARY_REPAIR",
+  "changed_source_paths": [
+    "tools/product_continuity/current_work_baseline_successor.py",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py"
+  ],
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "human_green": false,
+  "kind": "USER_AUTHORIZED_FINITE_FULL_CODE_START_REVALIDATION",
+  "main_resource_roles": {
+    "bootstrap": "res://scripts/v075_runtime/v075_application_bootstrap.gd",
+    "compendium_flow": "res://scripts/runtime/compendium_application_flow_controller.gd",
+    "game_screen": "res://scenes/ui/v075/V075SampleGameScreen.tscn",
+    "loading_overlay": "res://scenes/ui/v075/V075NewGameLoadingOverlay.tscn",
+    "menu_lifecycle": "res://scenes/runtime/MenuLifecycleApplicationFlowController.tscn",
+    "navigation_owner": "res://scripts/runtime/codex_navigation_runtime_controller.gd",
+    "navigation_port": "res://scripts/runtime/compendium_navigation_port.gd",
+    "public_snapshot": "res://scripts/runtime/card_codex_public_snapshot_service.gd",
+    "public_source": "res://scripts/runtime/card_codex_public_source_service.gd",
+    "readonly_query": "res://scripts/presentation/compendium_readonly_query_port.gd",
+    "runtime_composition": "res://scenes/runtime/V075RuntimeComposition.tscn"
+  },
+  "main_scene": {
+    "path": "scenes/main.tscn",
+    "sha256": "b8c94e3ac341d6eac1fe02738187a1cc334307effbad6bf79027ec6b5235093e"
+  },
+  "native20_inputs": {
+    "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/playable-next-20260927-002/04-native20-inputs-before.json",
+    "sha256": "2d463eca5cc5131707bb2525f9c0cd827c5e14c65dc8d4b017389dd548278602"
+  },
+  "predecessor_authorization": {
+    "path": "reports/reuse/full_convergence/generation10/full_code_start_revalidation_authorization_010.json",
+    "sha256": "372541eeb119e9e11ffff997dc997122006cd5822a624df1868e9dcfad237c5c"
+  },
+  "preflight": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_development_preflight_016.json",
+    "sha256": "398da8ff18e0baf624a3e264a494a963431e9f97e2fa741c6d147610a431c8bd"
+  },
+  "preflight_source_predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_009.json",
+    "sha256": "cfa97320108916e7f02db2a818fa0534ea0ee5e50507596af8d82db569ccd64c"
+  },
+  "production_green": false,
+  "required_gate_complete": false,
+  "reviewer": "/root/finite_profile_independent_review",
+  "reviewer_identity_note": "Existing successful independent reviewer thread is reused only for a fresh exact source016 review; prior source015 PASS is not expanded.",
+  "reviewer_identity_session_path": "C:/Users/Administrator/.codex/sessions/2026/09/27/rollout-2026-09-27T12-38-01-01a0e0f0-f0c2-7202-9a7f-ff4cbef838ba.jsonl",
+  "reviewer_thread_id": "01a0e0f0-f0c2-7202-9a7f-ff4cbef838ba",
+  "scope": "Finite source015 to source016 current-content successor for exactly two current continuity tools and three ordered documents: pinned real MCP 9300-9319 first hop; pinned auth010 9400-9412 inherited-preimage bridge hop; final ordinary 9416-9421 hop with new complete pre-reads after separate auth011 write/read and 9415 project identity. Final source hashes and document are bound by source016 proof and independent review. No historical provenance promotion.",
+  "source_document": {
+    "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/finite-patch-batch-admission-20260927-001/source016-existing-full-document-001.json",
+    "sha256": "43532ba9a8eccd7968bbadea2407816bb18bf20c371b30bbb775cb5a78e77ae4"
+  },
+  "source_paths": [
+    "tools/product_continuity/current_work_baseline_successor.py",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py",
+    "tools/product_continuity/current_work_continuation.py",
+    "tools/product_continuity/current_work_development_lane_selftest.py",
+    "tools/v076/v076_full_code_mcp_provenance.py",
+    "tools/v076/v076_full_code_mcp_provenance_selftest.py"
+  ],
+  "source_predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_015.json",
+    "sha256": "6cc3032d2fc49097aadeb43cf8c4e347faf93f0a9bdc59f863c5eef6666626df"
+  },
+  "source_successor_path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_016.json",
+  "task_id": "V076_FULL_CODE_MCP_PROVENANCE_CLOSURE",
+  "bridge_contract": {
+    "auxiliary_paths": [
+      "reports/reuse/full_convergence/generation10/full_code_start_revalidation_authorization_009.json",
+      "reports/reuse/full_convergence/generation10/full_code_start_revalidation_authorization_010.json"
+    ],
+    "format": "FINITE_SOURCE016_INHERITED_PREIMAGE_V1",
+    "changed_operation_ids": [
+      9403,
+      9404,
+      9405,
+      9406,
+      9409,
+      9410,
+      9411,
+      9412
+    ],
+    "auxiliary_operation_ids": [
+      9401,
+      9402,
+      9407,
+      9408
+    ],
+    "parent_terminal_read_ids": [
+      9317,
+      9319
+    ],
+    "interval_last_id": 9412,
+    "interval_first_id": 9400,
+    "first_current_readback_sha256": {
+      "tools/product_continuity/current_work_baseline_successor.py": "7041e809fe703e89f3e6928995ba94d9e718fb442ed4e6879ba275d96e0df8de",
+      "tools/product_continuity/current_work_baseline_successor_selftest.py": "a7a46cdb64beeebeb420dd62a2eb4c9e411cda52f03ecf0ddd9ea51aad249e5d"
+    },
+    "new_read_before_first_write": false,
+    "parent_document": {
+      "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/finite-patch-batch-admission-20260927-001/source016-existing-full-document-001.json",
+      "sha256": "43532ba9a8eccd7968bbadea2407816bb18bf20c371b30bbb775cb5a78e77ae4"
+    }
+  },
+  "bridge_document": {
+    "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/finite-patch-batch-admission-20260927-001/source016-bridge-document-001.json",
+    "sha256": "42d3b5f4d69f3164874338ab5cd58673173033b6775c1b7615a0dcb0d4977d31"
+  },
+  "final_document_contract": {
+    "project_info_id": 9415,
+    "first_id": 9416,
+    "exact_tools": [
+      "read_file",
+      "read_file",
+      "write_file",
+      "read_file",
+      "write_file",
+      "read_file"
+    ],
+    "before_sha256": {
+      "tools/product_continuity/current_work_baseline_successor.py": "dab56f7b085685fce77747f7c12e1f10c06ee5288617280fc32df1cb2b35faeb",
+      "tools/product_continuity/current_work_baseline_successor_selftest.py": "fd25e709546ee28d89e019dbdc5199c2668cef174048f052b9963c871e637e87"
+    },
+    "new_read_before_first_write": true,
+    "source_paths": [
+      "tools/product_continuity/current_work_baseline_successor.py",
+      "tools/product_continuity/current_work_baseline_successor_selftest.py"
+    ],
+    "last_id": 9421
+  }
+}

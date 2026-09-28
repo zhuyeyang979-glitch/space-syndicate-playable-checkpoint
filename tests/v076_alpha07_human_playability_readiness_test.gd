@@ -14,6 +14,7 @@ var _receipts: Array[Dictionary] = []
 var _real_pointer_trace: Array[Dictionary] = []
 var _direct_method_call_false_green_count := 0
 var _pointer_activation_screen: Control
+var _natural_public_mini_observation_completed := false
 
 
 func _init() -> void:
@@ -25,6 +26,10 @@ func _run() -> void:
 		for viewport_size in VIEWPORTS:
 			var context := await _start_from_real_ui(viewport_size)
 			await _assert_viewport(context, viewport_size)
+			await _dismiss_coach_before_play(context)
+			await _assert_public_mini_rail(context)
+			if viewport_size == Vector2i(1600, 960):
+				await _assert_natural_public_mini_layout(context)
 			await _cleanup(context)
 	var functional_context := await _start_from_real_ui(Vector2i(1600, 960))
 	if not functional_context.is_empty():
@@ -35,9 +40,17 @@ func _run() -> void:
 		await _assert_real_card_and_action_path(functional_context)
 		await _assert_pacing_controls(functional_context)
 		await _assert_coach_step3(functional_context)
+		_assert_public_feedback_display(functional_context)
+		_measure_existing_acceptance_observers(functional_context)
 		await _cleanup(functional_context)
+	var normal_context := await _start_from_real_ui(Vector2i(1600, 960))
+	if not normal_context.is_empty():
+		await _dismiss_coach_before_play(normal_context)
+		await _assert_normal_one_click(normal_context)
+		await _cleanup(normal_context)
 	if OS.get_environment("V076_READINESS_FUNCTIONAL_ONLY") != "1":
 		_expect(_checks >= 60, "readiness gate executes at least sixty checks")
+		_expect(_natural_public_mini_observation_completed, "full readiness completes natural observation and all final assertions")
 	_expect(_direct_method_call_false_green_count == 0, "human readiness uses no direct _gui_input method proof")
 	print((
 		"V076_ALPHA07_HUMAN_PLAYABILITY_READINESS|status=%s|passed=%d|total=%d|"
@@ -54,6 +67,228 @@ func _run() -> void:
 	)
 	quit(0 if _failures.is_empty() else 1)
 
+
+
+
+func _normal_instance_ids(cards: Array) -> Array[String]:
+	var ids: Array[String] = []
+	for card in cards:
+		ids.append(str((card as Dictionary).get("instance_id", "")))
+	return ids
+
+
+func _assert_normal_one_click(context: Dictionary) -> void:
+	var screen := context.get("screen") as Control
+	var flow := context.get("flow") as Node
+	var runtime := flow.get("_runtime_owner") as Node
+	_pointer_activation_screen = screen
+	var intents: Array[Dictionary] = []
+	var private_receipts: Array[Dictionary] = []
+	screen.application_intent_requested.connect(func(intent: Dictionary) -> void:
+		intents.append(intent.duplicate(true))
+	)
+	flow.deck_lifecycle_presentation_receipt_ready.connect(func(receipt: Dictionary) -> void:
+		private_receipts.append(receipt.duplicate(true))
+	)
+	var track := screen.find_child("TrackRail", true, false) as Control
+	var normal: Control
+	var payload: Dictionary = {}
+	for child in track.get_children():
+		if not child.has_method("payload"):
+			continue
+		var item := child.call("payload") as Dictionary
+		if str(item.get("card_kind", "")) == "normal_card" and bool(item.get("claimable", false)):
+			normal = child as Control
+			payload = item.duplicate(true)
+			break
+	_expect(normal != null, "normal one-click proof has a naturally legal own-segment offer")
+	if normal == null:
+		return
+	var source_id := str(payload.get("instance_id", ""))
+	var definition_id := str(payload.get("card_definition_id", ""))
+	_expect(not source_id.is_empty() and not definition_id.is_empty(), "normal offer has exact source and definition identity")
+	_expect(not normal.tooltip_text.contains("确认") and normal.tooltip_text.contains("满手"), "normal offer advertises one click and full-hand discard without extra confirmation")
+	var before := flow.call("local_snapshot") as Dictionary
+	var before_facts := (before.get("personal_dbg", {}) as Dictionary).get("facts", {}) as Dictionary
+	var hand_before := _normal_instance_ids(before_facts.get("hand", []) as Array)
+	var discard_before := _normal_instance_ids(before_facts.get("discard", []) as Array)
+	var commodity_before := _normal_instance_ids(before_facts.get("commodity_inventory", []) as Array)
+	_expect(hand_before.size() == 5, "ordinary single-click starts with a full five-card hand")
+	await _click_card(normal)
+	for _frame in range(12):
+		await process_frame
+	var matching_intents: Array[Dictionary] = []
+	for intent in intents:
+		if str(intent.get("intent_kind", "")) == "track.acquire" and str((intent.get("parameters", {}) as Dictionary).get("source_instance_id", "")) == source_id:
+			matching_intents.append(intent)
+	_expect(matching_intents.size() == 1, "one real normal-card click emits exactly one matching acquire intent")
+	var intent_id := str(matching_intents[0].get("intent_id", "")) if matching_intents.size() == 1 else ""
+	var matching_app: Array[Dictionary] = []
+	for receipt in _receipts:
+		if str(receipt.get("intent_id", "")) == intent_id and not intent_id.is_empty():
+			matching_app.append(receipt)
+	_expect(matching_app.size() == 1, "normal acquire has exactly one application receipt for the actual intent ID")
+	if matching_app.size() == 1:
+		_expect(bool(matching_app[0].get("accepted", false)) and str(matching_app[0].get("card_kind", "")) == "normal_card", "normal application receipt accepts the exact ordinary acquisition")
+		_expect(str(matching_app[0].get("destination_zone", "")) in ["discard", "personal_discard"], "normal application receipt chooses authoritative discard")
+	if matching_intents.size() == 1:
+		_expect((matching_intents[0].get("parameters", {}) as Dictionary).keys() == ["source_instance_id"], "UI submits only source identity and no invented actor/cash/asset authority")
+	var matching_private: Array[Dictionary] = []
+	for receipt in private_receipts:
+		if str(receipt.get("event_kind", "")) == "CARD_ACQUIRE" and str(receipt.get("source_track_instance_id", "")) == source_id:
+			matching_private.append(receipt)
+	_expect(matching_private.size() == 1, "normal acquire has exactly one owner-private intake receipt for its source")
+	var after := flow.call("local_snapshot") as Dictionary
+	var after_facts := (after.get("personal_dbg", {}) as Dictionary).get("facts", {}) as Dictionary
+	var discard_after := _normal_instance_ids(after_facts.get("discard", []) as Array)
+	_expect(_normal_instance_ids(after_facts.get("hand", []) as Array) == hand_before, "normal buy leaves all five original hand instances unchanged")
+	_expect(_normal_instance_ids(after_facts.get("commodity_inventory", []) as Array) == commodity_before, "normal buy does not enter commodity inventory")
+	_expect(discard_after.size() == discard_before.size() + 1, "normal buy adds exactly one discard instance")
+	if matching_private.size() == 1:
+		var intake := matching_private[0]
+		var card_id := str(intake.get("card_instance_id", ""))
+		_expect(not card_id.is_empty() and card_id != source_id, "normal intake creates a distinct personal card identity")
+		_expect(discard_after.count(card_id) == 1 and not discard_before.has(card_id), "the exact intake card occurs once in discard, not a coincidental count increment")
+		_expect(str(intake.get("card_definition_id", "")) == definition_id, "personal card definition equals the selected offer")
+		_expect(str(intake.get("owner_player_id", "")) == str(runtime.call("local_player_id")) and bool(intake.get("current_player_authorized", false)), "private intake belongs to the current authorized player")
+		_expect(str(intake.get("target_zone", "")) == "discard", "private intake and public application agree on discard")
+		var source_receipt := (runtime.get("_track_core") as RefCounted).call("authoritative_receipt_v1", str(intake.get("source_authority_receipt_id", ""))) as Dictionary
+		_expect(not source_receipt.is_empty() and str(source_receipt.get("receipt_fingerprint", "")) == str(intake.get("source_receipt_fingerprint", "")), "private intake fingerprint binds the retained actual track authority receipt")
+	var original_intent_count := intents.size()
+	# UI-input negatives, not player/gameplay state injection or positive pointer proof.
+	screen.call("_on_track_card_activated", payload)
+	screen.call("_on_track_card_activated", {"instance_id": "foreign.absent", "claimable": true, "card_kind": "commodity_card"})
+	screen.call("_on_track_card_activated", {"instance_id": "", "claimable": true, "card_kind": "normal_card"})
+	_expect(intents.size() == original_intent_count, "stale/foreign/empty cached payloads cannot submit another acquisition")
+	var guard := load("res://scripts/ui/v075/v075_sample_game_screen.gd").new() as Control
+	guard.set("_action_submission_pending", true)
+	guard.set("_selected_card_id", "pending.hand.identity")
+	guard.set("_selected_track_item", {"instance_id": "pending.original"})
+	guard.call("_on_track_card_activated", payload)
+	_expect(bool(guard.get("_action_submission_pending")) and str(guard.get("_selected_card_id")) == "pending.hand.identity", "pending input guard runs before selection reset")
+	_expect(str((guard.get("_selected_track_item") as Dictionary).get("instance_id", "")) == "pending.original" and int(guard.get("_track_card_activation_count")) == 0, "pending duplicate does not replace receipt context or dispatch")
+	guard.free()
+	# Isolated presentation rejection: no Runtime/Track state is injected.
+	var authority_before := flow.call("presentation_authority_guard_snapshot") as Dictionary
+	var pending_contexts := (screen.get("_pending_deck_acquisition_contexts") as Dictionary).duplicate(true)
+	pending_contexts["ui.rejected.source"] = {"source_global_rect": Rect2(1, 1, 10, 10)}
+	screen.set("_pending_deck_acquisition_contexts", pending_contexts)
+	var cancelled_before := int(screen.get("_deck_acquisition_pending_cancel_count"))
+	screen.call("_apply_human_flow_receipt", {"intent_kind": "track.acquire", "accepted": false, "reason_code": "track_prepare_failed"}, {"mode": "purchase", "track_item": {"instance_id": "ui.rejected.source", "card_kind": "normal_card"}, "started_msec": Time.get_ticks_msec()})
+	_expect(not (screen.get("_pending_deck_acquisition_contexts") as Dictionary).has("ui.rejected.source"), "rejected acquisition retires only its pending UI correlation context")
+	_expect(int(screen.get("_deck_acquisition_pending_cancel_count")) == cancelled_before + 1, "rejected context is cancelled exactly once")
+	_expect(flow.call("presentation_authority_guard_snapshot") == authority_before, "presentation rejection cleanup changes no game authority")
+	print("V076_NORMAL_ONE_CLICK|source=%s|intent=%s|application=%s|private=%s|hand_before=%s|discard_after=%s|extra_confirm_clicks=0|ui_only_guard_fixture=2" % [source_id, intent_id, JSON.stringify(matching_app), JSON.stringify(matching_private), JSON.stringify(hand_before), JSON.stringify(discard_after)])
+
+
+func _assert_public_feedback_display(context: Dictionary) -> void:
+	var screen := context.get("screen") as Control
+	var flow := context.get("flow") as Node
+	var surface := screen.find_child("CentralPublicActionArrangement", true, false) as Control
+	_expect(surface != null, "public feedback reuses the production arrangement")
+	if surface == null:
+		return
+	var before := surface.call("arrangement_debug_snapshot") as Dictionary
+	var snapshot_before := flow.call("local_snapshot") as Dictionary
+	# Pure derived-display inputs only: never enqueue a synthetic receipt, call
+	# an authority operation, or inject fixtures into production state.
+	var cases := [
+		["facility_action_resolved", "facility_action_resolved", "RESOLVED", "效果已生效"],
+		["monster_action_resolved", "monster_card_mode_resolved", "RESOLVED", "效果已生效"],
+		["military_action_resolved", "military_region_assault_resolved", "RESOLVED", "效果已生效"],
+		["military_action_resolved", "military_monster_assault_resolved", "RESOLVED", "效果已生效"],
+		["facility_action_fizzled", "facility_target_invalid_slot_occupied", "FIZZLED", "目标已被先前行动占用"],
+		["facility_action_fizzled", "facility_target_invalid_generation_changed", "FIZZLED", "目标已变化"],
+		["facility_action_fizzled", "facility_target_invalid_owner_changed", "FIZZLED", "目标归属已变化"],
+		["facility_action_fizzled", "facility_target_invalid_rank_changed", "FIZZLED", "目标等级已变化"],
+		["facility_action_fizzled", "facility_target_invalid_damage_changed", "FIZZLED", "目标状态已变化"],
+		["monster_action_fizzled", "private_reason_sentinel", "FIZZLED", "目标已不满足条件"],
+		["military_action_fizzled", "private_reason_sentinel", "FIZZLED", "目标已不满足条件"],
+		["facility_action_resolved", "", "RESOLVED", "效果已生效"],
+		["unified_track_acquisition", "commodity_claimed", "ACQUIRED", "商品已进入库存"],
+		["unified_track_acquisition", "normal_card_purchased_to_discard", "ACQUIRED", "卡牌已进入弃牌堆"],
+		["victory_qualification_latched", "complete_major_round_before_final_settlement", "QUALIFIED", "已达成资格，等待本轮结束"],
+		["final_settlement", "final_settlement_committed_exact_once", "SETTLED", "终局结果已确认"],
+	]
+	for item in cases:
+		var receipt := {"receipt_id": "display.test", "receipt_fingerprint": "unchanged.fingerprint", "accepted": true, "outcome_id": item[0], "reason_code": item[1], "target_region_id": "region.002", "region_id": "region.001", "private_hand": "private_hand_sentinel", "actor_id": "private_actor_sentinel"}
+		var original := JSON.stringify(receipt)
+		var entry := screen.call("_public_history_entry", receipt) as Dictionary
+		_expect(str(entry.get("status_label", "")) == item[2], "%s/%s exact typed display state" % [item[0], item[1]])
+		_expect(str(entry.get("result_label", "")) == item[3], "%s/%s safe result text" % [item[0], item[1]])
+		_expect(str(entry.get("target_label", "")) == str(screen.call("_region_label", "region.002")), "public target_region_id wins over region_id")
+		var detail := str(surface.call("_resolution_public_detail", receipt))
+		_expect(detail.begins_with(str(item[3])), "resolution detail shares the exact public outcome display")
+		var rich := str(screen.call("_public_action_line", entry))
+		var plain := str(screen.call("_plain_public_action_line", entry))
+		_expect(not (rich + plain + detail + JSON.stringify(entry)).contains("private_"), "display drops private sentinels and unknown raw reason")
+		_expect(not rich.contains(str(item[2])) and not plain.contains(str(item[2])), "visible status is localized without changing machine state")
+		_expect(JSON.stringify(receipt) == original and entry.get("public_receipt_identity") == "public:display.test", "display preserves source bytes identity and fingerprint")
+	var invalid := [
+		{}, {"outcome_id": "unknown_fizzled", "reason_code": "[url=private_sentinel]"},
+		{"outcome_id": "combat_action_ready", "reason_code": "combat_action_ready_for_authority"},
+		{"outcome_id": "facility_action_resolved", "accepted": false},
+		{"outcome_id": "facility_action_resolved", "accepted": "true"},
+		{"outcome_id": "facility_action_resolved", "accepted": 1},
+		{"outcome_id": "facility_action_resolved", "reason_code": []},
+		{"outcome_id": "facility_action_resolved", "reason_code": null},
+		{"outcome_id": ["facility_action_resolved"]},
+		{"outcome_id": "facility_action_resolved", "fizzled": true},
+		{"outcome_id": "facility_action_fizzled", "fizzled": false},
+		{"outcome_id": "facility_action_resolved", "reason_code": "facility_target_invalid_slot_occupied"},
+		{"outcome_id": "facility_action_fizzled", "reason_code": "facility_action_resolved"},
+		{"outcome_id": "facility_action_resolved", "reason_code": "monster_card_mode_resolved"},
+		{"outcome_id": "unified_track_acquisition", "reason_code": "unknown_success"},
+		{"outcome_id": "final_settlement", "reason_code": "complete_major_round_before_final_settlement"},
+	]
+	for receipt in invalid:
+		var entry := screen.call("_public_history_entry", receipt) as Dictionary
+		_expect(entry.get("status_label") == "UNCONFIRMED" and entry.get("result_label") == "结果待确认", "unknown rejected malformed or contradictory outcome never implies success")
+		_expect(not JSON.stringify(entry).contains("private_sentinel"), "unknown reason is not public text")
+	var fallback := screen.call("_public_history_entry", {"outcome_id": "facility_action_resolved", "region_id": "region.001", "target_region_id": ""}) as Dictionary
+	_expect(fallback.get("target_label") == screen.call("_region_label", "region.001"), "empty public target falls back to existing region")
+	for state in ["QUEUED", "FOCUSED", "RESOLVING", "EFFECT_PRESENTED", "RESOLVED", "FIZZLED", "PASS", "UNCONFIRMED"]:
+		var entry := {"state": state, "card_face_mode": "back", "label": "匿名牌", "detail": "公开效果"}
+		var original := JSON.stringify(entry)
+		var face := surface.call("_face_data_for_entry", entry) as Dictionary
+		var localized := V075PublicActionArrangement.public_state_text(state)
+		_expect(face.get("play_state") == localized and face.get("action_state") == localized, "card state uses display-only localization")
+		_expect(str(face.get("tooltip", "")).contains(localized) and not str(face.get("tooltip", "")).contains(state), "card hover does not leak machine stage")
+		_expect(JSON.stringify(entry) == original, "card display leaves machine entry unchanged")
+	for public_label in ["等待提交", "等待结算", "即将结算", "正在结算", "已结算"]:
+		_expect(V075PublicActionArrangement.public_state_text(public_label) == public_label, "existing public projection labels retain their meaning")
+	_expect(V075PublicActionArrangement.public_state_text("RESOLVED") == "已结算", "animation completion never promises effect success")
+	_expect(V075PublicActionArrangement.public_state_text("private_stage_sentinel") == "公开状态", "unknown stage safe fallback")
+	for event_kind in ["military_region_assault", "military_monster_assault"]:
+		for outcome in ["resolved", "fizzled", "unknown"]:
+			var payload := {"event_kind": event_kind, "outcome": outcome, "region_id": "region.002", "private_hand": "private_combat_sentinel"}
+			var original := JSON.stringify(payload)
+			var projected := screen.call("_combat_public_display_payload", payload) as Dictionary
+			var wrapped := screen.call("_combat_public_display_payload", {"public_payload": payload, "outcome": "resolved", "private_actor": "private_combat_sentinel"}) as Dictionary
+			_expect(projected == wrapped and projected.get("outcome") == outcome and not JSON.stringify(projected).contains("private_combat_sentinel"), "public combat enum survives whitelist without private fields")
+			var history := screen.call("_combat_history_entry", payload) as Dictionary
+			var expected := "RESOLVED" if outcome == "resolved" else "FIZZLED" if outcome == "fizzled" else "UNCONFIRMED"
+			_expect(history.get("status_label") == expected, "physical public mission outcome decides display status")
+			var summary := str(history.get("subject_label", ""))
+			_expect(outcome == "resolved" or summary in ["行动未生效", "公开结果待确认"], "failed or unknown physical mission summary does not claim an effect")
+			var full_line := str(screen.call("_plain_public_action_line", history))
+			_expect(outcome == "resolved" or (not full_line.contains("受到一次攻击") and not full_line.contains("伤害预算已分配")), "whole public mission message is consistent with its failed or unknown result")
+			_expect(outcome == "resolved" or history.get("result_label") in ["行动未生效", "结果待确认"], "physical mission failure is not success")
+			_expect(JSON.stringify(payload) == original, "combat display leaves raw public receipt unchanged")
+	_expect(screen.call("_public_result_label", "military_region_assault", {"outcome": "resolved", "fizzled": true}) == "结果待确认", "contradictory public combat flags fail neutral")
+	for event_kind in ["military_region_assault", "military_monster_assault"]:
+		for malformed in [{"public_payload": []}, {"public_payload": null}, {"public_payload": "private_combat_sentinel"}, {"fizzled": "false"}, {"fizzled": 0}, {"fizzled": null}]:
+			var row: Dictionary = malformed.duplicate(true)
+			row["event_kind"] = event_kind
+			var original := JSON.stringify(row)
+			var history := screen.call("_combat_history_entry", row) as Dictionary
+			_expect(history.get("status_label") == "UNCONFIRMED" and history.get("result_label") == "结果待确认" and history.get("subject_label") == "公开结果待确认", "malformed public wrapper or flag remains neutral throughout the feedback line")
+			_expect(JSON.stringify(row) == original and not JSON.stringify(history).contains("private_combat_sentinel"), "malformed public shape neither mutates input nor leaks raw values")
+	var ai_pass := screen.call("_ai_public_action_feed_entry", {"status": "PASS", "receipt_id": "public.ai.pass"}) as Dictionary
+	_expect(ai_pass.get("status_label") == "PASS" and ai_pass.get("cost_label") == "无消耗", "AI PASS machine status and zero cost preserved")
+	var after := surface.call("arrangement_debug_snapshot") as Dictionary
+	_expect(before == after, "pure feedback checks do not alter live animation queue counters or stages")
+	_expect(snapshot_before == flow.call("local_snapshot"), "pure feedback checks do not advance or mutate the production game")
 
 
 func _assert_coach_pacing_gate(context: Dictionary) -> void:
@@ -152,6 +387,10 @@ func _start_from_real_ui(viewport_size: Vector2i) -> Dictionary:
 	flow.receipt_ready.connect(func(receipt: Dictionary) -> void:
 		_receipts.append(receipt.duplicate(true))
 	)
+	var public_surface := screen.find_child("CentralPublicActionArrangement", true, false) as Control
+	var public_mini_observed := {}
+	var public_mini_observer := _capture_main_ai_mini.bind(public_surface, public_mini_observed)
+	process_frame.connect(public_mini_observer)
 	if start_button != null:
 		start_button.pressed.emit()
 	for _frame in range(12):
@@ -165,6 +404,8 @@ func _start_from_real_ui(viewport_size: Vector2i) -> Dictionary:
 		"screen": screen,
 		"flow": flow,
 		"viewport_size": viewport_size,
+		"public_mini_observed": public_mini_observed,
+		"public_mini_observer": public_mini_observer,
 	}
 
 
@@ -651,6 +892,7 @@ func _assert_real_card_and_action_path(context: Dictionary) -> void:
 	_expect(_receipt_count("card.queue", true) >= 1, "real hand-target-confirm path returns an accepted card.queue receipt")
 	var queued := (flow.call("local_snapshot") as Dictionary).get("queued_actions", []) as Array
 	_expect(not queued.is_empty(), "authoritative queue contains the human card plan")
+	await _assert_public_mini_rail(context, playable_card_id)
 	var lock_button := screen.find_child("LockButton", true, false) as Button
 	var started_msec := Time.get_ticks_msec()
 	lock_button.pressed.emit()
@@ -900,11 +1142,458 @@ func _receipt_count(intent_kind: String, accepted: bool) -> int:
 
 
 func _cleanup(context: Dictionary) -> void:
+	var observer: Callable = context.get("public_mini_observer", Callable())
+	if observer.is_valid() and process_frame.is_connected(observer):
+		process_frame.disconnect(observer)
 	var application := context.get("application") as Node
 	if application != null and is_instance_valid(application):
 		application.queue_free()
 		await process_frame
 		await process_frame
+
+
+func _mini_frame_contains(outer: Rect2, inner: Rect2) -> bool:
+	# The natural tween endpoint showed one float32 step (2^-16 px) between
+	# face and frame. Only this local numeric comparison gets a 0.001px bound;
+	# semantic rows, labels and all viewport/host/toolbar clipping stay exact.
+	return outer.grow(0.001).encloses(inner)
+
+
+func _mini_bounds_sample(outer: Rect2, inner: Rect2, label: String) -> Dictionary:
+	return {"label": label, "outer": [outer.position.x, outer.position.y, outer.size.x, outer.size.y], "inner": [inner.position.x, inner.position.y, inner.size.x, inner.size.y], "contains": outer.encloses(inner), "overflow": [maxf(0.0, outer.position.x - inner.position.x), maxf(0.0, outer.position.y - inner.position.y), maxf(0.0, inner.end.x - outer.end.x), maxf(0.0, inner.end.y - outer.end.y)]}
+
+
+func _mini_measure(wrapper: Control) -> Dictionary:
+	if not is_instance_valid(wrapper):
+		return {"present": false}
+	var face := wrapper.get_node("CardFace") as Control
+	var data := wrapper.call("presentation_data") as Dictionary
+	var payload := wrapper.call("payload") as Dictionary
+	var frame := face.get_node("CardFrame") as Control
+	var rows := frame.get_node("CardMargin/CardRows") as Control
+	var inner_bounds: Array[Dictionary] = [_mini_bounds_sample(Rect2(Vector2.ZERO, face.size), Rect2(frame.position, frame.size), "frame"), _mini_bounds_sample(Rect2(Vector2.ZERO, (rows.get_parent() as Control).size), Rect2(rows.position, rows.size), "rows")]
+	var inside := _mini_frame_contains(Rect2(Vector2.ZERO, face.size), Rect2(frame.position, frame.size))
+	inside = inside and Rect2(Vector2.ZERO, (rows.get_parent() as Control).size).encloses(Rect2(rows.position, rows.size))
+	var labels := {}
+	for name in ["NameLabel", "CostLabel", "TypeLabel", "StatLabel", "EffectLabel"]:
+		var label := face.find_child(name, true, false) as Label
+		var fits := label != null and label.is_visible_in_tree() and not label.text.is_empty() and label.size.x > 0.0 and label.size.y >= label.get_combined_minimum_size().y
+		if label != null:
+			fits = fits and Rect2(Vector2.ZERO, (label.get_parent() as Control).size).encloses(Rect2(label.position, label.size))
+			labels[name] = {"text": label.text, "rect": str(label.get_global_rect()), "fits": fits}
+		inside = inside and fits
+	for row in rows.get_children():
+		if row is Control and row.is_visible_in_tree():
+			inner_bounds.append(_mini_bounds_sample(Rect2(Vector2.ZERO, rows.size), Rect2(row.position, row.size), str(row.name)))
+			inside = inside and Rect2(Vector2.ZERO, rows.size).encloses(Rect2(row.position, row.size))
+	var chips := face.find_child("KeywordChipRail", true, false) as Control
+	var texts: Array[String] = []
+	var chips_fit := true
+	for chip in chips.get_children():
+		var label := chip.find_child("CardFaceKeywordChipLabel", true, false) as Label
+		texts.append(label.text)
+		chips_fit = chips_fit and chip.position.y == 0.0 and Rect2(Vector2.ZERO, chips.size).encloses(Rect2(chip.position, chip.size))
+		chips_fit = chips_fit and label.get_theme_font_size("font_size") >= 9 and not label.tooltip_text.is_empty() and label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x <= label.size.x
+	var clipping: Array[String] = []
+	var ancestors: Array[Dictionary] = []
+	var ancestor := face.get_parent()
+	while ancestor != null:
+		if ancestor is Control and (ancestor as Control).clip_contents and not (ancestor as Control).get_global_rect().encloses(face.get_global_rect()):
+			clipping.append(str(ancestor.name))
+		if ancestor is Control:
+			ancestors.append({"name": str(ancestor.name), "rect": str((ancestor as Control).get_global_rect()), "clip": (ancestor as Control).clip_contents})
+		ancestor = ancestor.get_parent()
+	var sidecar := root.find_child("PublicArrangementCardTablePopout", true, false) as Control
+	var viewport_contains := root.get_visible_rect().encloses(face.get_global_rect())
+	var sidecar_contains := sidecar != null and sidecar.get_global_rect().encloses(face.get_global_rect())
+	var effect := face.find_child("EffectLabel", true, false) as Label
+	return {"present": true, "frame": Engine.get_process_frames(), "rect": str(face.get_global_rect()), "wrapper": str(wrapper.get_global_rect()), "minimum": str(frame.get_combined_minimum_size()), "face_size": str(face.size), "frame_local": str(Rect2(frame.position, frame.size)), "rows_local": str(Rect2(rows.position, rows.size)), "rows_parent_size": str((rows.get_parent() as Control).size), "ancestors": ancestors, "viewport_contains": viewport_contains, "sidecar_contains": sidecar_contains, "data": data, "payload": payload, "labels": labels, "inside": inside, "inner_bounds": inner_bounds, "frame_roundoff_limit_px": 0.001, "numeric_tolerance_used": not bool(inner_bounds[0].get("contains")) and _mini_frame_contains(Rect2(Vector2.ZERO, face.size), Rect2(frame.position, frame.size)), "chips": texts, "chips_fit": chips_fit, "clipping": clipping, "art_clear": not (face.find_child("ArtLabel", true, false) as Control).visible and not bool(face.find_child("ArtView", true, false).get("show_semantic_overlay")), "single_line": effect.max_lines_visible == 1 and effect.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS, "tooltip_equal": face.tooltip_text == str(data.get("tooltip", "")) and wrapper.tooltip_text == face.tooltip_text, "draggable": bool((wrapper.call("debug_snapshot") as Dictionary).get("draggable", true))}
+
+
+func _assert_mini_sample(sample: Dictionary, context: String, require_clip := false) -> void:
+	_expect(bool(sample.get("present", false)), context + " actual face present")
+	if not bool(sample.get("present", false)):
+		return
+	var data := sample.get("data", {}) as Dictionary
+	_expect(data.get("presentation") == "dock_mini" and bool(sample.get("art_clear", false)), context + " reuses text-free dock miniature")
+	_expect(sample.get("chips") == [str(data.get("target_type", "")), str(data.get("action_state", ""))] and bool(sample.get("chips_fit", false)), context + " exact target and public-state chips fit")
+	_expect(bool(sample.get("inside", false)) and bool(sample.get("single_line", false)), context + " actual semantic rows fit with one-line summary")
+	_expect(bool(sample.get("tooltip_equal", false)) and not str(data.get("effect", "")).is_empty(), context + " complete existing effect and tooltip retained")
+	_expect(not bool(sample.get("draggable", true)) and data.get("actions") == [{"label": "查看公开详情", "disabled": false}], context + " inspect-only with no play authority")
+	if require_clip:
+		_expect((sample.get("clipping", ["missing"]) as Array).is_empty(), context + " fully visible interior card is not clipped")
+	print("V076_PUBLIC_MINI_SAMPLE|context=%s|sample=%s" % [context, JSON.stringify(sample)])
+
+
+func _mini_pointer_motion(position: Vector2) -> void:
+	# get_global_rect() is viewport-local even under the production stretch
+	# transform. Match the existing real-card test's local GUI input dispatch.
+	var event := InputEventMouseMotion.new()
+	event.position = position
+	event.global_position = position
+	root.push_input(event, true)
+
+
+func _capture_main_ai_mini(surface: Control, observed: Dictionary) -> void:
+	if not observed.is_empty():
+		return
+	var records := surface.get("_active_transition_records") as Dictionary
+	for id in records:
+		var record := records[id] as Dictionary
+		var ghost := record.get("ghost") as Control
+		if bool(record.get("from_ai_seat", false)) and is_instance_valid(ghost) and ghost.modulate.a > 0.05 and ghost.modulate.a < 0.95:
+			observed["id"] = str(id)
+			observed["sample"] = _mini_measure(ghost)
+			observed["alpha"] = ghost.modulate.a
+			return
+
+
+func _mini_scroll_with_hover_gutter(wrapper: Control, scroll: ScrollContainer, context: String) -> void:
+	scroll.ensure_control_visible(wrapper)
+	_mini_pointer_motion(Vector2(4.0, 4.0))
+	await create_timer(0.16).timeout
+	await _wait_frames(4)
+	# Use the real scroll range, including the local first/last-card padding.
+	# A selected interior card must not be left deliberately half-visible.
+	var shift := wrapper.get_global_rect().get_center().x - scroll.get_global_rect().get_center().x
+	scroll.scroll_horizontal += int(round(shift))
+	await _wait_frames(4)
+	var card_rect := wrapper.get_global_rect()
+	var scroll_rect := scroll.get_global_rect()
+	_expect(card_rect.position.x - scroll_rect.position.x >= 5.99 and scroll_rect.end.x - card_rect.end.x >= 5.99, context + " actual scroll leaves both hover gutters")
+
+
+func _assert_public_mini_hover(wrapper: Control, context: String) -> void:
+	var face := wrapper.get_node("CardFace") as Control
+	_mini_pointer_motion(wrapper.get_global_rect().position + Vector2(24.0, wrapper.size.y * 0.55))
+	var until := Time.get_ticks_msec() + 220
+	var middle := {}
+	var motion_clip_ok := true
+	while Time.get_ticks_msec() < until:
+		await process_frame
+		var current := _mini_measure(wrapper)
+		motion_clip_ok = motion_clip_ok and (current.get("clipping", ["missing"]) as Array).is_empty()
+		if middle.is_empty() and face.scale.x > 1.0 and face.scale.x < 1.08:
+			middle = current
+	_assert_mini_sample(middle, context + " hover mid", true)
+	_assert_mini_sample(_mini_measure(wrapper), context + " hover end", true)
+	_expect(motion_clip_ok and bool((wrapper.call("debug_snapshot") as Dictionary).get("hovered", false)), context + " actual hover path has no transient clipping")
+
+
+func _assert_public_mini_rail(context: Dictionary, own_id := "") -> void:
+	var screen := context.get("screen") as Control
+	var flow := context.get("flow") as Node
+	var surface := screen.find_child("CentralPublicActionArrangement", true, false) as Control
+	var rail := surface.find_child("PublicCardFaceRail", true, false) as Control
+	var scroll := surface.find_child("PublicCardFaceScroll", true, false) as ScrollContainer
+	await create_timer(0.36).timeout
+	var wrapper: Control
+	for slot in rail.get_children():
+		var card := slot.get_child(slot.get_child_count() - 1) as Control
+		var entry := card.call("payload") as Dictionary
+		if (own_id.is_empty() and str(entry.get("card_face_mode", "back")) == "back") or (not own_id.is_empty() and str(entry.get("card_instance_id", "")) == own_id):
+			wrapper = card
+			break
+	_expect(wrapper != null, "Main public miniature exists for " + ("AI back" if own_id.is_empty() else own_id))
+	if wrapper == null:
+		return
+	# Bring an actual card into the existing scroll viewport, without changing
+	# authority or treating an intentionally partial edge card as an error.
+	var label := str(context.get("viewport_size")) + (" anonymous" if own_id.is_empty() else " own")
+	await _mini_scroll_with_hover_gutter(wrapper, scroll, label)
+	var payload := wrapper.call("payload") as Dictionary
+	var expected_entries := surface.get("_last_entries") as Array
+	_expect(expected_entries.has(payload), label + " exact existing public projection payload")
+	var drawer := surface.get("_popout_panel") as Control
+	var host := surface.get("_popout_host") as Control
+	_expect(host.get_global_rect().encloses(drawer.get_global_rect()), label + " actual drawer fits its unchanged host")
+	var toolbar := surface.get_parent().get_node_or_null("PlanetCameraControls") as Control
+	_expect(toolbar != null and (not toolbar.is_visible_in_tree() or not toolbar.get_global_rect().intersects(drawer.get_global_rect())), label + " actual drawer does not cover existing map toolbar")
+	var actual_ratio := drawer.get_global_rect().size.x / host.get_global_rect().size.x
+	_expect(is_equal_approx(float((surface.call("arrangement_debug_snapshot") as Dictionary).get("public_arrangement_drawer_width_ratio", -1.0)), actual_ratio), label + " drawer width diagnostic reports actual geometry, not requested budget")
+	var before_queue := _receipt_count("card.queue", true)
+	var sample := _mini_measure(wrapper)
+	_assert_mini_sample(sample, label + " rest", true)
+	var data := sample.get("data", {}) as Dictionary
+	_expect(data.get("action_state") == V075PublicActionArrangement.public_state_text(str(payload.get("state", "公开"))), label + " state derives only from this public entry")
+	if own_id.is_empty():
+		_expect(data.get("name") == "匿名牌" and not payload.has("card_instance_id") and not payload.has("card_definition_id"), label + " no AI private identity on public back")
+		var ai_sample := (context.get("public_mini_observed", {}) as Dictionary).get("sample", {}) as Dictionary
+		_assert_mini_sample(ai_sample, label + " opening AI ghost")
+		var ai_payload := ai_sample.get("payload", {}) as Dictionary
+		_expect(str(ai_payload.get("source_anchor", "")).begins_with("ai_seat_"), label + " natural AI ghost has a public anchor")
+		_expect(expected_entries.has(ai_payload), label + " natural AI ghost is an exact existing public entry")
+		_expect(not ai_payload.has("card_instance_id") and not ai_payload.has("card_definition_id"), label + " natural AI ghost contains no private card identity")
+		_expect(str((context.get("public_mini_observed", {}) as Dictionary).get("id", "")) == str(ai_payload.get("presentation_correlation_id", "missing")), label + " natural AI ghost correlation matches its public payload")
+	await _assert_public_mini_hover(wrapper, label)
+	var face := wrapper.get_node("CardFace") as Control
+	var activated: Array[Dictionary] = []
+	var activation_observer: Callable = func(value: Dictionary) -> void:
+		activated.append(value.duplicate(true))
+	wrapper.activated.connect(activation_observer)
+	var point := face.get_global_rect().position + Vector2(24.0, face.get_global_rect().size.y * 0.55)
+	_mini_pointer_motion(point)
+	await process_frame
+	var exact_hit := root.gui_get_hovered_control() == face
+	for pressed in [true, false]:
+		var button := InputEventMouseButton.new()
+		button.position = point
+		button.global_position = point
+		button.button_index = MOUSE_BUTTON_LEFT
+		button.pressed = pressed
+		root.push_input(button, true)
+		await process_frame
+	wrapper.activated.disconnect(activation_observer)
+	_real_pointer_trace.append({"state": "public_mini_inspect", "point": str(point), "exact_face_hit": exact_hit, "activation_count": activated.size(), "canvas_transform": str(root.get_canvas_transform()), "screen_transform": str(root.get_screen_transform())})
+	_expect(exact_hit and activated == [payload], label + " actual pointer inspects exactly the selected public face once")
+	_expect(wrapper.call("payload") == payload and _receipt_count("card.queue", true) == before_queue, label + " public inspection cannot submit or mutate its payload")
+	_expect(rail.get_child_count() >= 2, label + " first and last coverage requires distinct rail entries")
+	var edge_slots: Array[Node] = [rail.get_child(0), rail.get_child(rail.get_child_count() - 1)]
+	for edge_index in range(edge_slots.size()):
+		var slot := edge_slots[edge_index]
+		var edge_face := slot.get_child(slot.get_child_count() - 1) as Control
+		var edge_label := label + (" first" if edge_index == 0 else " last")
+		var edge_payload := edge_face.call("payload") as Dictionary
+		_expect(expected_entries.has(edge_payload), edge_label + " exact public entry at actual rail edge")
+		await _mini_scroll_with_hover_gutter(edge_face, scroll, edge_label)
+		_assert_mini_sample(_mini_measure(edge_face), edge_label + " rest", true)
+		await _assert_public_mini_hover(edge_face, edge_label)
+		_expect(edge_face.call("payload") == edge_payload and _receipt_count("card.queue", true) == before_queue, edge_label + " hover does not submit or mutate public entry")
+	_mini_pointer_motion(Vector2(4.0, 4.0))
+	await create_timer(0.16).timeout
+
+
+
+func _measure_existing_acceptance_observers(context: Dictionary, observation_context: String = "functional_end") -> void:
+	# Supplemental timing of existing read-only diagnostics, after all natural
+	# observation and functional assertions. Never substitutes for live frames.
+	var screen := context.get("screen") as Control
+	var flow := context.get("flow") as Node
+	var board := screen.find_child("PlanetBoard", true, false) as Node
+	var map_view := board.call("get_embedded_map_view") as Node
+	var timings: Array[Dictionary] = []
+	for pair in [[flow, "debug_snapshot"], [map_view, "get_sceneization_debug_snapshot"], [screen, "_layout_collision_snapshot"], [screen, "_update_acceptance_state"]]:
+		var target := pair[0] as Node
+		var method := str(pair[1])
+		var started := Time.get_ticks_usec()
+		target.call(method)
+		timings.append({"target": str(target.get_path()), "method": method, "duration_ms": float(Time.get_ticks_usec() - started) / 1000.0})
+	print("V076_EXISTING_ACCEPTANCE_OBSERVER_COST|" + JSON.stringify({"classification": "SUPPLEMENTAL_READ_ONLY_METHOD_TIMING_NOT_FPS_PASS", "observation_context": observation_context, "coach_close_fence_active": bool(screen.get("_coach_close_fence_active")), "acceptance_refresh_suppressed": bool(screen.get("_v076_acceptance_refresh_suppressed")), "measurements": timings, "authority_mutation_count": 0}))
+
+
+func _mini_focus_contents_valid(sample: Dictionary) -> bool:
+	var clipping: Variant = sample.get("clipping")
+	return bool(sample.get("present", false)) and bool(sample.get("inside", false)) and bool(sample.get("chips_fit", false)) and clipping is Array and clipping.is_empty() and bool(sample.get("viewport_contains", false)) and bool(sample.get("sidecar_contains", false))
+
+
+func _mini_layout_completed_previous_frame(last_event_frame: int, current_frame: int) -> bool:
+	# Godot 4.7 flushes the frame message queue before incrementing process_frames.
+	# This is completed layout evidence, not a headless rendered-image claim.
+	return last_event_frame >= 0 and last_event_frame < current_frame
+
+
+func _record_mini_layout_location(state: Dictionary, signal_name: String, node_path: String, reason: String) -> void:
+	var events := state["recent_events"] as Array
+	events.append({"frame": Engine.get_process_frames(), "node": node_path, "signal": signal_name, "reason": reason})
+	if events.size() > 24:
+		events.pop_front()
+
+
+func _observe_mini_layout_event(signal_name: String, state: Dictionary, node_path: String) -> void:
+	var key := str({"minimum_size_changed": "minimum", "resized": "resize", "sort_children": "sort"}[signal_name])
+	state[key] += 1
+	state["revision"] += 1
+	state["last_frame"] = Engine.get_process_frames()
+	_record_mini_layout_location(state, signal_name, node_path, "layout_signal")
+
+
+func _watch_mini_layout_subtree(node: Node, bindings: Dictionary, state: Dictionary) -> void:
+	# node_added fires before children enter; each child is observed on its own
+	# real entry event, never via get_path on a not-yet-entered child.
+	if not node.is_inside_tree():
+		return
+	if node is Control:
+		for signal_name in ["minimum_size_changed", "resized", "sort_children"]:
+			if not node.has_signal(signal_name):
+				continue
+			var key := "%d:%s" % [node.get_instance_id(), signal_name]
+			if bindings.has(key):
+				continue
+			var callback := Callable(self, "_observe_mini_layout_event").bind(signal_name, state, str(node.get_path()))
+			node.connect(signal_name, callback)
+			bindings[key] = {"node": node, "signal": signal_name, "callback": callback}
+			# A newly discovered subtree must complete a real frame before use.
+			state["revision"] += 1
+			state["last_frame"] = Engine.get_process_frames()
+			_record_mini_layout_location(state, signal_name, str(node.get_path()), "new_binding_discovered")
+	for child in node.get_children():
+		_watch_mini_layout_subtree(child, bindings, state)
+
+
+func _assert_natural_public_mini_layout(context: Dictionary) -> void:
+	_natural_public_mini_observation_completed = false
+	# Observe the existing real-time Main loop. No lock click, clock advance,
+	# synthetic receipt or authority call may replace the natural submission.
+	var screen := context.get("screen") as Control
+	var surface := screen.find_child("CentralPublicActionArrangement", true, false) as Control
+	var drawer := surface.get("_popout_panel") as Control
+	var host := surface.get("_popout_host") as Control
+	var toolbar := surface.get_parent().get_node_or_null("PlanetCameraControls") as Control
+	var phase_label := surface.get("_popout_phase") as Label
+	var layout_events := {"minimum": 0, "resize": 0, "sort": 0, "revision": 0, "last_frame": -1, "recent_events": []}
+	var layout_bindings: Dictionary = {}
+	var node_added_observer: Callable = func(added: Node) -> void:
+		if is_instance_valid(drawer) and (added == drawer or drawer.is_ancestor_of(added)):
+			_watch_mini_layout_subtree(added, layout_bindings, layout_events)
+	# Bind on the real entry frame, not when a later phase scan discovers a
+	# rail chip that already completed layout in the preceding iteration.
+	node_added.connect(node_added_observer)
+	_watch_mini_layout_subtree(drawer, layout_bindings, layout_events)
+	_expect(_mini_layout_completed_previous_frame(9, 10), "completed preceding-frame layout is eligible")
+	_expect(not _mini_layout_completed_previous_frame(10, 10), "same-frame pending layout is not eligible")
+	_expect(not _mini_layout_completed_previous_frame(11, 10), "future layout timestamp is rejected")
+	_expect(not _mini_layout_completed_previous_frame(-1, 10), "unobserved layout is rejected")
+	_expect(layout_bindings.size() > 3 and node_added.is_connected(node_added_observer), "layout observation covers the full drawer and newly entered descendants")
+	var valid_contents := {"present": true, "inside": true, "chips_fit": true, "clipping": [], "viewport_contains": true, "sidecar_contains": true}
+	_expect(_mini_focus_contents_valid(valid_contents), "complete focus content geometry is accepted")
+	for invalid_field in ["present", "inside", "chips_fit", "clipping", "viewport_contains", "sidecar_contains"]:
+		var invalid_contents := valid_contents.duplicate(true)
+		invalid_contents[invalid_field] = ["real_clip"] if invalid_field == "clipping" else false
+		_expect(not _mini_focus_contents_valid(invalid_contents), "focus content geometry rejects " + invalid_field)
+	var missing_contents := valid_contents.duplicate(true)
+	missing_contents.erase("clipping")
+	_expect(not _mini_focus_contents_valid(missing_contents), "missing focus clipping evidence fails closed")
+	var initial_entries := (surface.get("_last_entries") as Array).duplicate(true)
+	var expected_count := initial_entries.size()
+	var initial_correlations: Dictionary = {}
+	for entry in initial_entries:
+		initial_correlations[str(entry.get("presentation_correlation_id", ""))] = true
+	var locked_entries: Dictionary = {}
+	var start_receipts: Array[Dictionary] = []
+	var event_timing: Array[Dictionary] = []
+	var stage_transitions: Array[Dictionary] = []
+	var receipt_stages: Dictionary = {}
+	var starts: Array[String] = []
+	var finishes: Array[String] = []
+	var terminal_counts: Array[int] = []
+	var start_observer: Callable = func(receipt: Dictionary, _evidence: Dictionary) -> void:
+		_watch_mini_layout_subtree(drawer, layout_bindings, layout_events)
+		starts.append(str(receipt.get("presentation_receipt_id", "")))
+		start_receipts.append(receipt.duplicate(true))
+		event_timing.append({"event": "start", "id": starts.back(), "frame": Engine.get_process_frames(), "ticks_ms": Time.get_ticks_msec(), "process_delta": surface.get_process_delta_time()})
+	var finish_observer: Callable = func(receipt_id: String, evidence: Dictionary) -> void:
+		finishes.append(receipt_id)
+		terminal_counts.append(int(evidence.get("terminal_stage_count", -1)))
+		event_timing.append({"event": "finish", "id": receipt_id, "frame": Engine.get_process_frames(), "ticks_ms": Time.get_ticks_msec(), "process_delta": surface.get_process_delta_time()})
+	surface.resolution_presentation_started.connect(start_observer)
+	surface.resolution_presentation_finished.connect(finish_observer)
+	var started_ms := Time.get_ticks_msec()
+	var seen_stages: Dictionary = {}
+	var samples: Array[Dictionary] = []
+	var violations: Array[Dictionary] = []
+	var seen_signatures: Dictionary = {}
+	var last_signature := ""
+	var stable_frames := 0
+	var sample_count := 0
+	var legacy_stable_frame_samples := 0
+	var rejected_first_receipt_boundaries: Array[Dictionary] = []
+	var natural_complete := false
+	while Time.get_ticks_msec() - started_ms < 90000:
+		await process_frame
+		# Pending anonymous IDs change at lock; the public correlation is the
+		# existing stable bridge, never a private action-ID lookup.
+		for entry in (surface.get("_last_entries") as Array):
+			var correlation := str(entry.get("presentation_correlation_id", ""))
+			var anonymous_id := str(entry.get("anonymous_action_id", ""))
+			if initial_correlations.has(correlation) and anonymous_id.begins_with("anonymous."):
+				locked_entries[anonymous_id] = (entry as Dictionary).duplicate(true)
+		var stage := str(surface.get("_resolution_stage"))
+		var receipt := surface.get("_resolution_current_receipt") as Dictionary
+		var signature := stage + ":" + str(receipt.get("presentation_receipt_id", "")) + ":" + phase_label.text
+		if signature != last_signature:
+			_watch_mini_layout_subtree(drawer, layout_bindings, layout_events)
+			stage_transitions.append({"stage": stage, "id": str(receipt.get("presentation_receipt_id", "")), "visible": drawer.is_visible_in_tree(), "frame": Engine.get_process_frames(), "ticks_ms": Time.get_ticks_msec(), "process_delta": surface.get_process_delta_time(), "layout_events": layout_events.duplicate(true)})
+		if not starts.is_empty() and str(receipt.get("presentation_receipt_id", "")) == starts[0] and not _mini_layout_completed_previous_frame(int(layout_events["last_frame"]), Engine.get_process_frames()) and rejected_first_receipt_boundaries.size() < 16:
+			rejected_first_receipt_boundaries.append({"stage": stage, "frame": Engine.get_process_frames(), "layout_events": layout_events.duplicate(true)})
+		stable_frames = stable_frames + 1 if signature == last_signature else 0
+		last_signature = signature
+		# Retain the former three-identical-frame counter as diagnostics only.
+		# Current geometry is eligible after the actual prior frame queue flush,
+		# with every subtree layout event observed and same-frame events rejected.
+		if stable_frames >= 2 and drawer.is_visible_in_tree():
+			legacy_stable_frame_samples += 1
+		if _mini_layout_completed_previous_frame(int(layout_events["last_frame"]), Engine.get_process_frames()) and drawer.is_visible_in_tree():
+			var panel_rect := drawer.get_global_rect()
+			var host_rect := host.get_global_rect()
+			var toolbar_rect := toolbar.get_global_rect() if toolbar != null else Rect2()
+			var fits := host_rect.encloses(panel_rect)
+			var clear := toolbar != null and (not toolbar.is_visible_in_tree() or not toolbar_rect.intersects(panel_rect))
+			sample_count += 1
+			seen_stages[stage] = true
+			var receipt_id := str(receipt.get("presentation_receipt_id", ""))
+			if not receipt_id.is_empty():
+				if not receipt_stages.has(receipt_id):
+					receipt_stages[receipt_id] = {}
+				receipt_stages[receipt_id][stage] = true
+			var focus := surface.get("_resolution_focus_face") as Control
+			var focus_settled := stage in ["RESOLVING", "EFFECT_PRESENTED"]
+			var focus_required := stage in ["FOCUSED", "RESOLVING", "EFFECT_PRESENTED"]
+			var focus_present := is_instance_valid(focus) and focus.is_visible_in_tree() and focus.modulate.a > 0.0 and focus.self_modulate.a > 0.0
+			var focus_valid := not focus_required or (focus_present and (not focus_settled or (panel_rect.encloses(focus.get_global_rect()) and root.get_visible_rect().encloses(focus.get_global_rect()))))
+			var sample_signature := signature + ":layout:" + str(layout_events["revision"])
+			if not seen_signatures.has(sample_signature) or (not fits or not clear or not focus_valid) and violations.is_empty():
+				var sample := {"stage": stage, "receipt_id": str(receipt.get("presentation_receipt_id", "")), "header": phase_label.text, "panel": str(panel_rect), "panel_minimum": str(drawer.get_combined_minimum_size()), "host": str(host_rect), "toolbar": str(toolbar_rect), "host_contains_panel": fits, "toolbar_clear": clear, "root_viewport": str(root.get_visible_rect()), "elapsed_ms": Time.get_ticks_msec() - started_ms}
+				sample["settled_focus_valid"] = focus_valid
+				sample["sampling_basis"] = "PREVIOUS_FRAME_LAYOUT_QUEUE_COMPLETE_NOT_HEADLESS_RENDER_PROOF"
+				sample["layout_events"] = layout_events.duplicate(true)
+				sample["observed_frame"] = Engine.get_process_frames()
+				if is_instance_valid(focus):
+					sample["focus_alpha"] = focus.modulate.a * focus.self_modulate.a
+					sample["focus"] = _mini_measure(focus)
+				var contents_valid := not focus_required or _mini_focus_contents_valid(sample.get("focus", {}))
+				sample["focus_contents_valid"] = contents_valid
+				samples.append(sample)
+				seen_signatures[sample_signature] = true
+				if not fits or not clear or not focus_valid or not contents_valid:
+					violations.append(sample)
+		if expected_count > 0 and finishes.size() == expected_count and stage == "IDLE" and stable_frames >= 2:
+			natural_complete = true
+			break
+	surface.resolution_presentation_started.disconnect(start_observer)
+	surface.resolution_presentation_finished.disconnect(finish_observer)
+	node_added.disconnect(node_added_observer)
+	for binding in layout_bindings.values():
+		var observed_variant: Variant = binding["node"]
+		if not is_instance_valid(observed_variant):
+			continue
+		var observed_node := observed_variant as Node
+		if observed_node.is_connected(binding["signal"], binding["callback"]):
+			observed_node.disconnect(binding["signal"], binding["callback"])
+	var identities: Dictionary = {}
+	for receipt_id in starts:
+		identities[receipt_id] = true
+	var matched_correlations: Dictionary = {}
+	var complete_stage_coverage := starts.size() == expected_count
+	var complete_identity_bridge := initial_correlations.size() == expected_count and not initial_correlations.has("")
+	for receipt in start_receipts:
+		var locked := locked_entries.get(str(receipt.get("anonymous_action_id", "")), {}) as Dictionary
+		var correlation := str(locked.get("presentation_correlation_id", ""))
+		complete_identity_bridge = complete_identity_bridge and initial_correlations.has(correlation) and not matched_correlations.has(correlation)
+		matched_correlations[correlation] = true
+		var stages := receipt_stages.get(str(receipt.get("presentation_receipt_id", "")), {}) as Dictionary
+		for required_stage in ["FOCUSED", "RESOLVING", "EFFECT_PRESENTED"]:
+			complete_stage_coverage = complete_stage_coverage and stages.has(required_stage)
+	_expect(complete_identity_bridge and matched_correlations.size() == expected_count, "every initial public card maps through the existing lock correlation to one natural receipt")
+	_expect(complete_stage_coverage, "every natural receipt has visible settled panel samples in all three presentation phases")
+	_expect(expected_count > 0 and natural_complete, "natural Main batch completes without lock or authority injection")
+	_expect(starts.size() == expected_count and finishes == starts, "natural resolution start and finish identities match every queued public entry")
+	_expect(identities.size() == starts.size() and not identities.has(""), "natural resolution starts exactly once per nonempty public identity")
+	_expect(terminal_counts.size() == expected_count and terminal_counts.all(func(value: int) -> bool: return value == 1), "natural public resolution terminates exactly once per receipt")
+	_expect(sample_count > 0 and seen_stages.has("FOCUSED") and seen_stages.has("RESOLVING") and seen_stages.has("EFFECT_PRESENTED"), "natural geometry samples cover actual focus resolving and effect phases")
+	_expect(violations.is_empty(), "natural header changes keep actual drawer inside host and clear of map toolbar")
+	_measure_existing_acceptance_observers(context, "natural_batch_end")
+	print("V076_PUBLIC_MINI_NATURAL_LAYOUT|" + JSON.stringify({"expected_count": expected_count, "starts": starts, "finishes": finishes, "terminal_counts": terminal_counts, "natural_complete": natural_complete, "sample_count": sample_count, "legacy_stable_frame_samples": legacy_stable_frame_samples, "layout_observer_bindings": layout_bindings.size(), "rejected_first_receipt_boundaries": rejected_first_receipt_boundaries, "stages": seen_stages, "samples": samples, "violations": violations, "initial_entries": initial_entries, "locked_entries": locked_entries, "start_receipts": start_receipts, "receipt_stages": receipt_stages, "event_timing": event_timing, "stage_transitions": stage_transitions, "lock_click_count": 0, "authority_injection_count": 0}))
+	_natural_public_mini_observation_completed = true
 
 
 func _expect(condition: bool, message: String) -> void:

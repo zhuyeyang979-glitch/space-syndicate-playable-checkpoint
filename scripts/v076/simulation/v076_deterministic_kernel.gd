@@ -7,6 +7,10 @@ const DomainRng := preload("res://scripts/v076/simulation/v076_domain_rng.gd")
 const StateCodec := preload("res://scripts/v076/simulation/v076_authority_state_codec.gd")
 
 const SCHEMA_VERSION := 2
+const WORLD_TIME_SCHEMA_VERSION := 3
+const MAINTENANCE_DURATION_TICKS := 160
+
+signal tick_committed(tick: int)
 const TICK_RATE_HZ := 20
 const TICK_DURATION_US := 50_000
 
@@ -33,6 +37,14 @@ var _execution_log: Array = []
 var _tick_hashes: Array = []
 var _rejection_count := 0
 var _last_rejection := ""
+# Opt-in at tick zero only; schema2 and its frozen hashes remain unchanged.
+var _world_time: Dictionary = {}
+var _advancing := false
+var _tick_consumer_active := false
+var _tick_consumer_ack_required := false
+var _tick_consumer_acknowledged := false
+var _required_tick_consumer := Callable()
+var _world_consumer_failure := ""
 
 
 func configure(root_seed: int) -> Dictionary:
@@ -51,6 +63,7 @@ func register_domain(domain_id: String, initial_state: Dictionary, handler_scrip
 		return {"accepted": false, "reason": "kernel_not_configured"}
 	if (
 		_current_tick != 0
+		or not _world_time.is_empty()
 		or not _execution_log.is_empty()
 		or _next_authority_sequence != 1
 		or not _accepted_command_hashes.is_empty()
@@ -77,6 +90,8 @@ func register_domain(domain_id: String, initial_state: Dictionary, handler_scrip
 
 
 func submit_command(command: Dictionary) -> Dictionary:
+	if not _world_consumer_failure.is_empty():
+		return _reject("kernel_consumer_halted")
 	var validation := AuthorityCommand.validate(command)
 	if not bool(validation.get("valid", false)):
 		return _reject(str(validation.get("reason", "command_invalid")))
@@ -95,75 +110,94 @@ func submit_command(command: Dictionary) -> Dictionary:
 		if _derived_command_hashes.has(command_id):
 			return _reject("root_command_id_collides_with_derived_command")
 		return _reject("command_id_payload_collision")
-	if int(command.get("scheduled_tick", 0)) <= _current_tick:
+	if int(command.get("scheduled_tick", 0)) <= command_tick(domain_id):
 		return _reject("command_tick_not_future")
 	_accepted_command_hashes[command_id] = command_sha
 	_root_command_hashes[command_id] = command_sha
 	_pending_commands.append(command.duplicate(true))
 	_root_commands.append(command.duplicate(true))
+	_record_time_input("root", {"command_id": command_id})
 	return {"accepted": true, "reason": "", "duplicate": false, "command_source": "ROOT", "command_sha256": command_sha}
 
 
 func advance_elapsed_us(elapsed_us: int) -> Dictionary:
+	if not _world_consumer_failure.is_empty():
+		return _reject("kernel_consumer_halted:" + _world_consumer_failure)
 	if elapsed_us < 0:
 		return _reject("negative_elapsed_us")
+	if _advancing:
+		return _reject("kernel_reentrant_advance")
 	_elapsed_remainder_us += elapsed_us
-	var advanced := 0
-	var executed_command_count := 0
-	var emitted_derived_command_count := 0
-	var fizzle_count := 0
-	while _elapsed_remainder_us >= TICK_DURATION_US:
-		var result := _advance_one_tick()
-		if not bool(result.get("accepted", false)):
-			return result
-		_elapsed_remainder_us -= TICK_DURATION_US
-		advanced += 1
-		executed_command_count += int(result.get("executed_command_count", 0))
-		emitted_derived_command_count += int(result.get("emitted_derived_command_count", 0))
-		fizzle_count += int(result.get("fizzle_count", 0))
-	return {
-		"accepted": true,
-		"reason": "",
-		"advanced_tick_count": advanced,
-		"current_tick": _current_tick,
-		"executed_command_count": executed_command_count,
-		"emitted_derived_command_count": emitted_derived_command_count,
-		"fizzle_count": fizzle_count,
-	}
+	return _advance_available_ticks(_elapsed_remainder_us / TICK_DURATION_US, true)
 
 
 func advance_ticks(tick_count: int) -> Dictionary:
+	if not _world_consumer_failure.is_empty():
+		return _reject("kernel_consumer_halted:" + _world_consumer_failure)
 	if tick_count < 0:
 		return _reject("negative_tick_count")
-	var executed_command_count := 0
-	var emitted_derived_command_count := 0
-	var fizzle_count := 0
+	if _advancing:
+		return _reject("kernel_reentrant_advance")
+	return _advance_available_ticks(tick_count, false)
+
+
+func _advance_available_ticks(tick_count: int, consume_elapsed: bool) -> Dictionary:
+	_advancing = true
+	var advanced := 0
+	var executed := 0
+	var emitted := 0
+	var fizzles := 0
 	for _index in range(tick_count):
+		if not _tick_consumer_binding_valid():
+			_world_consumer_failure = "tick_consumer_binding_lost"
+			_advancing = false
+			return _reject("kernel_consumer_halted:" + _world_consumer_failure)
+		if _world_phase_blocked():
+			break
 		var result := _advance_one_tick()
 		if not bool(result.get("accepted", false)):
+			_advancing = false
 			return result
-		executed_command_count += int(result.get("executed_command_count", 0))
-		emitted_derived_command_count += int(result.get("emitted_derived_command_count", 0))
-		fizzle_count += int(result.get("fizzle_count", 0))
-	return {
-		"accepted": true,
-		"reason": "",
-		"advanced_tick_count": tick_count,
-		"current_tick": _current_tick,
-		"executed_command_count": executed_command_count,
-		"emitted_derived_command_count": emitted_derived_command_count,
-		"fizzle_count": fizzle_count,
-	}
+		if consume_elapsed:
+			_elapsed_remainder_us -= TICK_DURATION_US
+		advanced += 1
+		executed += int(result.get("executed_command_count", 0))
+		emitted += int(result.get("emitted_derived_command_count", 0))
+		fizzles += int(result.get("fizzle_count", 0))
+		# Consumers see a fully committed tick. No frame-level double accounting.
+		_tick_consumer_acknowledged = false
+		_tick_consumer_active = true
+		tick_committed.emit(_current_tick)
+		_tick_consumer_active = false
+		if _tick_consumer_ack_required and not _tick_consumer_acknowledged and _world_consumer_failure.is_empty():
+			_world_consumer_failure = "tick_consumer_ack_missing"
+		if not _world_consumer_failure.is_empty():
+			_advancing = false
+			var failure := _reject("kernel_consumer_halted:" + _world_consumer_failure)
+			failure["committed_tick_count"] = advanced
+			failure["current_tick"] = _current_tick
+			return failure
+	_advancing = false
+	var result := {"accepted": true, "reason": "", "advanced_tick_count": advanced,
+		"current_tick": _current_tick, "executed_command_count": executed,
+		"emitted_derived_command_count": emitted, "fizzle_count": fizzles}
+	if not _world_time.is_empty():
+		result["blocked_on_world_phase"] = _world_phase_blocked()
+	return result
 
 
 func capture_snapshot() -> Dictionary:
+	if _tick_consumer_ack_required and _tick_consumer_active:
+		return {"accepted": false, "reason": "tick_consumer_not_committed", "snapshot": {}, "snapshot_sha256": ""}
+	if not _world_consumer_failure.is_empty():
+		return {"accepted": false, "reason": "kernel_consumer_halted", "snapshot": {}, "snapshot_sha256": ""}
 	if _elapsed_remainder_us != 0:
 		return {"accepted": false, "reason": "snapshot_requires_tick_boundary", "snapshot": {}, "snapshot_sha256": ""}
 	var sorted_pending := _sorted_commands(_pending_commands)
 	var sorted_root_commands := _sorted_commands(_root_commands)
 	var sorted_derived_commands := _sorted_commands(_derived_commands)
 	var snapshot := {
-		"schema_version": SCHEMA_VERSION,
+		"schema_version": _active_schema(),
 		"tick_rate_hz": TICK_RATE_HZ,
 		"tick_duration_us": TICK_DURATION_US,
 		"root_seed": _root_seed,
@@ -187,6 +221,8 @@ func capture_snapshot() -> Dictionary:
 		"tick_hashes": _tick_hashes.duplicate(true),
 		"authority_state_sha256": state_fingerprint(),
 	}
+	if not _world_time.is_empty():
+		snapshot["world_time"] = _world_time.duplicate(true)
 	var snapshot_sha := StateCodec.fingerprint(snapshot)
 	if snapshot_sha.is_empty() or str(snapshot.get("authority_state_sha256", "")).is_empty() or str(snapshot.get("execution_log_sha256", "")).is_empty():
 		return {"accepted": false, "reason": "snapshot_identity_empty", "snapshot": {}, "snapshot_sha256": ""}
@@ -199,7 +235,7 @@ func capture_snapshot() -> Dictionary:
 func presentation_authority_guard_snapshot() -> Dictionary:
 	var authority_state_sha256 := state_fingerprint()
 	var rng_state_sha256 := StateCodec.fingerprint(_rng_snapshots())
-	var configured_ready := _configured and not _domain_handlers.is_empty()
+	var configured_ready := _configured and not _domain_handlers.is_empty() and _world_consumer_failure.is_empty()
 	var pristine_unconfigured := _presentation_guard_pristine_unconfigured()
 	var lifecycle_state := (
 		"CONFIGURED"
@@ -270,6 +306,10 @@ func _presentation_guard_pristine_unconfigured() -> bool:
 
 
 func restore_snapshot(snapshot: Dictionary, expected_snapshot_sha256: String) -> Dictionary:
+	if not _world_consumer_failure.is_empty():
+		return _reject("kernel_consumer_halted")
+	if _advancing:
+		return _reject("kernel_reentrant_restore")
 	if _elapsed_remainder_us != 0:
 		return {"accepted": false, "reason": "restore_requires_tick_boundary"}
 	if expected_snapshot_sha256.is_empty() or StateCodec.fingerprint(snapshot) != expected_snapshot_sha256:
@@ -277,7 +317,7 @@ func restore_snapshot(snapshot: Dictionary, expected_snapshot_sha256: String) ->
 	var shape_validation := _validate_snapshot_shape(snapshot)
 	if not bool(shape_validation.get("valid", false)):
 		return {"accepted": false, "reason": str(shape_validation.get("reason", "snapshot_shape_invalid"))}
-	if int(snapshot.get("schema_version", 0)) != SCHEMA_VERSION or int(snapshot.get("tick_rate_hz", 0)) != TICK_RATE_HZ or int(snapshot.get("tick_duration_us", 0)) != TICK_DURATION_US:
+	if int(snapshot.get("schema_version", 0)) != _active_schema() or int(snapshot.get("tick_rate_hz", 0)) != TICK_RATE_HZ or int(snapshot.get("tick_duration_us", 0)) != TICK_DURATION_US:
 		return {"accepted": false, "reason": "snapshot_kernel_contract_mismatch"}
 	if int(snapshot.get("root_seed", 0)) != _root_seed:
 		return {"accepted": false, "reason": "snapshot_root_seed_mismatch"}
@@ -292,6 +332,9 @@ func restore_snapshot(snapshot: Dictionary, expected_snapshot_sha256: String) ->
 	var staged_next_sequence := int(snapshot.get("next_authority_sequence", 0))
 	if staged_tick < 0 or staged_next_sequence < 1:
 		return {"accepted": false, "reason": "snapshot_cursor_invalid"}
+	var staged_world_time := (snapshot.get("world_time", {}) as Dictionary).duplicate(true)
+	if not _world_time_config_matches(staged_world_time):
+		return {"accepted": false, "reason": "snapshot_world_time_config_mismatch"}
 	var staged_pending := (snapshot.get("pending_commands", []) as Array).duplicate(true)
 	var staged_root_commands := (snapshot.get("root_commands", []) as Array).duplicate(true)
 	var staged_derived_commands := (snapshot.get("derived_commands", []) as Array).duplicate(true)
@@ -307,7 +350,7 @@ func restore_snapshot(snapshot: Dictionary, expected_snapshot_sha256: String) ->
 		if not bool(command_validation.get("valid", false)):
 			return {"accepted": false, "reason": "snapshot_command_invalid"}
 	for pending_variant in staged_pending:
-		if int((pending_variant as Dictionary).get("scheduled_tick", 0)) <= staged_tick:
+		if int((pending_variant as Dictionary).get("scheduled_tick", 0)) <= int(staged_world_time.get("world_tick", staged_tick)):
 			return {"accepted": false, "reason": "snapshot_pending_tick_invalid"}
 	for command_id_variant in staged_accepted_hashes.keys():
 		if typeof(command_id_variant) != TYPE_STRING or typeof(staged_accepted_hashes[command_id_variant]) != TYPE_STRING or str(staged_accepted_hashes[command_id_variant]).is_empty():
@@ -363,7 +406,8 @@ func restore_snapshot(snapshot: Dictionary, expected_snapshot_sha256: String) ->
 		staged_root_hashes,
 		staged_derived_hashes,
 		staged_derived_outbox,
-		staged_executed_hashes
+		staged_executed_hashes,
+		staged_world_time
 	)
 	if staged_state_sha.is_empty() or str(snapshot.get("authority_state_sha256", "")) != staged_state_sha:
 		return {"accepted": false, "reason": "snapshot_authority_state_mismatch"}
@@ -375,10 +419,12 @@ func restore_snapshot(snapshot: Dictionary, expected_snapshot_sha256: String) ->
 		staged_derived_outbox,
 		staged_execution_log,
 		staged_tick_hashes,
-		staged_state_sha
+		staged_state_sha,
+		staged_world_time
 	)
 	if not bool(replay_validation.get("valid", false)):
 		return {"accepted": false, "reason": str(replay_validation.get("reason", "snapshot_replay_mismatch"))}
+	_world_time = staged_world_time
 	_current_tick = staged_tick
 	_next_authority_sequence = staged_next_sequence
 	_initial_domain_states = staged_initial_states
@@ -399,8 +445,12 @@ func restore_snapshot(snapshot: Dictionary, expected_snapshot_sha256: String) ->
 
 
 func build_replay_recipe() -> Dictionary:
+	if _tick_consumer_ack_required and _tick_consumer_active:
+		return {"accepted": false, "reason": "tick_consumer_not_committed", "recipe": {}, "recipe_sha256": ""}
+	if not _world_consumer_failure.is_empty():
+		return {"accepted": false, "reason": "kernel_consumer_halted", "recipe": {}, "recipe_sha256": ""}
 	var recipe := {
-		"schema_version": SCHEMA_VERSION,
+		"schema_version": _active_schema(),
 		"root_seed": _root_seed,
 		"initial_domain_states": _initial_domain_states.duplicate(true),
 		"root_commands": _sorted_commands(_root_commands),
@@ -417,6 +467,8 @@ func build_replay_recipe() -> Dictionary:
 		"expected_execution_log_sha256": StateCodec.fingerprint(_execution_log),
 		"expected_terminal_state_sha256": state_fingerprint(),
 	}
+	if not _world_time.is_empty():
+		recipe["world_time"] = _world_time.duplicate(true)
 	var recipe_sha := StateCodec.fingerprint(recipe)
 	if (
 		recipe_sha.is_empty()
@@ -434,6 +486,13 @@ func state_fingerprint() -> String:
 
 func current_tick() -> int:
 	return _current_tick
+
+
+func next_tick_elapsed_input_us() -> int:
+	# Read-only budget; callers never own accumulated simulation time.
+	if not _configured or not _world_consumer_failure.is_empty() or _advancing or _elapsed_remainder_us < 0 or _elapsed_remainder_us >= TICK_DURATION_US:
+		return 0
+	return TICK_DURATION_US - _elapsed_remainder_us
 
 
 func domain_state(domain_id: String) -> Dictionary:
@@ -461,6 +520,8 @@ func tick_hashes() -> Array:
 
 
 func pending_command_observation(domain_id: String) -> Dictionary:
+	if not _world_consumer_failure.is_empty():
+		return {"valid": false, "reason": "kernel_consumer_halted"}
 	# Read-only at any frame position. Restorable snapshots retain their
 	# exact tick-boundary requirement; observers do not advance the clock.
 	if not _configured or domain_id.is_empty() or not _domain_states.has(domain_id):
@@ -481,8 +542,8 @@ func pending_command_observation(domain_id: String) -> Dictionary:
 
 
 func debug_snapshot() -> Dictionary:
-	return {
-		"schema_version": SCHEMA_VERSION,
+	var result := {
+		"schema_version": _active_schema(),
 		"tick_rate_hz": TICK_RATE_HZ,
 		"tick_duration_us": TICK_DURATION_US,
 		"current_tick": _current_tick,
@@ -501,20 +562,35 @@ func debug_snapshot() -> Dictionary:
 		"last_rejection": _last_rejection,
 		"presentation_owns_authority": false,
 	}
+	if not _world_time.is_empty():
+		result["tick_consumer_failure"] = _world_consumer_failure
+	return result
 
 
 func _advance_one_tick() -> Dictionary:
 	if not _configured or _domain_handlers.is_empty():
 		return _reject("kernel_or_domains_not_ready")
 	var staged_tick := _current_tick + 1
+	var staged_time := _world_time.duplicate(true)
+	var frozen := not staged_time.is_empty() and not (staged_time.get("phase", {}) as Dictionary).is_empty()
+	if not staged_time.is_empty():
+		if frozen:
+			staged_time["frozen_tick_total"] = int(staged_time["frozen_tick_total"]) + 1
+		staged_time["world_tick"] = staged_tick - int(staged_time["frozen_tick_total"])
+		var phase := staged_time.get("phase", {}) as Dictionary
+		if str(phase.get("kind", "")) == "maintenance" and staged_tick >= int(phase["deadline_tick"]):
+			phase["expired"] = true
+	var staged_command_tick := int(staged_time.get("world_tick", staged_tick))
 	var due: Array = []
 	var remaining: Array = []
 	for command_variant in _pending_commands:
 		var command := command_variant as Dictionary
 		var scheduled_tick := int(command.get("scheduled_tick", 0))
-		if scheduled_tick == staged_tick:
+		if frozen:
+			remaining.append(command)
+		elif scheduled_tick == staged_command_tick:
 			due.append(command)
-		elif scheduled_tick > staged_tick:
+		elif scheduled_tick > staged_command_tick:
 			remaining.append(command)
 		else:
 			return _reject("pending_command_missed_tick")
@@ -566,7 +642,8 @@ func _advance_one_tick() -> Dictionary:
 			staged_root_hashes,
 			staged_derived_hashes,
 			staged_derived_outbox,
-			staged_executed_hashes
+			staged_executed_hashes,
+			staged_time
 		)
 		command["authority_sequence"] = staged_next_sequence
 		staged_next_sequence += 1
@@ -615,7 +692,8 @@ func _advance_one_tick() -> Dictionary:
 			staged_derived_hashes,
 			staged_derived_commands,
 			staged_derived_outbox,
-			staged_lineage
+			staged_lineage,
+			staged_command_tick
 		)
 		if not bool(derived_stage.get("accepted", false)):
 			return _reject(str(derived_stage.get("reason", "derived_command_stage_failed")))
@@ -632,7 +710,8 @@ func _advance_one_tick() -> Dictionary:
 			staged_root_hashes,
 			staged_derived_hashes,
 			staged_derived_outbox,
-			staged_executed_hashes
+			staged_executed_hashes,
+			staged_time
 		)
 		if after_hash.is_empty():
 			return _reject("after_state_identity_empty")
@@ -652,6 +731,7 @@ func _advance_one_tick() -> Dictionary:
 			"fizzle_reason": fizzle_reason if outcome == "FIZZLE" else "",
 			"receipt": receipt.duplicate(true),
 		})
+	_world_time = staged_time
 	_current_tick = staged_tick
 	_next_authority_sequence = staged_next_sequence
 	_domain_states = staged_states
@@ -701,10 +781,11 @@ func _projection_for(
 	root_hashes: Dictionary,
 	derived_hashes: Dictionary,
 	projected_derived_outbox: Array,
-	executed_hashes: Dictionary
+	executed_hashes: Dictionary,
+	projected_time: Variant = null
 ) -> Dictionary:
-	return {
-		"schema_version": SCHEMA_VERSION,
+	var projection := {
+		"schema_version": _active_schema(),
 		"root_seed": _root_seed,
 		"current_tick": tick,
 		"next_authority_sequence": next_sequence,
@@ -717,6 +798,10 @@ func _projection_for(
 		"derived_outbox": projected_derived_outbox.duplicate(true),
 		"executed_command_hashes": executed_hashes.duplicate(true),
 	}
+	var clock: Dictionary = _world_time if projected_time == null else projected_time
+	if not clock.is_empty():
+		projection["world_time"] = clock.duplicate(true)
+	return projection
 
 
 func _fingerprint_projection(
@@ -729,7 +814,8 @@ func _fingerprint_projection(
 	root_hashes: Dictionary,
 	derived_hashes: Dictionary,
 	projected_derived_outbox: Array,
-	executed_hashes: Dictionary
+	executed_hashes: Dictionary,
+	projected_time: Variant = null
 ) -> String:
 	return StateCodec.fingerprint(_projection_for(
 		tick,
@@ -741,7 +827,8 @@ func _fingerprint_projection(
 		root_hashes,
 		derived_hashes,
 		projected_derived_outbox,
-		executed_hashes
+		executed_hashes,
+		projected_time
 	))
 
 
@@ -825,7 +912,8 @@ func _stage_derived_commands(
 	derived_hashes: Dictionary,
 	all_derived_commands: Array,
 	staged_outbox: Array,
-	lineage_by_command_id: Dictionary
+	lineage_by_command_id: Dictionary,
+	staged_command_tick: int = -1
 ) -> Dictionary:
 	var ordered := _sorted_commands(emitted_commands)
 	for command_variant in ordered:
@@ -840,7 +928,7 @@ func _stage_derived_commands(
 		var command_sha256 := AuthorityCommand.fingerprint(derived_command)
 		if not _domain_handlers.has(domain_id):
 			return {"accepted": false, "reason": "derived_command_domain_not_registered"}
-		if int(derived_command.get("scheduled_tick", 0)) <= staged_tick:
+		if int(derived_command.get("scheduled_tick", 0)) <= (staged_tick if staged_command_tick < 0 else staged_command_tick):
 			return {"accepted": false, "reason": "derived_command_tick_not_future"}
 		if int(derived_command.get("producer_sequence", -1)) != int(source_command.get("authority_sequence", 0)):
 			return {"accepted": false, "reason": "derived_command_producer_sequence_mismatch"}
@@ -1070,6 +1158,8 @@ func _validate_snapshot_shape(snapshot: Dictionary) -> Dictionary:
 		"tick_hashes": TYPE_ARRAY,
 		"authority_state_sha256": TYPE_STRING,
 	}
+	if int(snapshot.get("schema_version", 0)) == WORLD_TIME_SCHEMA_VERSION:
+		expected_types["world_time"] = TYPE_DICTIONARY
 	if snapshot.size() != expected_types.size():
 		return {"valid": false, "reason": "snapshot_field_count_mismatch"}
 	for field_name_variant in expected_types.keys():
@@ -1093,7 +1183,8 @@ func _validate_snapshot_replay(
 	expected_derived_outbox: Array,
 	expected_execution_log: Array,
 	expected_tick_hashes: Array,
-	expected_state_sha256: String
+	expected_state_sha256: String,
+	expected_time: Dictionary = {}
 ) -> Dictionary:
 	var verifier: Variant = (get_script() as Script).new()
 	var configured: Dictionary = verifier.configure(_root_seed)
@@ -1111,13 +1202,21 @@ func _validate_snapshot_replay(
 		if not bool(registered.get("accepted", false)):
 			verifier.free()
 			return {"valid": false, "reason": "snapshot_replay_domain_rejected"}
-	for command_variant in replay_root_commands:
-		var submitted: Dictionary = verifier.submit_command(command_variant as Dictionary)
-		if not bool(submitted.get("accepted", false)) or bool(submitted.get("duplicate", false)):
+	var advanced: Dictionary
+	if not expected_time.is_empty():
+		var enabled: Dictionary = verifier.enable_world_time(str(expected_time.get("match_id", "")), expected_time.get("domain_ids", []) as Array)
+		if not bool(enabled.get("accepted", false)):
 			verifier.free()
-			return {"valid": false, "reason": "snapshot_replay_command_rejected"}
-	var advanced: Dictionary = verifier.advance_ticks(tick)
-	if not bool(advanced.get("accepted", false)):
+			return {"valid": false, "reason": "snapshot_replay_time_config_failed"}
+		advanced = verifier.replay_world_inputs(expected_time.get("input_history", []) as Array, replay_root_commands, tick)
+	else:
+		for command_variant in replay_root_commands:
+			var submitted: Dictionary = verifier.submit_command(command_variant as Dictionary)
+			if not bool(submitted.get("accepted", false)) or bool(submitted.get("duplicate", false)):
+				verifier.free()
+				return {"valid": false, "reason": "snapshot_replay_command_rejected"}
+		advanced = verifier.advance_ticks(tick)
+	if not bool(advanced.get("accepted", false)) or verifier.current_tick() != tick:
 		verifier.free()
 		return {"valid": false, "reason": "snapshot_replay_advance_failed"}
 	var replay_green: bool = (
@@ -1202,3 +1301,194 @@ func _reject(reason: String) -> Dictionary:
 	_rejection_count += 1
 	_last_rejection = reason
 	return {"accepted": false, "reason": reason}
+
+
+# World-time v3 is an opt-in interpretation inside this existing Kernel.
+# No second accumulator, reducer, command queue, or authority-sequence owner.
+func enable_world_time(match_id: String, domain_ids: Array) -> Dictionary:
+	if not _configured or _advancing or _current_tick != 0 or _elapsed_remainder_us != 0 or not _accepted_command_hashes.is_empty() or not _world_time.is_empty():
+		return _reject("world_time_requires_pristine_configured_tick_zero")
+	for domain_id in domain_ids:
+		if typeof(domain_id) != TYPE_STRING:
+			return _reject("world_time_domain_type_invalid")
+	var expected: Array = _domain_handlers.keys()
+	expected.sort()
+	if match_id.is_empty() or expected.is_empty() or domain_ids != expected:
+		return _reject("world_time_requires_complete_canonical_domain_set")
+	_world_time = {"match_id": match_id, "domain_ids": domain_ids.duplicate(),
+		"world_tick": 0, "frozen_tick_total": 0, "phase": {},
+		"completed_phases": {}, "input_history": []}
+	return {"accepted": true, "reason": "", "schema_version": WORLD_TIME_SCHEMA_VERSION}
+
+
+func command_tick(domain_id: String) -> int:
+	if not _domain_handlers.has(domain_id):
+		return -1
+	return int(_world_time.get("world_tick", _current_tick))
+
+
+func require_tick_consumer_ack(consumer: Callable) -> Dictionary:
+	if _world_time.is_empty() or _current_tick != 0 or _elapsed_remainder_us != 0 or _advancing or _tick_consumer_ack_required or not consumer.is_valid():
+		return _reject("tick_consumer_ack_binding_not_initial")
+	var connections := get_signal_connection_list("tick_committed")
+	if connections.size() != 1 or connections[0].get("callable") != consumer or int(connections[0].get("flags", -1)) != 0:
+		return _reject("tick_consumer_ack_requires_unique_synchronous_connection")
+	_required_tick_consumer = consumer
+	_tick_consumer_ack_required = true
+	return {"accepted": true, "reason": ""}
+
+
+func acknowledge_committed_tick(consumer: Callable, tick: int) -> Dictionary:
+	if not _world_consumer_failure.is_empty() or not _tick_consumer_ack_required or not _tick_consumer_active or _tick_consumer_acknowledged or consumer != _required_tick_consumer or tick != _current_tick:
+		return _reject("tick_consumer_ack_not_current")
+	_tick_consumer_acknowledged = true
+	return {"accepted": true, "reason": ""}
+
+
+func _tick_consumer_binding_valid() -> bool:
+	if not _tick_consumer_ack_required:
+		return true
+	var connections := get_signal_connection_list("tick_committed")
+	return _required_tick_consumer.is_valid() and connections.size() == 1 and connections[0].get("callable") == _required_tick_consumer and int(connections[0].get("flags", -1)) == 0
+
+
+func halt_failed_tick_consumer(reason: String) -> Dictionary:
+	if _world_time.is_empty() or not _tick_consumer_active or reason.is_empty():
+		return _reject("consumer_failure_requires_live_v3_tick_callback")
+	if _world_consumer_failure.is_empty():
+		_world_consumer_failure = reason
+	return {"accepted": true, "reason": "", "current_tick": _current_tick}
+
+
+func world_phase_snapshot() -> Dictionary:
+	if not _world_consumer_failure.is_empty():
+		return {"valid": false, "reason": "kernel_consumer_halted", "current_tick": _current_tick}
+	if _world_time.is_empty():
+		return {"valid": false, "reason": "world_time_not_enabled"}
+	return {"valid": true, "reason": "", "match_id": _world_time["match_id"],
+		"current_tick": _current_tick, "world_tick": _world_time["world_tick"],
+		"frozen_tick_total": _world_time["frozen_tick_total"],
+		"phase": (_world_time["phase"] as Dictionary).duplicate(true)}
+
+
+func enter_world_phase(match_id: String, batch_id: String, kind: String) -> Dictionary:
+	if not _world_consumer_failure.is_empty():
+		return _reject("kernel_consumer_halted")
+	if _world_time.is_empty() or str(_world_time.get("match_id", "")) != match_id or batch_id.is_empty() or kind not in ["resolving", "maintenance"]:
+		return _reject("world_phase_identity_invalid")
+	var phase_key := StateCodec.fingerprint({"batch_id": batch_id, "kind": kind})
+	var active := _world_time["phase"] as Dictionary
+	if not active.is_empty():
+		if str(active.get("phase_key", "")) == phase_key:
+			return {"accepted": true, "reason": "", "duplicate": true, "phase": active.duplicate(true)}
+		return _reject("world_phase_already_active")
+	if (_world_time["completed_phases"] as Dictionary).has(phase_key):
+		return _reject("world_phase_already_completed")
+	var phase := {"match_id": match_id, "batch_id": batch_id, "kind": kind,
+		"phase_key": phase_key, "entered_tick": _current_tick,
+		"deadline_tick": _current_tick + MAINTENANCE_DURATION_TICKS if kind == "maintenance" else -1,
+		"expired": false}
+	phase["boundary_id"] = StateCodec.fingerprint(phase)
+	_world_time["phase"] = phase
+	_record_time_input("enter", {"match_id": match_id, "batch_id": batch_id, "kind": kind})
+	return {"accepted": true, "reason": "", "duplicate": false, "phase": phase.duplicate(true)}
+
+
+func close_world_phase(boundary_id: String, reason: String) -> Dictionary:
+	if not _world_consumer_failure.is_empty():
+		return _reject("kernel_consumer_halted")
+	if _world_time.is_empty() or boundary_id.is_empty():
+		return _reject("world_phase_identity_invalid")
+	var completed := _world_time["completed_phases"] as Dictionary
+	for entry in completed.values():
+		if str(entry.get("boundary_id", "")) == boundary_id:
+			if str(entry.get("reason", "")) == reason:
+				return {"accepted": true, "reason": "", "duplicate": true}
+			return _reject("world_phase_completion_collision")
+	var phase := _world_time["phase"] as Dictionary
+	if str(phase.get("boundary_id", "")) != boundary_id:
+		return _reject("world_phase_not_current")
+	var valid_reason := (reason == "resolved" if str(phase["kind"]) == "resolving" else reason == ("system_expiry" if bool(phase["expired"]) else "manual_complete"))
+	if not valid_reason:
+		return _reject("world_phase_completion_reason_invalid")
+	completed[str(phase["phase_key"])] = {"boundary_id": boundary_id, "reason": reason, "closed_tick": _current_tick}
+	_world_time["phase"] = {}
+	_record_time_input("close", {"boundary_id": boundary_id, "reason": reason})
+	return {"accepted": true, "reason": "", "duplicate": false}
+
+
+func _world_phase_blocked() -> bool:
+	return not _world_time.is_empty() and bool((_world_time.get("phase", {}) as Dictionary).get("expired", false))
+
+
+func _active_schema() -> int:
+	return SCHEMA_VERSION if _world_time.is_empty() else WORLD_TIME_SCHEMA_VERSION
+
+
+func _record_time_input(kind: String, payload: Dictionary) -> void:
+	if not _world_time.is_empty():
+		(_world_time["input_history"] as Array).append({"at_tick": _current_tick, "kind": kind, "payload": payload.duplicate(true)})
+
+
+func _world_time_config_matches(clock: Dictionary) -> bool:
+	if _world_time.is_empty():
+		return clock.is_empty()
+	var fields := {"match_id": TYPE_STRING, "domain_ids": TYPE_ARRAY,
+		"world_tick": TYPE_INT, "frozen_tick_total": TYPE_INT, "phase": TYPE_DICTIONARY,
+		"completed_phases": TYPE_DICTIONARY, "input_history": TYPE_ARRAY}
+	if clock.size() != fields.size():
+		return false
+	for key in fields:
+		if typeof(clock.get(key)) != int(fields[key]):
+			return false
+	return clock["match_id"] == _world_time["match_id"] and clock["domain_ids"] == _world_time["domain_ids"] and int(clock["world_tick"]) >= 0 and int(clock["frozen_tick_total"]) >= 0
+
+
+# Only fresh v3 verifiers can consume this journal. Inputs are replayed after
+# their recorded committed tick, in original order, never preloaded at tick0.
+func replay_world_inputs(history: Array, roots: Array, final_tick: int) -> Dictionary:
+	if _world_time.is_empty() or _advancing or _current_tick != 0 or not _accepted_command_hashes.is_empty() or not (_world_time["input_history"] as Array).is_empty() or final_tick < 0:
+		return _reject("world_replay_requires_fresh_kernel")
+	var roots_by_id := {}
+	for root_variant in roots:
+		if not (root_variant is Dictionary):
+			return _reject("world_replay_root_shape")
+		var root := root_variant as Dictionary
+		var id := str(root.get("command_id", ""))
+		if not bool(AuthorityCommand.validate(root).get("valid", false)) or roots_by_id.has(id):
+			return _reject("world_replay_root_identity")
+		roots_by_id[id] = root
+	for index in range(history.size()):
+		if not (history[index] is Dictionary):
+			return _reject("world_replay_input_shape")
+		var entry := history[index] as Dictionary
+		if entry.size() != 3 or typeof(entry.get("at_tick")) != TYPE_INT or typeof(entry.get("kind")) != TYPE_STRING or not (entry.get("payload") is Dictionary):
+			return _reject("world_replay_input_shape")
+		var at_tick := int(entry["at_tick"])
+		if at_tick < _current_tick or at_tick > final_tick:
+			return _reject("world_replay_input_order")
+		var step := advance_ticks(at_tick - _current_tick)
+		if not bool(step.get("accepted", false)) or _current_tick != at_tick:
+			return _reject("world_replay_tick_boundary_blocked")
+		var payload := entry["payload"] as Dictionary
+		var result: Dictionary
+		match str(entry["kind"]):
+			"root":
+				var id := str(payload.get("command_id", ""))
+				if not roots_by_id.has(id):
+					return _reject("world_replay_root_missing")
+				result = submit_command(roots_by_id[id] as Dictionary)
+			"enter":
+				result = enter_world_phase(str(payload.get("match_id", "")), str(payload.get("batch_id", "")), str(payload.get("kind", "")))
+			"close":
+				result = close_world_phase(str(payload.get("boundary_id", "")), str(payload.get("reason", "")))
+			_:
+				return _reject("world_replay_input_kind")
+		if not bool(result.get("accepted", false)) or bool(result.get("duplicate", false)) or (_world_time["input_history"] as Array).size() != index + 1 or (_world_time["input_history"] as Array)[index] != entry:
+			return _reject("world_replay_input_not_exact")
+	if _root_commands.size() != roots.size():
+		return _reject("world_replay_root_coverage")
+	var advanced := advance_ticks(final_tick - _current_tick)
+	if not bool(advanced.get("accepted", false)) or _current_tick != final_tick:
+		return _reject("world_replay_final_boundary_blocked")
+	return {"accepted": true, "reason": "", "current_tick": _current_tick}

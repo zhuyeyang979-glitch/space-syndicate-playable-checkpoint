@@ -161,10 +161,20 @@ func _run() -> void:
 		"candidate enumeration reports zero hidden-information violations"
 	)
 
-	# Advance the real production submission phase once. This invokes the
-	# production _process_submission -> _auto_queue_and_lock path for every AI;
-	# no action, hand, cash, target, or result is injected by this test.
+	# Runtime cannot advance independently after the Kernel cutover.
+	var kernel: Object = composition.get("_v076_kernel") as Object
+	var tick_before := int(kernel.call("current_tick"))
 	runtime.call("_process", 0.001)
+	_expect(int(kernel.call("current_tick")) == tick_before,
+		"legacy Runtime process does not create an independent simulation tick")
+	# Use the existing pacing intent and production Flow-to-Kernel driver;
+	# no action, hand, cash, target, witness or result is injected.
+	var pace_result := composition.call("submit_intent",
+		composition.call("issue_intent", "ui.pacing.set", {"multiplier": 1})) as Dictionary
+	_expect(bool(pace_result.get("accepted", false)), "production pacing accepts one-times AI probe")
+	composition.call("_process", 0.05)
+	_expect(int(kernel.call("current_tick")) == tick_before + 1,
+		"one Flow interval commits exactly one Kernel tick before observing AI")
 	var queued_by_player := runtime.get("_queued_by_player") as Dictionary
 	var ai_queue := (
 		queued_by_player.get(ai_id, []) as Array

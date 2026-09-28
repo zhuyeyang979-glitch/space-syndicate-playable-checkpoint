@@ -61,6 +61,7 @@ var card_tags := ""
 var accent := Color("#94a3b8")
 var card_rank := 1
 var compact := false
+var show_semantic_overlay := true
 var card_stats := ""
 var night_patrol_sigil_texture: Texture2D
 var night_patrol_panel_texture: Texture2D
@@ -121,7 +122,7 @@ func _ready() -> void:
 	}
 
 
-func set_card(card_title: String, kind: String, tags: String, color: Color, rank: int, is_compact: bool, stats: String = "") -> void:
+func set_card(card_title: String, kind: String, tags: String, color: Color, rank: int, is_compact: bool, stats: String = "", semantic_overlay: bool = true) -> void:
 	card_name = card_title
 	card_kind = kind
 	card_tags = tags
@@ -129,6 +130,7 @@ func set_card(card_title: String, kind: String, tags: String, color: Color, rank
 	card_rank = max(1, rank)
 	compact = is_compact
 	card_stats = stats
+	show_semantic_overlay = semantic_overlay
 	queue_redraw()
 
 
@@ -145,10 +147,15 @@ func _draw() -> void:
 	_draw_night_patrol_reference_strips(rect)
 	_draw_moth_kaijuice_reference_illustration(rect)
 	_draw_motif(rect)
-	_draw_rank_marks(rect)
+	# The dedicated dock miniature already owns visible name/rank/type/state
+	# rows. Keep its illustration free of duplicate semantic text. Other card
+	# modes preserve both their art overlay and its existing drawing order.
+	if show_semantic_overlay:
+		_draw_rank_marks(rect)
 	_draw_border(rect)
-	_draw_glyph(rect)
-	_draw_caption(rect)
+	if show_semantic_overlay:
+		_draw_glyph(rect)
+		_draw_caption(rect)
 
 
 func _draw_energy_wash(rect: Rect2) -> void:

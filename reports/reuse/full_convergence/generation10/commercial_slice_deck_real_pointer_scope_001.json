@@ -1,0 +1,72 @@
+{
+  "schema": "V076CommercialSliceDeckRealPointerScopeV1",
+  "created_utc": "2026-09-05T22:02:00.541Z",
+  "scope": "NON_RELEASE_DEVELOPMENT_ONLY",
+  "task_id": "DECK_LIFECYCLE_PRESENTATION_SLICE_V1",
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "parent_checkpoint": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_continuity_checkpoint_010.md",
+    "sha256": "ef7491da9738f81b9d4522312c9d241597493098679249013a19a77ba6848749"
+  },
+  "parent_preflight": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_development_preflight_010.json",
+    "sha256": "9515e553e835a239019a82ba380e57742ba0717484bbe5986beda962ad11ebd7"
+  },
+  "validated_dispatch": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-checkpoint010-final-doc-independent-resume-001.json",
+    "sha256": "8679814574dab2961f8dd1fccbd2f3dac36c41b4ce66b3d624b5456abbf795cf"
+  },
+  "pre_repair_observation": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-deck-acquisition-pre-observation-001.json",
+    "sha256": "be79f7e9648a3d03e4ad9cb1075e58185eac0a2db47bef0ba53596cd8db39959"
+  },
+  "independent_pre_repair_diagnostic": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-card-table-real-confirm-test-design-001.json",
+    "sha256": "fcd9e79ac716bf0ed029ce3a24bb496b67c952ab4127655264c534bd655ff019"
+  },
+  "files": [
+    "tests/v076_alpha07_card_table_flow_readiness_test.gd"
+  ],
+  "sources": [
+    {
+      "path": "tests/v076_alpha07_card_table_flow_readiness_test.gd",
+      "before_sha256": "128dde84c3bef5ccb80221a924e499f2e238e3753aa7714fd5fbb0cc5335ab04"
+    }
+  ],
+  "tooling_files": [
+    "tools/product_continuity/current_work_baseline_successor.py",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py"
+  ],
+  "production_scene": "scenes/main.tscn",
+  "classification": "EXISTING_CARD_TABLE_TEST_NATIVE_TARGET_CONFIRM_AND_STRICT_MCP_DRAG_PROVENANCE",
+  "repair": [
+    "Replace only target/Confirm signal shortcuts with native mouse down/up, actual hit/lease validation, complete per-gesture interval and exact current card/target/intent/receipt/action correlation",
+    "Reject missing card identity, wrong queue row, failed/stale/clipped/hidden/occluded button, duplicate or late causal evidence; preserve existing production behavior and commodity one-click helper",
+    "Extend existing source validator for the actual server exact single left mouse_drag contract; preserve original tap/failure policy and independent actual operation checks; delivery is not gameplay success"
+  ],
+  "unchanged": [
+    "All Owners, runtime, Screen, card catalog, asset registry, source authorization, clock/RNG/deck/track ordering, commercial UI",
+    "All completed 009 player windows and 010 mini/header evidence,303 historical UIDs and all dirty work",
+    "No mechanical product rewrite, generic input framework, new task chain, new Owner or asset",
+    "No false historical provenance/asset/Required/Human/production completion"
+  ],
+  "new_owner_count": 0,
+  "new_asset_count": 0,
+  "product_reimplementation_count": 0,
+  "reimplementation_count": 0,
+  "required_validation": [
+    "Real authenticated MCP writes and full byte-equal readback; all failed attempts retained",
+    "Focused existing CardTableFlow with real target and fixed Confirm, exact causal counts and late duplicates; full current affected20+5 and original139/50/173 plus source tooling tests",
+    "Fresh Main actual pointer gestures with exact source/card/receipt identity and natural acquisition/draw; no Owner, seed, clock, queue, forced-deck input",
+    "Independent review, unchanged complete dependency/assets with unknowns retained, next preflight011/current-source successor and actual resume"
+  ],
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "asset_release_complete": false,
+  "required_gate_complete": false,
+  "human_green": false,
+  "production_green": false,
+  "commercial_complete": false
+}

@@ -178,16 +178,17 @@ func _build_popout() -> void:
 	_popout_panel.custom_minimum_size = Vector2(0.0, COLLAPSED_HEIGHT)
 	_popout_panel.add_theme_stylebox_override("panel", _popout_style())
 	_popout_panel.gui_input.connect(_on_drawer_panel_gui_input)
+	_popout_panel.minimum_size_changed.connect(_update_popout_geometry, CONNECT_DEFERRED)
 	host.add_child(_popout_panel)
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 9)
-	margin.add_theme_constant_override("margin_top", 7)
+	margin.add_theme_constant_override("margin_top", 2)
 	margin.add_theme_constant_override("margin_right", 9)
-	margin.add_theme_constant_override("margin_bottom", 7)
+	margin.add_theme_constant_override("margin_bottom", 2)
 	_popout_panel.add_child(margin)
 	var rows := VBoxContainer.new()
 	rows.name = "PopoutRows"
-	rows.add_theme_constant_override("separation", 5)
+	rows.add_theme_constant_override("separation", 2)
 	margin.add_child(rows)
 	var header := HBoxContainer.new()
 	header.name = "PopoutHeader"
@@ -232,7 +233,7 @@ func _build_popout() -> void:
 	preview_row.add_child(_popout_preview_label)
 	var body := VBoxContainer.new()
 	body.name = "ExpandedCardBody"
-	body.add_theme_constant_override("separation", 4)
+	body.add_theme_constant_override("separation", 2)
 	rows.add_child(body)
 	_popout_scroll = ScrollContainer.new()
 	_popout_scroll.name = "PublicCardFaceScroll"
@@ -249,10 +250,17 @@ func _build_popout() -> void:
 		int(round(CARD_OVERLAP))
 	)
 	_popout_card_rail.custom_minimum_size = Vector2(0, CARD_HEIGHT + 24)
-	_popout_scroll.add_child(_popout_card_rail)
+	var rail_margin := MarginContainer.new()
+	rail_margin.name = "PublicCardHoverMargin"
+	rail_margin.add_theme_constant_override("margin_left", 6)
+	rail_margin.add_theme_constant_override("margin_right", 6)
+	rail_margin.add_theme_constant_override("margin_top", 0)
+	rail_margin.add_theme_constant_override("margin_bottom", 0)
+	_popout_scroll.add_child(rail_margin)
+	rail_margin.add_child(_popout_card_rail)
 	_popout_detail = Label.new()
 	_popout_detail.name = "PublicCardDetail"
-	_popout_detail.custom_minimum_size = Vector2(0, 26)
+	_popout_detail.custom_minimum_size = Vector2.ZERO
 	_popout_detail.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_popout_detail.text = "Hover 一张牌查看完整效果。"
 	_popout_detail.add_theme_color_override("font_color", Color("#c5d4e7"))
@@ -344,7 +352,6 @@ func apply_public_arrangement(
 	set_track_state(state)
 	if is_instance_valid(_popout_count):
 		_popout_count.text = "%d 张" % entries.size()
-		_popout_phase.text = phase_text
 	if is_instance_valid(_popout_handle):
 		_popout_handle.text = "▤ %d ›" % entries.size()
 		_popout_handle.tooltip_text = "公开排列 · %d 张 · 展开" % entries.size()
@@ -366,8 +373,10 @@ func apply_public_arrangement(
 		# remains collapsed, so repeated projection refreshes cannot reopen the
 		# drawer forever or cover the planet.
 		_schedule_peek()
-	if resolving_phase and not entries.is_empty():
-		_update_resolution_header()
+	# The visible theater may outlast the authoritative resolving phase.
+	# Keep its header on the current immutable receipt until presentation IDLE;
+	# only then show the latest global public phase. Avoid provisional overwrite.
+	_update_resolution_header()
 
 
 func set_track_state(data: Dictionary) -> void:
@@ -551,6 +560,14 @@ func consume_public_resolution_receipt(receipt: Dictionary) -> Dictionary:
 
 func _start_next_resolution_receipt() -> void:
 	if not _resolution_current_receipt.is_empty() or _resolution_receipt_queue.is_empty():
+		return
+	# Keep the existing queue untouched while the batch-lock frame and its
+	# accumulated render delta settle. Otherwise the first tween and timers
+	# can complete before the first card has readable presentation frames.
+	var pending_generation := _resolution_generation
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if pending_generation != _resolution_generation or not _resolution_current_receipt.is_empty() or _resolution_receipt_queue.is_empty():
 		return
 	_resolution_current_receipt = _resolution_receipt_queue.pop_front()
 	_resolution_generation += 1
@@ -784,6 +801,72 @@ func _resolution_focus_size() -> Vector2:
 	return authored * maxf(0.2, fit_scale)
 
 
+static func public_outcome_display(receipt: Dictionary) -> Dictionary:
+	# Display-only: an accepted receipt does not prove its effect succeeded.
+	# Never mutate or validate authority state, and never echo an unknown reason.
+	var pending := {"status": "UNCONFIRMED", "result": "结果待确认"}
+	if receipt.has("accepted") and (not (receipt.get("accepted") is bool) or not bool(receipt.get("accepted"))):
+		return pending
+	for field in ["outcome_id", "reason_code"]:
+		if receipt.has(field) and not (receipt.get(field) is String):
+			return pending
+	var outcome := str(receipt.get("outcome_id", ""))
+	var reason := str(receipt.get("reason_code", ""))
+	var success_reasons := {
+		"facility_action_resolved": ["facility_action_resolved"],
+		"monster_action_resolved": ["monster_card_mode_resolved"],
+		"military_action_resolved": ["military_region_assault_resolved", "military_monster_assault_resolved"],
+	}
+	var failure_labels := {
+		"facility_target_invalid_slot_occupied": "目标已被先前行动占用",
+		"facility_target_invalid_generation_changed": "目标已变化",
+		"facility_target_invalid_owner_changed": "目标归属已变化",
+		"facility_target_invalid_rank_changed": "目标等级已变化",
+		"facility_target_invalid_damage_changed": "目标状态已变化",
+	}
+	var fizzle_outcomes := ["facility_action_fizzled", "monster_action_fizzled", "military_action_fizzled"]
+	if success_reasons.has(outcome) or outcome in fizzle_outcomes:
+		var is_fizzle := outcome in fizzle_outcomes
+		if receipt.has("fizzled") and (not (receipt.get("fizzled") is bool) or bool(receipt.get("fizzled")) != is_fizzle):
+			return pending
+		for success_outcome in success_reasons:
+			if reason in success_reasons.get(success_outcome, []) and (is_fizzle or outcome != success_outcome):
+				return pending
+		if failure_labels.has(reason) and (not is_fizzle or outcome != "facility_action_fizzled"):
+			return pending
+		if reason in fizzle_outcomes and (not is_fizzle or reason != outcome):
+			return pending
+		if is_fizzle:
+			return {"status": "FIZZLED", "result": str(failure_labels.get(reason, "目标已不满足条件"))}
+		return {"status": "RESOLVED", "result": "效果已生效"}
+	if receipt.has("fizzled") and (not (receipt.get("fizzled") is bool) or bool(receipt.get("fizzled"))):
+		return pending
+	if outcome == "unified_track_acquisition":
+		if reason == "commodity_claimed":
+			return {"status": "ACQUIRED", "result": "商品已进入库存"}
+		if reason == "normal_card_purchased_to_discard":
+			return {"status": "ACQUIRED", "result": "卡牌已进入弃牌堆"}
+	if outcome == "victory_qualification_latched" and reason == "complete_major_round_before_final_settlement":
+		return {"status": "QUALIFIED", "result": "已达成资格，等待本轮结束"}
+	if outcome == "final_settlement" and reason == "final_settlement_committed_exact_once":
+		return {"status": "SETTLED", "result": "终局结果已确认"}
+	return pending
+
+
+static func public_state_text(state: String) -> String:
+	# RESOLVED is also an animation stage: it must not promise effect success.
+	return str({
+		"IDLE": "等待行动", "SUBMITTED": "已提交", "QUEUED": "已排队",
+		"LOCKED": "已锁定", "FOCUSED": "正在展示", "RESOLVING": "结算中",
+		"EFFECT_PRESENTED": "效果已展示", "RESOLVED": "已结算", "FIZZLED": "未生效",
+		"WITHDRAWN": "已撤离", "PASS": "跳过", "ACQUIRED": "已取得",
+		"QUALIFIED": "资格已达成", "SETTLED": "终局已结算", "UNCONFIRMED": "待确认",
+		"等待提交": "等待提交", "等待结算": "等待结算",
+		"即将结算": "即将结算", "正在结算": "正在结算", "已结算": "已结算",
+		"公开": "公开",
+	}.get(state, "公开状态"))
+
+
 func _resolution_receipt_is_fizzle(receipt: Dictionary) -> bool:
 	var outcome := str(receipt.get("outcome_id", "")).to_lower()
 	var reason := str(receipt.get("reason_code", "")).to_lower()
@@ -801,15 +884,13 @@ func _resolution_public_label(receipt: Dictionary) -> String:
 
 
 func _resolution_public_detail(receipt: Dictionary) -> String:
-	var outcome := str(receipt.get("outcome_id", ""))
-	var reason := str(receipt.get("reason_code", ""))
-	var region := str(receipt.get("target_region_id", receipt.get("region_id", "")))
-	var target := " · %s" % region if not region.is_empty() else ""
-	if _resolution_receipt_is_fizzle(receipt):
-		return "结算失败：%s%s" % [reason if not reason.is_empty() else "目标无效", target]
-	if outcome.contains("facility") or bool(receipt.get("facility_created", false)) or bool(receipt.get("facility_upgraded", false)) or bool(receipt.get("facility_repaired", false)):
-		return "设施效果已展示%s" % target
-	return "公开效果已展示%s" % target
+	var display := public_outcome_display(receipt)
+	var region := str(receipt.get("target_region_id", ""))
+	if region.is_empty():
+		region = str(receipt.get("region_id", ""))
+	var suffix := region.trim_prefix("region.")
+	var target := " · 区域 %s" % suffix if region.begins_with("region.") and suffix.is_valid_int() else ""
+	return "%s%s" % [str(display.get("result", "结果待确认")), target]
 
 
 func _update_resolution_header() -> void:
@@ -820,7 +901,7 @@ func _update_resolution_header() -> void:
 		return
 	var label := _resolution_public_label(_resolution_current_receipt)
 	var detail := _resolution_public_detail(_resolution_current_receipt)
-	_popout_phase.text = "%s · %s" % [_resolution_stage, label]
+	_popout_phase.text = "%s · %s" % [public_state_text(_resolution_stage), label]
 	if is_instance_valid(_popout_detail):
 		_popout_detail.text = "%s · %s" % [label, detail]
 
@@ -1067,6 +1148,7 @@ func _render_card_faces(entries: Array) -> void:
 			wrapper.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			wrapper.add_theme_constant_override("separation", 2)
 			seat = Label.new()
+			seat.custom_minimum_size.y = 24
 			seat.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			seat.add_theme_font_size_override("font_size", 9)
 			seat.add_theme_color_override("font_color", Color("#a9c3df"))
@@ -1248,16 +1330,13 @@ func _face_data_for_entry(entry: Dictionary) -> Dictionary:
 			catalog_player.get("target_type", "公开目标" if local_face else "公开顺序")
 		)
 	))
-	var state_text := str(entry.get("state", "公开"))
-	var keywords: Array = []
-	if local_face and catalog_player.get("keywords", []) is Array:
-		keywords = (catalog_player.get("keywords", []) as Array).duplicate(true)
-	if keywords.is_empty():
-		keywords = [
-			{"text": use_case, "tooltip": "用途：%s" % use_case, "accent": Color("#fde68a")},
-			{"text": target, "tooltip": "目标：%s" % target, "accent": Color("#bfdbfe")},
-			{"text": state_text, "tooltip": "状态：%s" % state_text, "accent": Color("#86efac")},
-		]
+	var state_text := public_state_text(str(entry.get("state", "公开")))
+	# This public surface is inspection-only. Reuse the two existing miniature
+	# roles for target and public state, without borrowing hand-play legality.
+	var keywords: Array = [
+		{"text": target, "tooltip": "目标：%s" % target, "accent": Color("#bfdbfe")},
+		{"text": state_text, "tooltip": "状态：%s" % state_text, "accent": Color("#86efac")},
+	]
 	return {
 		"name": card_name,
 		"effect": effect,
@@ -1274,21 +1353,21 @@ func _face_data_for_entry(entry: Dictionary) -> Dictionary:
 		"target_type": target,
 		"play_state": state_text,
 		"action_state": state_text,
-		"legality_state": "可查看" if mode in ["face", "back"] else "仅状态",
+		"legality_state": state_text, # Display role only, never play authority.
 		"disabled": false,
 		"disabled_reason": "",
 		"keywords": keywords,
 		"keywords_authoritative": true,
 		"actions": [{"label": "查看公开详情", "disabled": false}],
 		"accent": Color(str(entry.get("accent", "#52d6b8"))) if str(entry.get("accent", "")).begins_with("#") else Color("#52d6b8"),
-		"presentation": "mini_hand",
+		"presentation": "dock_mini",
 		"illustration_key": str(
 			CARD_ILLUSTRATION_CATALOG.presentation_key_for_card(
 				definition_id.trim_prefix("starter.")
 			)
 		),
 		"card_frame_key": "card.frame.normal",
-		"tooltip": "%s\n%s\n状态：%s" % [card_name, effect, str(entry.get("state", "公开"))],
+		"tooltip": "%s\n%s\n状态：%s" % [card_name, effect, state_text],
 }
 
 
@@ -1650,6 +1729,7 @@ func _set_popout_expanded(expanded: bool, count_transition: bool) -> void:
 		_popout_detail.visible = expanded
 	if is_instance_valid(_popout_preview_label):
 		_popout_preview_label.visible = not expanded
+		_popout_preview_label.get_parent().visible = not expanded
 	if is_instance_valid(_popout_toggle):
 		_popout_toggle.text = "收起" if expanded else "展开"
 		_popout_toggle.tooltip_text = "收起公开牌列，恢复地图主视角" if expanded else "展开公开牌列"
@@ -1803,7 +1883,9 @@ func _update_popout_geometry() -> void:
 		# globe center and primary target region remain visible throughout focus.
 		_popout_panel.position.x = maxf(
 			DRAWER_SAFE_EDGE_MARGIN,
-			available_width - drawer_width - DRAWER_SAFE_EDGE_MARGIN
+			# Child minimum sizes can exceed the requested responsive budget.
+			# Anchor the actual panel, so the last card stays inside the host.
+			available_width - _popout_panel.size.x - DRAWER_SAFE_EDGE_MARGIN
 		)
 	if is_instance_valid(_popout_handle):
 		var handle_height := _popout_host.size.y if is_instance_valid(_popout_host) else 0.0
@@ -1822,11 +1904,31 @@ func _update_popout_geometry() -> void:
 			var scroll_height := maxf(64.0, drawer_height - 82.0)
 			_popout_scroll.custom_minimum_size.y = scroll_height
 			_popout_card_rail.custom_minimum_size.y = scroll_height
-		_popout_panel.position.y = maxf(
-			DRAWER_SAFE_EDGE_MARGIN,
-			(_popout_host.size.y - drawer_height) * 0.5
-		)
 		_popout_panel.size.y = drawer_height
+		_popout_panel.position.y = maxf(
+			_drawer_safe_top(),
+			(_popout_host.size.y - _popout_panel.size.y) * 0.5
+		)
+		# A new public header can shrink the existing drawer during a receipt.
+		# Refit the same focus; preserve its scale/alpha tween and identity.
+		if is_instance_valid(_resolution_focus_face):
+			var target_size := _resolution_focus_size()
+			_resolution_focus_face.size = target_size
+			_resolution_focus_face.pivot_offset = target_size * 0.5
+			_resolution_focus_face.position = _resolution_focus_position(target_size)
+
+
+func _drawer_safe_top() -> float:
+	# Read the existing sibling controls; this presentation owns neither the
+	# toolbar nor the map. Standalone benches have no camera toolbar.
+	var toolbar := get_parent().get_node_or_null("PlanetCameraControls") as Control
+	if toolbar == null or not toolbar.is_visible_in_tree():
+		return DRAWER_SAFE_EDGE_MARGIN
+	var toolbar_rect := toolbar.get_global_rect()
+	var panel_rect := _popout_panel.get_global_rect()
+	if toolbar_rect.end.x <= panel_rect.position.x or toolbar_rect.position.x >= panel_rect.end.x:
+		return DRAWER_SAFE_EDGE_MARGIN
+	return maxf(DRAWER_SAFE_EDGE_MARGIN, toolbar_rect.end.y - _popout_host.global_position.y + DRAWER_SAFE_EDGE_MARGIN)
 
 
 func _map_visible_area_ratio() -> float:
@@ -1844,16 +1946,10 @@ func _map_visible_area_ratio() -> float:
 
 func _drawer_width_ratio() -> float:
 	var available_width := _popout_host.size.x if is_instance_valid(_popout_host) else 0.0
-	if available_width <= 1.0:
+	if available_width <= 1.0 or not is_instance_valid(_popout_panel):
 		return 0.0
-	var max_safe_width := maxf(
-		0.0,
-		available_width - 2.0 * DRAWER_SAFE_EDGE_MARGIN
-	)
-	return minf(
-		minf(520.0, available_width * DRAWER_MAX_VIEWPORT_WIDTH_RATIO),
-		max_safe_width
-	) / available_width
+	# Report observed geometry, not the requested 0.28 responsive budget.
+	return _popout_panel.get_global_rect().size.x / available_width
 
 
 func drawer_global_rect() -> Rect2:

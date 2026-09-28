@@ -3,9 +3,26 @@
 GENERATED_FROM=SPACE_SYNDICATE_PRODUCT_CONTINUITY_REGISTRY.json
 
 
-The current V0.7.6 candidate is not Human Green. Golden STEP13, STEP14, and STEP15 remain pending. Commercial Presentation M1 is BLOCKED_REUSE_GATE_GOVERNANCE; the next consolidated human playtest remains deferred.
+The current V0.7.6 candidate is not Human Green. Golden STEP13, STEP14, and STEP15 remain pending. Commercial Presentation M1 is BLOCKED_REMAINING_CONTINUITY_MCP_ASSET_AND_REUSE_GAPS; the next consolidated human playtest remains deferred.
 
-## Active work
+## Validated continuation (read-only; not execution)
+
+Run python -B tools/product_continuity/version_continuity_gate.py --resume before continuing. A document is a snapshot, not permission to execute.
+| Field | Validated value |
+| --- | --- |
+| Selection | READY |
+| Scope | DEVELOPMENT_ONLY_NOT_RELEASE |
+| Acceptance chain still pending | V076_FULL_CODE_MCP_PROVENANCE_CLOSURE |
+| Historical full-code provenance | FAIL_UNPROVEN |
+| Required / asset release / human | Not completed; development selection is not release approval |
+| Work item | SPACE-SYNDICATE-WORK-COMMERCIAL-PRESENTATION-M1 |
+| Selected task | DECK_LIFECYCLE_PRESENTATION_SLICE_V1 |
+| Action | Validate the existing production Deck slice through normal New Game and natural action windows; repair only evidenced local blockers via real MCP. Keep historical provenance, asset release and Required Gate pending; no release or human-green claim. |
+| Verified completed steps | V076_CONTINUITY_SOURCE_BOUNDARY_REPAIR, V076_CURRENT_NEXT_CONTINUATION_VALIDATION_REPAIR |
+| Required checks | No current continuation conflict; product gates remain pending |
+
+
+## Historical work snapshots - NOT dispatch entries
 
 | ID | Status | Priority | Next task | Dependencies |
 | --- | --- | --- | --- | --- |
@@ -37,7 +54,7 @@ The current V0.7.6 candidate is not Human Green. Golden STEP13, STEP14, and STEP
 | V076-WORK-HUMAN-VISIBLE-FACILITY-MODELS | IN_PROGRESS | HUMAN_RETEST_BLOCKER | deferred until Commercial Presentation M1 and the Reuse gate are green; afterward, capture one committed facility model appearing and persisting on both map surfaces in the Candidate 5 headed short retest | product.facilities, product.planet_map, V076-WORK-FACILITY-TYPE-MODELS, V076-WORK-FACILITY-MAP-PERSISTENCE |
 | V076-WORK-SCREEN-SPACE-SUSHI-HANDOFF | IN_PROGRESS | HUMAN_RETEST_BLOCKER | deferred until Commercial Presentation M1 and the Reuse gate are green; afterward, capture before, middle, and after screen rects for three authoritative handoffs in the Candidate 5 headed short retest | product.shared_sushi_track, product.action_feed, V076-WORK-SUSHI-AUTHORITATIVE-HANDOFF |
 | V076-WORK-FIXED-30S-VISIBLE-COUNTDOWN | IN_PROGRESS | HUMAN_RETEST_BLOCKER | defer headed Candidate 5 capture until Commercial Presentation Milestone 1 is green; preserve the screen-space evidence gap | product.application.new_game_setup, V076-WORK-FIXED-30S-ACTION-WINDOW, V076-WORK-SUBMISSION-COUNTDOWN-BAR |
-| SPACE-SYNDICATE-WORK-COMMERCIAL-PRESENTATION-M1 | BLOCKED_EXTERNAL | P0 | obtain an explicit governance decision for an exact transition-bound historical metadata correction, or authorize a history rewrite; keep PR #93 Draft/red and do not resume human playtest meanwhile | product.card_catalog, product.combat_observatory, product.facilities, product.shared_sushi_track, product.application.main_menu |
+| SPACE-SYNDICATE-WORK-COMMERCIAL-PRESENTATION-M1 | BLOCKED_EXTERNAL | P0 | V076_FULL_CODE_MCP_PROVENANCE_CLOSURE | product.card_catalog, product.combat_observatory, product.facilities, product.shared_sushi_track, product.application.main_menu |
 
 
 ## Release requirements

@@ -1,0 +1,81 @@
+{
+  "schema": "V076CommercialSliceActionDetailsReadabilityScopeV1",
+  "created_utc": "2026-09-05T10:24:59.024Z",
+  "scope": "NON_RELEASE_DEVELOPMENT_ONLY",
+  "task_id": "DECK_LIFECYCLE_PRESENTATION_SLICE_V1",
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "parent_checkpoint": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_continuity_checkpoint_008.md",
+    "sha256": "788b3655f6cd5f5de3b673eb8838a11e7bc574844ee25e90347da509f19d9c62"
+  },
+  "parent_preflight": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_development_preflight_008.json",
+    "sha256": "97220ddc0bea59ffaf1b0ed8c1a8d09a4b7c78a10574f9b3a696bcfc06918f0c"
+  },
+  "validated_dispatch": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-action-details-start-resume-001",
+    "sha256": "18369794e58a75bc4f3f20f1418b68fbee9a74dc190665005981d3d543a13db5"
+  },
+  "pre_repair_observation": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-main-observation-001.json",
+    "sha256": "e7fdb2f5f694d3aed376ed3aceb26fed8b8c6f5b63e846b8ab67c565e15d88fd"
+  },
+  "independent_pre_repair_diagnostic": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-target-confirm-details-independent-diagnostic-001.json",
+    "sha256": "3dfaf6232dd6b2dbbcb0f021a338ccd0fa31aab8151ca2241cc6b0aa5296b7bb"
+  },
+  "files": [
+    "scenes/ui/v075/V075SampleGameScreen.tscn",
+    "scripts/ui/v075/v075_sample_game_screen.gd",
+    "tests/v076_commodity_loaded_viewport_test.gd"
+  ],
+  "sources": [
+    {
+      "path": "scenes/ui/v075/V075SampleGameScreen.tscn",
+      "before_sha256": "1e3461fe385f64e5ef830ce96f64a0e5ab8cf6faf1832fd8cbf3baa17acb3e19"
+    },
+    {
+      "path": "scripts/ui/v075/v075_sample_game_screen.gd",
+      "before_sha256": "6b8beb394fa91c275481a92489fd5d9d0fd97d83d56b6861af83e52c034d663d"
+    },
+    {
+      "path": "tests/v076_commodity_loaded_viewport_test.gd",
+      "before_sha256": "8915b80e7e9b09ae99c9f73ec802763432f679901852bab1e472843d1d90c3d8"
+    }
+  ],
+  "production_scene": "scenes/main.tscn",
+  "classification": "EXISTING_FIXED_ACTION_PANEL_TEXT_LAYOUT_AND_SAME_SCENE_GEOMETRY_TEST",
+  "repair": [
+    "Reserve readable two-line details height in existing CurrentActionDetails, retain original font and fixed confirm/cancel",
+    "Keep cost/task and chosen target understandable, full details tooltip for legitimate ellipsis; no authority or target binding changes",
+    "Add real selected/unbound/bound/cancelled action geometry and visible-text assertions in existing loaded test; retain every prior root/mini/hover/negative check"
+  ],
+  "unchanged": [
+    "all authority Owners, Kernel clocks/RNG, receipts, queues, card definitions, map topology and military missions",
+    "commodity inspect-only behavior, identity/quantity and existing claim/play/drag mechanisms",
+    "all prior strict viewport assertions, public privacy and original generic mini/full contracts",
+    "historical evidence,303UID inventory and pending full-code/assets/Batch013/Required",
+    "CardUI/art/dock sizes and existing strict root auditor",
+    "No map-target, queue, deck, AI, seed, clock or gameplay mutation"
+  ],
+  "new_owner_count": 0,
+  "new_asset_count": 0,
+  "product_reimplementation_count": 0,
+  "reimplementation_count": 0,
+  "required_validation": [
+    "current real MCP write and complete byte equality",
+    "existing focused loaded/human/responsive, current20 plus inherited checks",
+    "139/50/173 and current sources/assets/independent review",
+    "production Main visible action text and normal pointer submission, three natural windows; preserve failures and stop cleanly",
+    "append current preflight/checkpoint and actual resume"
+  ],
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "asset_release_complete": false,
+  "required_gate_complete": false,
+  "human_green": false,
+  "production_green": false,
+  "commercial_complete": false
+}

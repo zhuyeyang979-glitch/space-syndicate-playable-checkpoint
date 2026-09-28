@@ -1,0 +1,42 @@
+{
+  "kind": "USER_AUTHORIZED_FINITE_WRAPPER_CURRENT_CONTENT_ADMISSION",
+  "scope": "NON_RELEASE_DEVELOPMENT_ONLY_CURRENT_CONTENT_ONLY",
+  "authorization_basis": "Existing explicit user instructions to resolve current continuity HOLD through real evidence, minimally extend existing producer/consumer with independent review, and continue playable game development; transcription of authorization, not a server signature.",
+  "source_predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_development_preflight_015.json",
+    "sha256": "8830cf0aea87dbe0076193b743bacca3bd41a06d04e8ffb42c08029e370af7a3"
+  },
+  "source_paths": [
+    "scripts/runtime/menu_lifecycle_application_flow_controller.gd",
+    "tests/v076_commercial_shell_reachability_test.gd"
+  ],
+  "sources": [
+    {
+      "path": "scripts/runtime/menu_lifecycle_application_flow_controller.gd",
+      "before_sha256": "877cbc130ca2b0f72ffc9b3eb0282f51b1c1bdc389dd20ac210f8f29594822c3",
+      "sha256": "4d378f0264d3ac5db03fb4bd79897ecc5a1dd19d117292e3e0a01b921962d333"
+    },
+    {
+      "path": "tests/v076_commercial_shell_reachability_test.gd",
+      "before_sha256": "aabe4d09fa0bbe06f70ceed47b421c6d6035ee372b695f910a17e277f288f1e9",
+      "sha256": "9108073170a5a948368fee7ae5fa24655c81bc58af12170ce36579fc2bb8c0fd"
+    }
+  ],
+  "trace": {
+    "path": "E:\\SpaceSyndicateData\\evidence\\ae850e00e6a28132\\wrapper-current-content-admission-20260927-001\\finite-wrapper-content-trace-002.json",
+    "sha256": "169c47cc3ce983222789ed5e15cb0a3356ee980d83d1a3e57e772255bdcb667e"
+  },
+  "wrapper": {
+    "path": "tools/invoke_role_godot_mcp.ps1",
+    "sha256": "251ad82d40984b71359dfc7c1725727554d5cf7e8bc14ed421d43c3f74ee33a8"
+  },
+  "session_id": "01a07fd8-02bf-7ba3-94a6-434aab6972af",
+  "http_status_exact": "UNKNOWN_NOT_RECORDED",
+  "status": "CURRENT_CONTENT_ONLY_NOT_HISTORICAL_PROVENANCE",
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "required_gate_complete": false,
+  "asset_release_complete": false,
+  "production_green": false,
+  "human_green": false,
+  "future_files_authorized": false
+}

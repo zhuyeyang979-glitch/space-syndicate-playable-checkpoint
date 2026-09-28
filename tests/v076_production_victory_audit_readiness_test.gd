@@ -325,6 +325,14 @@ func _run() -> void:
 		"title": title.text,
 		"standing_count": standings_container.get_child_count(),
 	}
+	var kernel: Object = flow.get("_v076_kernel") as Object
+	var terminal_clock_before := kernel.call("world_phase_snapshot") as Dictionary
+	var terminal_pause := flow.call("submit_intent", {
+		"intent_id": "intent.v076.step13.production.terminal-pause",
+		"intent_kind": "ui.pacing.set", "parameters": {"multiplier": 0},
+	}) as Dictionary
+	_expect(bool(terminal_pause.get("accepted", false)),
+		"settled replay probe uses the real zero-pace boundary")
 	var replay := flow.call("submit_intent", {
 		"intent_id": "intent.v076.step13.production.accelerate.replay",
 		"intent_kind": "sample.accelerate",
@@ -342,6 +350,10 @@ func _run() -> void:
 		replay_acceptance,
 		_presented_settlements.size()
 	)
+	_expect(bool(replay.get("accepted", false)) and int(replay.get("steps", -1)) == 0
+		and str(replay.get("reason_code", "")) == "sample_match_completed"
+		and _same_data(terminal_clock_before, kernel.call("world_phase_snapshot") as Dictionary),
+		"settled paused diagnostic re-entry is accepted with zero steps and an identical Kernel clock")
 	var replay_bridge := _card_table_debug(screen)
 	var replay_director := director.call("animation_debug_snapshot") as Dictionary
 	_expect(
@@ -384,7 +396,52 @@ func _run() -> void:
 	application.queue_free()
 	for _frame in range(3):
 		await process_frame
+	# Expected invalid requests belong to a separate normal match. The clean
+	# terminal path above must keep its original zero-invalid-action contract.
+	_flow = null
+	await _assert_paused_unsettled_acceleration_rejected(packed)
 	_finish()
+
+
+func _assert_paused_unsettled_acceleration_rejected(packed: PackedScene) -> void:
+	var application := packed.instantiate()
+	root.add_child(application)
+	for _frame in range(4):
+		await process_frame
+	var flow: Node = application.get_node_or_null("V075RuntimeComposition")
+	var runtime: Node = application.get_node_or_null("V075RuntimeComposition/V075RuntimeOwner")
+	_expect(flow != null and runtime != null,
+		"paused negative case uses a separate production composition after clean terminal teardown")
+	if flow == null or runtime == null:
+		application.queue_free()
+		await process_frame
+		return
+	var started := flow.call("submit_intent", {
+		"intent_id": "intent.v076.step13.pause-negative.new-game",
+		"intent_kind": "new_game.start",
+		"parameters": {"player_count": 4, "seed": TEST_SEED},
+	}) as Dictionary
+	var paused := flow.call("submit_intent", {
+		"intent_id": "intent.v076.step13.pause-negative.pause",
+		"intent_kind": "ui.pacing.set", "parameters": {"multiplier": 0},
+	}) as Dictionary
+	var kernel: Object = flow.get("_v076_kernel") as Object
+	var before := runtime.call("debug_snapshot") as Dictionary
+	var paused_clock := kernel.call("world_phase_snapshot") as Dictionary
+	var paused_run := runtime.call("run_accelerated_until_settled", MAX_STEPS) as Dictionary
+	var after := runtime.call("debug_snapshot") as Dictionary
+	_expect(bool(started.get("accepted", false)) and bool(paused.get("accepted", false))
+		and str(before.get("phase", "")) == "submission"
+		and not bool(paused_run.get("accepted", true))
+		and str(paused_run.get("reason_code", "")) == "v076_accelerated_run_not_available"
+		and int(before.get("invalid_action_count", -1)) == 0
+		and int(after.get("invalid_action_count", -1)) == 1
+		and int(after.get("runtime_error_count", -1)) == 0
+		and _same_data(paused_clock, kernel.call("world_phase_snapshot") as Dictionary),
+		"unsettled paused acceleration rejects exactly once without advancing the Kernel or erasing its diagnostic")
+	application.queue_free()
+	for _frame in range(3):
+		await process_frame
 
 
 func _on_final_settlement_presented(settlement: Dictionary) -> void:

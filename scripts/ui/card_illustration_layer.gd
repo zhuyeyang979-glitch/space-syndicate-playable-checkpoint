@@ -30,6 +30,16 @@ func set_illustration(texture: Texture2D, accent: Color, profile: Dictionary) ->
 
 
 func set_illustration_key(presentation_key: StringName, accent: Color) -> bool:
+	if str(presentation_key).begins_with(V075CardCodexProjection.KEY_PREFIX):
+		var card_id := str(presentation_key).trim_prefix(V075CardCodexProjection.KEY_PREFIX)
+		var texture := V075CardCodexProjection.illustration_texture(card_id)
+		if texture == null:
+			clear_illustration()
+			push_error("Current Codex illustration unavailable: %s" % card_id)
+			return false
+		_presentation_key = presentation_key
+		set_illustration(texture, accent, {"fit_mode": "contain", "tint_mode": "preserve", "overlay_intensity": 0.0})
+		return true
 	if illustration_catalog == null:
 		clear_illustration()
 		return false

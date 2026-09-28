@@ -6224,6 +6224,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     validate_generation8_parser.add_argument(
         "--report-json", type=Path, required=True
     )
+    worktree_parser = subparsers.add_parser("validate-worktree-mcp")
+    worktree_parser.add_argument("--project", type=Path, required=True)
+    worktree_parser.add_argument("--evidence-catalog", type=Path, required=True)
+    worktree_parser.add_argument("--expected-catalog-sha256", required=True)
+    worktree_parser.add_argument("--report-json", type=Path, required=True)
     args = parser.parse_args(argv)
 
     if args.command == "schema":
@@ -6234,7 +6239,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     try:
-        if args.command == "validate-generation8":
+        if args.command == "validate-worktree-mcp":
+            from v076_full_code_mcp_provenance import validate as validate_worktree_mcp
+            payload = validate_worktree_mcp(args.project, args.evidence_catalog, args.expected_catalog_sha256)
+        elif args.command == "validate-generation8":
             payload = validate_generation8_repository(
                 args.project,
                 args.expected_consumer_head,

@@ -30,6 +30,7 @@ const DEFAULT_PRESENTATION_SETTINGS := {
 }
 
 signal new_game_requested
+signal finished_new_game_requested
 signal presentation_settings_changed(snapshot: Dictionary)
 
 @export var menu_overlay_path: NodePath
@@ -37,6 +38,7 @@ signal presentation_settings_changed(snapshot: Dictionary)
 @export var world_session_state_path: NodePath
 @export var application_flow_port_path: NodePath
 @export var codex_navigation_owner_path: NodePath
+@export var compendium_flow_path: NodePath
 @export var game_screen_path: NodePath
 @export var v075_application_flow_path: NodePath
 @export var open_root_on_ready := true
@@ -155,6 +157,9 @@ func handle_key_request(keycode: Key) -> bool:
 	match keycode:
 		KEY_ESCAPE:
 			if is_menu_visible():
+				var codex_flow := get_node_or_null(compendium_flow_path) as CompendiumApplicationFlowController
+				if _last_shell_kind == &"compendium" and codex_flow != null:
+					return codex_flow.back_from_catalog()
 				close_to_table()
 			else:
 				var screen := _game_screen()
@@ -270,7 +275,7 @@ func _present_shell(title: String, body: String, can_continue: bool, show_main_a
 		"hint_visible": not root_table_menu and not compact_page,
 		"continue_disabled": not can_continue,
 		"continue_visible": can_continue and show_main_actions and not root_table_menu,
-		"back_visible": not show_main_actions,
+		"back_visible": not root_table_menu,
 		"nav_visible": not root_table_menu,
 		"run_save_visible": show_main_actions,
 		"root_table_menu": root_table_menu,
@@ -382,8 +387,16 @@ func _on_root_setup_requested() -> void:
 	if _application_flow_port() != null:
 		_submit_application_action("setup")
 		return
-	# Candidate 5 keeps the already-proven embedded New Game surface as the
-	# setup owner.  The shell only closes itself and hands input back to it.
+	var flow := _v075_application_flow()
+	if flow != null and flow.has_method("runtime_phase"):
+		var phase := str(flow.call("runtime_phase"))
+		if phase in ["settled", "failed"]:
+			finished_new_game_requested.emit()
+			return
+		if phase != "idle":
+			return
+	# The already-owned embedded New Game surface remains the setup owner for
+	# the first run. A finished run needs a fresh application composition.
 	new_game_requested.emit()
 	close_to_embedded_new_game()
 
@@ -396,6 +409,11 @@ func _on_root_rules_requested() -> void:
 
 
 func _on_root_compendium_requested() -> void:
+	var flow := get_node_or_null(compendium_flow_path) as CompendiumApplicationFlowController
+	if flow != null:
+		if not _present_shell("卡牌图鉴", "公开卡牌目录", false, false, false): return
+		if flow.open_cards(): _last_shell_kind = &"compendium"
+		return
 	if _application_flow_port() != null:
 		_submit_application_action("compendium")
 		return
@@ -696,6 +714,8 @@ func _available_width(overlay: Node) -> float:
 
 
 func _pause_v075_pacing() -> void:
+	# Changing pages within the open menu does not nest a second pause.
+	if _v075_pause_depth > 0: return
 	var flow := _v075_application_flow()
 	if flow == null or not flow.has_method("issue_intent") or not flow.has_method("submit_intent"):
 		return
@@ -741,14 +761,17 @@ func _session_finished() -> bool:
 	if coordinator != null:
 		return coordinator.session_is_finished()
 	var flow := _v075_application_flow()
-	if flow != null and flow.has_method("human_decision_snapshot"):
-		return bool((flow.call("pacing_snapshot") as Dictionary).get("human_decision_reason_code", "") == "match_terminal") \
-			or bool((flow.call("local_snapshot") as Dictionary).get("terminal", false))
+	if flow != null and flow.has_method("runtime_phase"):
+		return str(flow.call("runtime_phase")) in ["settled", "failed"]
 	return true
 
 
 func _root_lobby_snapshot() -> Dictionary:
 	var can_continue := _has_active_table() and not _session_finished()
+	var can_start_new_game := true
+	var flow := _v075_application_flow()
+	if flow != null and flow.has_method("runtime_phase"):
+		can_start_new_game = str(flow.call("runtime_phase")) in ["idle", "settled", "failed"]
 	return {
 		"accent": Color("#f59e0b"),
 		"tooltip": "星球赌桌大厅：保存、开局、继续和资料库入口。",
@@ -769,8 +792,8 @@ func _root_lobby_snapshot() -> Dictionary:
 			{"text": "牌轨 匿名｜亮牌不亮人", "accent": Color("#c084fc"), "tooltip": "出牌公开，牌主隐藏。"},
 		],
 		"actions": [
-			{"id": "new_run", "kicker": "01｜开桌", "label": "开始新局", "detail": "先设置席位、AI、角色与起始怪兽牌", "accent": Color("#22c55e"), "featured": true},
-			{"id": "compendium", "kicker": "02｜资料", "label": "资料库", "detail": "图鉴、卡牌、商品、区域", "accent": Color("#f472b6")},
+			{"id": "new_run", "kicker": "01｜开桌", "label": "开始新局", "detail": "先设置席位、AI、角色与起始怪兽牌" if can_start_new_game else "当前对局进行中，请先继续牌桌", "tooltip": "进入开局准备" if can_start_new_game else "完成当前对局后可开始新局", "accent": Color("#22c55e"), "featured": true, "disabled": not can_start_new_game},
+			{"id": "compendium", "kicker": "02｜资料", "label": "资料库", "detail": "浏览标准牌与起始牌的公开定义", "accent": Color("#f472b6")},
 		],
 		"utilities": [
 			{"id": "continue", "label": "继续牌桌" if can_continue else "暂无牌桌", "tooltip": "回到当前星球" if can_continue else "先开新一桌。", "accent": Color("#22c55e"), "disabled": not can_continue},
@@ -784,8 +807,12 @@ func _root_lobby_snapshot() -> Dictionary:
 
 
 func _quick_nav_entries() -> Array:
+	var can_start_new_game := true
+	var flow := _v075_application_flow()
+	if flow != null and flow.has_method("runtime_phase"):
+		can_start_new_game = str(flow.call("runtime_phase")) in ["idle", "settled", "failed"]
 	return [
-		{"id": "setup", "label": "开局", "tooltip": "进入开局配置。", "accent": Color("#38bdf8")},
+		{"id": "setup", "label": "开局", "tooltip": "进入开局配置。" if can_start_new_game else "当前对局进行中，请先继续牌桌。", "accent": Color("#38bdf8"), "disabled": not can_start_new_game},
 		{"id": "standings", "label": "局势", "tooltip": "查看局势排名。", "accent": Color("#facc15")},
 		{"id": "economy", "label": "经济", "tooltip": "查看经济总览。", "accent": Color("#4ade80")},
 		{"id": "intel", "label": "情报", "tooltip": "查看情报档案。", "accent": Color("#c084fc")},

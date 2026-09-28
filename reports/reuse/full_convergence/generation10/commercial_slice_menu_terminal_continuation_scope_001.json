@@ -1,0 +1,17 @@
+{
+  "scope": "NON_RELEASE_DEVELOPMENT_ONLY",
+  "task_id": "DECK_LIFECYCLE_PRESENTATION_SLICE_V1",
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "new_owner_count": 0,
+  "new_asset_count": 0,
+  "product_reimplementation_count": 0,
+  "files": [
+    "scripts/runtime/menu_lifecycle_application_flow_controller.gd",
+    "tests/v076_commercial_shell_reachability_test.gd"
+  ],
+  "tooling_files": [],
+  "scope_note": "Only the existing menu terminal Continue behavior and its production page test at their exact current bytes; no new gameplay owner, asset, full-code historical closure, or release claim. The next settled-to-second-game behavior is not part of this preflight."
+}

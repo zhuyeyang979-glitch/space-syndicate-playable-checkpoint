@@ -8,7 +8,7 @@ import json
 import re
 import subprocess
 import sys
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
@@ -17,7 +17,7 @@ from typing import Iterable
 CHECK_NAME = "Space Syndicate Version Continuity Gate"
 SCHEMA_VERSION = "space_syndicate.product_continuity_audit.v1"
 PROJECT_MAIN_SCENE = "res://scenes/main.tscn"
-INTERESTING_SUFFIXES = {".godot", ".gd", ".tscn", ".tres", ".res"}
+INTERESTING_SUFFIXES = {".godot", ".gd", ".tscn", ".tres", ".res", ".scn"}
 ASSET_SUFFIXES = INTERESTING_SUFFIXES | {
     ".json", ".png", ".jpg", ".jpeg", ".svg", ".wav", ".ogg", ".mp3", ".ttf", ".otf",
     ".gdshader", ".shader", ".po", ".md", ".yml", ".yaml", ".py", ".ps1",
@@ -73,14 +73,96 @@ class Edge:
     kind: str
 
 
+class AuditInputError(ValueError):
+    """A source-boundary failure that must never become a green empty graph."""
+
+
+@dataclass(frozen=True)
+class SourceSnapshot:
+    paths: tuple[str, ...]
+    texts: dict[str, str]
+    opaque_resources: tuple[str, ...]
+
+
+def _git_source_paths(root: Path) -> tuple[str, ...]:
+    """Fresh, NUL-delimited Git inventory; no process-wide worktree cache."""
+    def run(*args: str) -> bytes:
+        result = subprocess.run(["git", "-C", str(root), *args], capture_output=True)
+        if result.returncode:
+            raise AuditInputError("SOURCE_INVENTORY_GIT_FAILED:" + str(result.returncode))
+        return result.stdout
+    try:
+        top = Path(run("rev-parse", "--show-toplevel").decode("utf-8").strip()).resolve()
+        if top != root.resolve():
+            raise AuditInputError("SOURCE_INVENTORY_ROOT_MISMATCH")
+        raw = run("ls-files", "--cached", "--others", "--exclude-standard", "-z")
+        if raw and not raw.endswith(b"\0"):
+            raise AuditInputError("SOURCE_INVENTORY_NOT_NUL_TERMINATED")
+        paths = tuple(sorted(set(part.decode("utf-8") for part in raw.split(b"\0") if part)))
+        if len({path.casefold() for path in paths}) != len(paths):
+            raise AuditInputError("SOURCE_PATH_CASE_COLLISION")
+        for path in paths:
+            resource_to_path(root, "res://" + path)
+        return paths
+    except (OSError, UnicodeError) as exc:
+        raise AuditInputError("SOURCE_INVENTORY_UNAVAILABLE:" + type(exc).__name__) from exc
+
+
+def _regular_source(root: Path, resource: str) -> Path:
+    root = root.resolve()
+    path = resource_to_path(root, resource)
+    cursor = path
+    while cursor != root:
+        if cursor.is_symlink() or (hasattr(cursor, "is_junction") and cursor.is_junction()):
+            raise AuditInputError("SOURCE_PATH_ALIAS:" + resource)
+        cursor = cursor.parent
+    if not path.is_file():
+        raise AuditInputError("SOURCE_FILE_MISSING:" + resource)
+    return path
+
+
+def _source_snapshot(root: Path) -> SourceSnapshot:
+    paths = _git_source_paths(root)
+    texts: dict[str, str] = {}
+    opaque = []
+    for relative in paths:
+        resource = "res://" + relative
+        path = _regular_source(root, resource)
+        if not is_interesting_resource(resource):
+            continue
+        try:
+            payload = path.read_bytes()
+        except OSError as exc:
+            raise AuditInputError("SOURCE_READ_FAILED:" + resource) from exc
+        binary_kind = path.suffix.casefold() in {".res", ".scn"}
+        try:
+            if b"\0" in payload or payload.startswith((b"RSRC", b"RSCC")):
+                raise UnicodeError("opaque Godot resource")
+            texts[resource] = payload.decode("utf-8-sig")
+        except UnicodeError as exc:
+            if binary_kind:
+                opaque.append(resource)
+            else:
+                raise AuditInputError("SOURCE_INVALID_TEXT:" + resource) from exc
+    return SourceSnapshot(paths, texts, tuple(opaque))
+
+
 def repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
 def resource_to_path(root: Path, resource: str) -> Path:
     if not resource.startswith("res://"):
-        raise ValueError(f"not a res:// resource path: {resource}")
-    return root / resource.removeprefix("res://")
+        raise AuditInputError("INVALID_RESOURCE_SCHEME:" + resource)
+    relative = resource.removeprefix("res://")
+    if (not relative or "\\" in relative or ":" in relative
+            or any(part in {"", ".", ".."} for part in relative.split("/"))
+            or any(ord(char) < 32 for char in relative)):
+        raise AuditInputError("NONCANONICAL_RESOURCE_PATH:" + resource)
+    path = root / relative
+    if not path.resolve().is_relative_to(root.resolve()):
+        raise AuditInputError("RESOURCE_PATH_OUTSIDE_PROJECT:" + resource)
+    return path
 
 
 def path_to_resource(root: Path, path: Path) -> str:
@@ -126,14 +208,14 @@ def parse_resource_edges(resource: str, text: str) -> list[Edge]:
         edges.append(Edge(resource, main_scene, line_number, "project_main_scene"))
         return edges
 
-    if resource.endswith(".gd"):
+    if resource.casefold().endswith(".gd"):
         pattern = re.compile(r'\b(?:preload|load)\(\s*["\'](res://[^"\']+)["\']\s*\)', re.DOTALL)
         for match in pattern.finditer(text):
             lineno = text.count("\n", 0, match.start()) + 1
             edges.append(Edge(resource, match.group(1), lineno, "script_load"))
         return edges
 
-    if resource.endswith(".tscn") or resource.endswith(".tres") or resource.endswith(".res"):
+    if resource.casefold().endswith((".tscn", ".tres", ".res", ".scn")):
         pattern = re.compile(r'path\s*=\s*"([^"]+)"')
         for lineno, line in enumerate(lines, start=1):
             if "res://" not in line:
@@ -150,18 +232,14 @@ def parse_resource_edges(resource: str, text: str) -> list[Edge]:
     return edges
 
 
-def collect_graph(root: Path) -> tuple[dict[str, list[Edge]], dict[str, list[Edge]], str, int]:
+def collect_graph(root: Path, snapshot: SourceSnapshot | None = None) -> tuple[dict[str, list[Edge]], dict[str, list[Edge]], str, int]:
+    root = root.resolve()
+    snapshot = _source_snapshot(root) if snapshot is None else snapshot
     edges_by_source: dict[str, list[Edge]] = {}
     reverse_edges: dict[str, list[Edge]] = defaultdict(list)
     main_scene = ""
     main_scene_line = 0
-    for file_path in sorted(root.rglob("*")):
-        if ".git" in file_path.parts or not file_path.is_file():
-            continue
-        if file_path.name != "project.godot" and file_path.suffix.lower() not in INTERESTING_SUFFIXES:
-            continue
-        resource = path_to_resource(root, file_path)
-        text = file_path.read_text(encoding="utf-8-sig")
+    for resource, text in sorted(snapshot.texts.items()):
         edges = parse_resource_edges(resource, text)
         edges_by_source[resource] = edges
         for edge in edges:
@@ -170,7 +248,16 @@ def collect_graph(root: Path) -> tuple[dict[str, list[Edge]], dict[str, list[Edg
                 main_scene = edge.target
                 main_scene_line = edge.line
     if not main_scene:
-        raise ValueError("project.godot did not yield a main scene")
+        raise AuditInputError("PROJECT_MAIN_SCENE_UNRESOLVED")
+    reachable, _ = _reachable_closure(edges_by_source, main_scene)
+    inventory = {"res://" + path for path in snapshot.paths}
+    for source in sorted(reachable | {"res://project.godot"}):
+        for edge in edges_by_source.get(source, []):
+            _regular_source(root, edge.target)
+            if edge.target not in inventory:
+                raise AuditInputError("REFERENCED_RESOURCE_NOT_IN_INVENTORY:" + edge.target)
+            if edge.target in snapshot.opaque_resources:
+                raise AuditInputError("REFERENCED_OPAQUE_RESOURCE:" + edge.target)
     return edges_by_source, reverse_edges, main_scene, main_scene_line
 
 
@@ -265,49 +352,62 @@ def _supporting_referrers(
 def _git_identity(root: Path) -> tuple[str, str]:
     def run(*args: str) -> str:
         try:
-            return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
+            return subprocess.check_output(["git", "-C", str(root), *args], text=True, stderr=subprocess.DEVNULL).strip()
         except (OSError, subprocess.CalledProcessError):
             return "UNKNOWN"
 
     return run("rev-parse", "HEAD"), run("rev-parse", "HEAD^{tree}")
 
 
-def _asset_inventory(root: Path, reachable: set[str]) -> tuple[int, int]:
-    """Count recognized product assets and deliberately ignored metadata.
-
-    The continuity registry owns detailed asset disposition. This audit only
-    verifies that every file in the declared product-asset suffix vocabulary
-    receives a classification; generated `.uid`/`.import` metadata is not an
-    unclassified product asset.
-    """
-    count = 0
-    for file_path in root.rglob("*"):
-        if not file_path.is_file() or ".git" in file_path.parts or ".godot" in file_path.parts:
-            continue
-        if file_path.suffix.lower() in ASSET_SUFFIXES:
-            count += 1
-    return count, 0
+def _asset_inventory(root: Path, reachable: set[str], snapshot: SourceSnapshot | None = None) -> tuple[int, int]:
+    """Count the same Git source inventory, not editor caches or user data."""
+    snapshot = _source_snapshot(root) if snapshot is None else snapshot
+    return sum(Path(path).suffix.casefold() in ASSET_SUFFIXES for path in snapshot.paths), 0
 
 
-def _dynamic_reachability_unknown_sources(root: Path) -> list[str]:
-    unknown: list[str] = []
-    for file_path in root.rglob("*.gd"):
-        if not file_path.is_file() or ".git" in file_path.parts or ".godot" in file_path.parts:
-            continue
-        try:
-            text = file_path.read_text(encoding="utf-8-sig", errors="ignore")
-        except OSError:
-            continue
-        if DYNAMIC_LOAD_PATTERN.search(text):
-            unknown.append(path_to_resource(root, file_path))
-    return sorted(unknown)
+def _dynamic_reachability_unknown_sources(root: Path, snapshot: SourceSnapshot | None = None) -> list[str]:
+    snapshot = _source_snapshot(root) if snapshot is None else snapshot
+    return sorted(resource for resource, text in snapshot.texts.items()
+                  if resource.casefold().endswith(".gd") and DYNAMIC_LOAD_PATTERN.search(text))
 
 
-def audit_repository(project_root: Path | None = None) -> dict[str, object]:
+# Current reviewed composition roles; this is not a permanent resource-count limit.
+# Authority: accepted Codex source review and full-code-start independent topology review.
+MAIN_RESOURCE_ROLES = {
+    "bootstrap": "res://scripts/v075_runtime/v075_application_bootstrap.gd",
+    "runtime_composition": "res://scenes/runtime/V075RuntimeComposition.tscn",
+    "game_screen": "res://scenes/ui/v075/V075SampleGameScreen.tscn",
+    "loading_overlay": "res://scenes/ui/v075/V075NewGameLoadingOverlay.tscn",
+    "menu_lifecycle": "res://scenes/runtime/MenuLifecycleApplicationFlowController.tscn",
+    "compendium_flow": "res://scripts/runtime/compendium_application_flow_controller.gd",
+    "navigation_port": "res://scripts/runtime/compendium_navigation_port.gd",
+    "navigation_owner": "res://scripts/runtime/codex_navigation_runtime_controller.gd",
+    "readonly_query": "res://scripts/presentation/compendium_readonly_query_port.gd",
+    "public_source": "res://scripts/runtime/card_codex_public_source_service.gd",
+    "public_snapshot": "res://scripts/runtime/card_codex_public_snapshot_service.gd",
+}
+
+
+def main_resource_contract_failures(edges) -> list[str]:
+    expected = Counter((PROJECT_MAIN_SCENE, path, "ext_resource")
+                       for path in MAIN_RESOURCE_ROLES.values())
+    actual = Counter((edge.source, edge.target, edge.kind) for edge in edges)
+    missing = sorted((expected - actual).elements())
+    unexpected = sorted((actual - expected).elements())
+    failures = []
+    if missing:
+        failures.append("MAIN_RESOURCE_CONTRACT_MISSING:" + repr(missing))
+    if unexpected:
+        failures.append("MAIN_RESOURCE_CONTRACT_UNEXPECTED_OR_DUPLICATE:" + repr(unexpected))
+    return failures
+
+
+def _audit_repository(project_root: Path | None = None) -> dict[str, object]:
     root = repo_root() if project_root is None else Path(project_root).resolve()
     failures: list[str] = []
 
-    edges_by_source, reverse_edges, main_scene, main_scene_line = collect_graph(root)
+    snapshot = _source_snapshot(root)
+    edges_by_source, reverse_edges, main_scene, main_scene_line = collect_graph(root, snapshot)
     reachable, parent = _reachable_closure(edges_by_source, main_scene)
 
     main_path = resource_to_path(root, "res://project.godot")
@@ -320,6 +420,8 @@ def audit_repository(project_root: Path | None = None) -> dict[str, object]:
     if not main_scene_path.is_file():
         failures.append("main_scene_missing")
     main_scene_text = main_scene_path.read_text(encoding="utf-8-sig") if main_scene_path.is_file() else ""
+
+    failures.extend(main_resource_contract_failures(edges_by_source.get(main_scene, [])))
 
     main_chain = _chain_to_target("res://scenes/ui/V073SampleGameScreen.tscn", parent, main_scene_line)
     required_reachable = []
@@ -367,8 +469,8 @@ def audit_repository(project_root: Path | None = None) -> dict[str, object]:
         failures.append("main_scene_missing_expected_ext_resources")
 
     head_sha, tree_sha = _git_identity(root)
-    asset_record_count, unclassified_present_asset_count = _asset_inventory(root, reachable)
-    dynamic_reachability_unknown_sources = _dynamic_reachability_unknown_sources(root)
+    asset_record_count, unclassified_present_asset_count = _asset_inventory(root, reachable, snapshot)
+    dynamic_reachability_unknown_sources = _dynamic_reachability_unknown_sources(root, snapshot)
     embedded_start_overlay_present = overlay_line > 0
     menu_root_lobby_entry = next(
         (entry for entry in required_reachable + unreachable_surfaces if entry["path"] == "res://scenes/ui/MenuRootLobby.tscn"),
@@ -381,6 +483,9 @@ def audit_repository(project_root: Path | None = None) -> dict[str, object]:
         "status": "PASS_STATIC" if not failures else "FAIL_STATIC",
         "read_only": True,
         "godot_full_reproof_run": False,
+        "source_inventory_kind": "GIT_INDEX_AND_NONIGNORED_WORKTREE",
+        "source_inventory_count": len(snapshot.paths),
+        "opaque_unreachable_resources": list(snapshot.opaque_resources),
         "project_root": str(root),
         "head_sha": head_sha,
         "tree_sha": tree_sha,
@@ -421,6 +526,27 @@ def audit_repository(project_root: Path | None = None) -> dict[str, object]:
         "failures": failures,
     }
     return report
+
+
+def audit_repository(project_root: Path | None = None) -> dict[str, object]:
+    root = repo_root() if project_root is None else Path(project_root).resolve()
+    try:
+        return _audit_repository(root)
+    except (OSError, ValueError) as exc:
+        head, tree = _git_identity(root)
+        return {
+            "schema_version": SCHEMA_VERSION, "check_name": CHECK_NAME,
+            "status": "FAIL_STATIC", "read_only": True, "godot_full_reproof_run": False,
+            "project_root": str(root), "head_sha": head, "tree_sha": tree,
+            "source_inventory_kind": "GIT_INDEX_AND_NONIGNORED_WORKTREE",
+            "surface_reachability": [], "supporting_files": [], "main_chain": [],
+            "menu_root_lobby_present": False, "menu_root_lobby_production_reachable": False,
+            "embedded_start_overlay_production_reachable": False,
+            "dynamic_reachability_unknown_sources": [],
+            "summary": {"failure_count": 1},
+            "failures": ["SOURCE_AUDIT_INPUT_FAILURE:" + str(exc)],
+        }
+
 
 
 def main(argv: Iterable[str] | None = None) -> int:

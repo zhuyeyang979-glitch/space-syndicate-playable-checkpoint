@@ -19,6 +19,7 @@ var _card_name := ""
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_ignore_decoration_input(self)
 	if not mouse_entered.is_connected(_on_mouse_entered):
 		mouse_entered.connect(_on_mouse_entered)
 	if not gui_input.is_connected(_on_gui_input):
@@ -58,6 +59,7 @@ func set_card(data: Dictionary) -> void:
 				str(data.get("card_art_stats", data.get("card_stats", "")))
 			)
 	_render_chips(data.get("chips", []))
+	_ignore_decoration_input(self)
 	set_meta("external_illustration_active", illustration_active)
 	set_meta("illustration_fallback_active", not illustration_active)
 	route_label.text = str(data.get("route", ""))
@@ -66,6 +68,13 @@ func set_card(data: Dictionary) -> void:
 	effect_label.text = str(data.get("effect", ""))
 	effect_label.tooltip_text = str(data.get("effect_tooltip", ""))
 	hint_label.text = str(data.get("hint", "Hover preview | double-click detail"))
+
+
+func _ignore_decoration_input(parent: Node) -> void:
+	# The thumbnail owns preview/detail input; its art, text and chips do not.
+	for child in parent.get_children():
+		if child is Control: child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ignore_decoration_input(child)
 
 
 func card_name() -> String:

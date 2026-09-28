@@ -23,7 +23,9 @@ param(
     [ValidateRange(480, 4320)]
     [int]$ResolutionHeight = 960,
 
-    [int]$StartupTimeoutSeconds = 90
+    [int]$StartupTimeoutSeconds = 90,
+
+    [string]$StorageRoot = "E:\SpaceSyndicateData"
 )
 
 $ErrorActionPreference = "Stop"
@@ -45,10 +47,13 @@ if (-not (Test-Path -LiteralPath $GodotPath)) {
 $resolvedGodotPath = (Resolve-Path -LiteralPath $GodotPath).Path
 
 $roleSlug = $Role.ToLowerInvariant()
+Import-Module (Join-Path $PSScriptRoot "local_storage_policy.psm1") -Force
+$storage = Get-SpaceSyndicateStorage -ProjectPath $root -StorageRoot $StorageRoot
+# Only small connection/token metadata stays beside the existing worktree.
 $localRoot = Join-Path $root ".codex-godot"
-$roamingRoot = Join-Path $localRoot "appdata-roaming"
-$localAppDataRoot = Join-Path $localRoot "appdata-local"
-$logRoot = Join-Path $localRoot "logs"
+$roamingRoot = Join-Path $storage.Profile "appdata-roaming"
+$localAppDataRoot = Join-Path $storage.Profile "appdata-local"
+$logRoot = Join-Path $storage.Evidence "editor"
 $tokenPath = Join-Path $localRoot "auth.token"
 $endpointPath = Join-Path $localRoot "endpoint.txt"
 $connectionPath = Join-Path $localRoot "connection.json"
@@ -169,6 +174,8 @@ $argumentString = $arguments -join " "
 $environment = @{
     "APPDATA" = $roamingRoot
     "LOCALAPPDATA" = $localAppDataRoot
+    "TEMP" = $storage.Temp
+    "TMP" = $storage.Temp
 }
 
 $startProcessParameters = @{
@@ -176,6 +183,7 @@ $startProcessParameters = @{
     ArgumentList = $argumentString
     Environment = $environment
     PassThru = $true
+    WindowStyle = "Hidden"
 }
 $process = $null
 try {

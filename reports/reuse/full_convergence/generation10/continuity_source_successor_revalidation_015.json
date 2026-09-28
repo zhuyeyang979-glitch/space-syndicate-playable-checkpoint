@@ -1,0 +1,86 @@
+{
+  "kind": "CURRENT_IMPLEMENTATION_SUCCESSOR_NOT_TASK_RECOMPLETION",
+  "completion_anchor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_task_projection_completion_004.json",
+    "sha256": "61e0af58f95f7a92a882cc3e0ee86825d67a60d6e4af3764e0ebb4a7444f5e81"
+  },
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_014.json",
+    "sha256": "88e72c81a830805981c44dee5680091f2b0d4470d1dcffa86b64f838ccf32721"
+  },
+  "full_code_start_authorization": {
+    "path": "reports/reuse/full_convergence/generation10/full_code_start_revalidation_authorization_008.json",
+    "sha256": "30255f6a6a423478bc770695f5d03f9c09db477f3955a27b105dcc58b25f9282"
+  },
+  "current_sources": {
+    "tools/product_continuity/current_work_baseline_successor.py": "36a8ab8ca155070a1253248401c4130a56bf60fb81b2ce3480e9894003da92a5",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py": "6cda6d1300a7e0510b93f2063494280c51607568f732fd9a9acf151ee05997e8",
+    "tools/product_continuity/current_work_continuation.py": "70672013bb372adc6101205465d1fa40b8c6e5c0598b687bbb65657a0f2041ec",
+    "tools/product_continuity/current_work_development_lane_selftest.py": "3bedfa88558a532873c36d0bd161af088a822dac07c910a6c0237b777a110831",
+    "tools/v076/v076_full_code_mcp_provenance.py": "c57948d3f3f4397ded97f7ec260d3e813f59085f6100166ef156124405f5205c",
+    "tools/v076/v076_full_code_mcp_provenance_selftest.py": "531711158af85490390b519135c59dba432bd426ca5121a276183950527d1ad8"
+  },
+  "source_documents": [
+    {
+      "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/wrapper-current-content-admission-20260927-001/source015-indexed-tooling-document-001.json",
+      "sha256": "a983ff0c7a2ff6cdd1c126b47cbaf5553a8170abfe4f5256a2bfde051c56cfe4"
+    }
+  ],
+  "source_transitions": [
+    {
+      "path": "tools/product_continuity/current_work_baseline_successor.py",
+      "documents": [
+        {
+          "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/wrapper-current-content-admission-20260927-001/source015-indexed-tooling-document-001.json",
+          "sha256": "a983ff0c7a2ff6cdd1c126b47cbaf5553a8170abfe4f5256a2bfde051c56cfe4"
+        }
+      ]
+    },
+    {
+      "path": "tools/product_continuity/current_work_continuation.py",
+      "documents": [
+        {
+          "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/wrapper-current-content-admission-20260927-001/source015-indexed-tooling-document-001.json",
+          "sha256": "a983ff0c7a2ff6cdd1c126b47cbaf5553a8170abfe4f5256a2bfde051c56cfe4"
+        }
+      ]
+    },
+    {
+      "path": "tools/product_continuity/current_work_development_lane_selftest.py",
+      "documents": [
+        {
+          "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/wrapper-current-content-admission-20260927-001/source015-indexed-tooling-document-001.json",
+          "sha256": "a983ff0c7a2ff6cdd1c126b47cbaf5553a8170abfe4f5256a2bfde051c56cfe4"
+        }
+      ]
+    }
+  ],
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "required_gate_complete": false,
+  "asset_release_complete": false,
+  "production_green": false,
+  "human_green": false,
+  "direct_checks": [
+    {
+      "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/wrapper-current-content-admission-20260927-001/source014-current-direct-check-003.json",
+      "sha256": "f8c932c6a0fc9f7fba3a3b713d16012edd1fac796d7ffa503573758267082e1c"
+    },
+    {
+      "path": "E:/SpaceSyndicateData/evidence/full-code-negative-layer-20260908-001/provenance156-current-direct-check-001.json",
+      "sha256": "14a2176d58cc615c26925f27cf4bc800fa19cf48db67a62a8c803816038d1d04"
+    }
+  ],
+  "coverage_note": "Finite source014 to source015 current-content successor for exactly three continuity tools. The source015 indexed document checks complete preimage/write/full-readback MCP calls 8139-8147 with the accepted project-identity observation 8101; all have observed HTTP 200. Auxiliary auth008 creation/readback calls 8135-8137 are outside the three-tool source claim; 8135 truthfully records a missing-file rejection. The earlier default-limited read 8138 is retained but not used as a full preimage; 8139 is the full preimage. The focused 86-case check covers 20 actual raw test results, marker metadata, malformed completion output, the exact boundary current tool ref, old-preimage mapping, third hash and wrong preflight. It is not the complete continuation suite. Unchanged inherited direct checks are not rerun here. Historical full-code FAIL_UNPROVEN, full behavior smoke, Required Gate, asset release, production green and human green remain separate.",
+  "focused_marker_tool_ref_check": {
+    "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/wrapper-current-content-admission-20260927-001/source015-focused-marker-actual-001.json",
+    "sha256": "7c043a934c5c13f41297c0eab43133b65a6959e0630d655e05684e1f4ea628a8"
+  },
+  "independent_direct_review": {
+    "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/wrapper-current-content-admission-20260927-001/independent-source015-three-tool-review-001.json",
+    "sha256": "00424314c740cf044e91f80618462b619bbfd508de8e675bdafb08cb7f4d3c5c"
+  }
+}

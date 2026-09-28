@@ -42,13 +42,7 @@ func compose_browser(source: Dictionary) -> Dictionary:
 	}).to_ui_dictionary()
 	var page_count := maxi(1, int(browser.get("page_count", 1)))
 	var filter_label := str(source.get("filter_label", "全部牌"))
-	browser["summary_text"] = "卡牌图鉴｜%s｜第%d/%d页\n本局牌池%d张｜区域补给%d张。悬停预览，双击看详情。" % [
-		filter_label,
-		int(browser.get("page_index", 0)) + 1,
-		page_count,
-		int(source.get("run_pool_count", 0)),
-		int(source.get("district_supply_count", 0)),
-	]
+	browser["summary_text"] = "卡牌图鉴｜%s｜共%d张｜第%d/%d页\n公开浏览；悬停预览，双击看详情。" % [filter_label, names.size(), int(browser.get("page_index", 0)) + 1, page_count]
 	return browser
 
 
@@ -77,9 +71,11 @@ func compose_detail(source: Dictionary) -> Dictionary:
 	var detail_source := {
 		"accent": accent,
 		"tooltip": _detail_tooltip(source),
-		"face_note": "同名同级牌可主动合并升级；费用按等级分别展示。",
+		"face_note": "；".join(source.get("condition_texts", []) as Array),
 		"face_note_tooltip": "资料库只展示公开卡面和公开规则，不展示隐藏牌主。",
 		"card_face": {
+			"keywords_authoritative": true,
+			"keywords": _read_chips(source.get("keyword_chips", []) as Array, accent),
 			"name": "%s %s" % [str(source.get("icon", "◇")), display_name],
 			"cost": "%s｜%s" % [
 				str(source.get("acquisition_cost_text", "")),
@@ -133,7 +129,7 @@ func compose_detail(source: Dictionary) -> Dictionary:
 			"accent": accent,
 		},
 		"facts": _fact_cards(source, effect_steps, accent),
-		"upgrades": _upgrade_cards(source.get("upgrades", []) as Array),
+		"upgrades": _upgrade_cards(source.get("upgrades", []) as Array, str(source.get("illustration_key", "")).begins_with("current.card.")),
 		"resolution": {
 			"title": "◇ 反制与信息范围",
 			"body": str(source.get("counterability_text", "语义信息不可用")),
@@ -141,6 +137,16 @@ func compose_detail(source: Dictionary) -> Dictionary:
 			"accent": Color("#fb7185"),
 		},
 	}
+	if str(source.get("illustration_key", "")).begins_with("current.card."):
+		detail_source["resolution"]["title"] = "行动与公开范围"
+		detail_source["upgrade_title"] = "同类型、同主色的标准牌等级"
+		summary_text = summary_text.replace("时机：", "归属：").replace("目标：", "类别能力：")
+		detail_source["summary"]["title"] = "公开定义摘要"
+		detail_source["summary"]["title_tooltip"] = "获得方式与当前资源费用。"
+		detail_source["summary"]["tooltip"] = "查看目录归属、类别能力、来源与数值。"
+		detail_source["summary"]["read_order"] = "读法：获得方式 → 资源费用 → 类别能力 → 来源 → 数值"
+		detail_source["tactical"]["title"] = "目录归属与类别能力"
+		detail_source["tactical"]["title_tooltip"] = "按当前卡牌定义和类别能力展示。"
 	var detail: Dictionary = DetailSnapshotScript.new() \
 		.apply_dictionary(detail_source) \
 		.to_ui_dictionary()
@@ -205,6 +211,7 @@ func _browser_card_source(source: Dictionary) -> Dictionary:
 
 
 func _browser_preview_source(source: Dictionary) -> Dictionary:
+	var current := str(source.get("illustration_key", "")).begins_with("current.card.")
 	if source.is_empty():
 		return {}
 	var ladder_text := _family_ladder_preview(
@@ -215,7 +222,7 @@ func _browser_preview_source(source: Dictionary) -> Dictionary:
 			str(source.get("acquisition_cost_text", "")),
 			str(source.get("activation_cost_text", "")),
 		],
-		"时机：%s｜目标：%s" % [
+		("归属：%s｜类别能力：%s" if current else "时机：%s｜目标：%s") % [
 			str(source.get("timing_text", "")),
 			str(source.get("target_text", "")),
 		],
@@ -237,66 +244,68 @@ func _browser_preview_source(source: Dictionary) -> Dictionary:
 
 
 func _structured_rule_entries(source: Dictionary, accent: Color) -> Array:
+	var current := str(source.get("illustration_key", "")).begins_with("current.card.")
 	var conditions := source.get("condition_texts", []) as Array
 	return [
 		{
-			"title": "出牌时机",
+			"title": "目录归属" if current else "出牌时机",
 			"body": str(source.get("timing_text", "语义信息不可用")),
 			"accent": accent,
-			"tooltip": "此卡允许使用的出牌窗口。",
+			"tooltip": "卡牌在当前目录中的归属。" if current else "此卡允许使用的出牌窗口。",
 		},
 		{
-			"title": "目标",
+			"title": "类别能力" if current else "目标",
 			"body": str(source.get("target_text", "语义信息不可用")),
 			"accent": Color("#38bdf8"),
-			"tooltip": "此卡生效时可以选择的对象。",
+			"tooltip": "此类别包含的能力，使用时仍需满足对应行动条件。" if current else "此卡生效时可以选择的对象。",
 		},
 		{
-			"title": "条件",
+			"title": "来源与合并" if current else "条件",
 			"body": _limited_names(conditions, 4, "无额外条件", "；"),
 			"accent": Color("#f472b6"),
-			"tooltip": "使用或结算此卡必须满足的条件。",
+			"tooltip": "此卡的来源和起始牌合并约束。" if current else "使用或结算此卡必须满足的条件。",
 		},
 	]
 
 
 func _fact_cards(source: Dictionary, effect_steps: Array, accent: Color) -> Array:
+	var current := str(source.get("illustration_key", "")).begins_with("current.card.")
 	return [
 		{
-			"title": "¥ 获取与打出",
+			"title": "获得与资源费用" if current else "¥ 获取与打出",
 			"body": "%s｜%s" % [
 				str(source.get("acquisition_cost_text", "")),
 				str(source.get("activation_cost_text", "")),
 			],
-			"meta": "费用始终分开显示。",
+			"meta": "获得方式与资源费用分别列出。" if current else "费用始终分开显示。",
 			"accent": Color("#facc15"),
 		},
 		{
-			"title": "✦ 按序效果",
+			"title": "类别能力与数值" if current else "✦ 按序效果",
 			"body": _ordered_steps_text(effect_steps, 5),
 			"body_tooltip": _ordered_steps_text(effect_steps, effect_steps.size()),
-			"meta": "%d 个效果步骤" % effect_steps.size(),
+			"meta": "按当前公开定义展示。" if current else "%d 个效果步骤" % effect_steps.size(),
 			"accent": accent.lightened(0.12),
 		},
 		{
-			"title": "◷ 持续与反制",
+			"title": "等级与类别能力" if current else "◷ 持续与反制",
 			"body": "%s｜%s" % [
 				str(source.get("duration_text", "")),
 				str(source.get("counterability_text", "")),
 			],
-			"meta": "同时列出持续时间与可反制状态。",
+			"meta": "实际行动还需满足目标、等级和资源条件。" if current else "同时列出持续时间与可反制状态。",
 			"accent": Color("#38bdf8"),
 		},
 		{
-			"title": "◈ 信息范围",
+			"title": "目录范围" if current else "◈ 信息范围",
 			"body": str(source.get("information_scope_text", "")),
-			"meta": "说明此卡打出后会公开哪些信息。",
+			"meta": "浏览的是公开定义，不包含对局私有状态。" if current else "说明此卡打出后会公开哪些信息。",
 			"accent": Color("#fb7185"),
 		},
 	]
 
 
-func _upgrade_cards(entries: Array) -> Array:
+func _upgrade_cards(entries: Array, current := false) -> Array:
 	var result: Array = []
 	for entry_variant in entries:
 		var entry := _dictionary(entry_variant)
@@ -308,7 +317,7 @@ func _upgrade_cards(entries: Array) -> Array:
 			"roman": str(entry.get("rank_label", "")),
 			"price": str(entry.get("acquisition_cost_text", "")),
 			"price_tooltip": "打出费用：%s" % activation_text,
-			"band": "%s｜目标：%s" % [
+			"band": ("%s｜类别能力：%s" if current else "%s｜目标：%s") % [
 				str(entry.get("duration_text", "")),
 				str(entry.get("target_text", "")),
 			],
@@ -365,7 +374,8 @@ func _family_ladder_preview(entries: Array) -> String:
 
 
 func _detail_tooltip(source: Dictionary) -> String:
-	return "%s\n%s｜%s\n时机：%s\n目标：%s\n%s" % [
+	var current := str(source.get("illustration_key", "")).begins_with("current.card.")
+	return ("%s\n%s｜%s\n归属：%s\n类别能力：%s\n%s" if current else "%s\n%s｜%s\n时机：%s\n目标：%s\n%s") % [
 		str(source.get("display_name", "卡牌")),
 		str(source.get("acquisition_cost_text", "")),
 		str(source.get("activation_cost_text", "")),

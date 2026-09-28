@@ -3,9 +3,14 @@
 from __future__ import annotations
 
 import json
+import argparse
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "tools/product_continuity"))
+from current_work_continuation import resolve_continuation
+
 SOURCE = HERE / "SPACE_SYNDICATE_PRODUCT_CONTINUITY_REGISTRY.json"
 GENERATED = "GENERATED_FROM=SPACE_SYNDICATE_PRODUCT_CONTINUITY_REGISTRY.json\n"
 
@@ -29,14 +34,17 @@ def load() -> dict:
 
 
 def table(headers: list[str], rows: list[list[str]]) -> str:
-    return "| " + " | ".join(headers) + " |\n| " + " | ".join(["---"] * len(headers)) + " |\n" + "\n".join("| " + " | ".join(row) + " |" for row in rows) + "\n"
+    return "| " + " | ".join(headers) + " |\n| " + " | ".join(["---"] * len(headers)) + " |\n" + "\n".join("| " + " | ".join(str(value) if value is not None else "NONE" for value in row) + " |" for row in rows) + "\n"
 
 
-def write(name: str, title: str, body: str) -> None:
+def write_file(name: str, title: str, body: str) -> None:
     (HERE / name).write_text(f"# {title}\n\n{GENERATED}\n\n{body}", encoding="utf-8")
 
 
-def render(data: dict) -> None:
+def render(data: dict, writer=None, root: Path | None = None, continuation: dict | None = None) -> None:
+    write = writer or write_file
+    root = HERE.parents[1] if root is None else root
+    continuation = resolve_continuation(root, data) if continuation is None else continuation
     versions = data["versions"]
     milestone = data.get("commercial_presentation_milestone", {})
     write("SPACE_SYNDICATE_PRODUCT_CONTINUITY_REGISTRY.md", "Space Syndicate Product Continuity Registry", "\n".join([
@@ -62,7 +70,10 @@ def render(data: dict) -> None:
             f"{milestone.get('status', 'UNKNOWN')}; the next consolidated human "
             "playtest remains deferred."
         ),
-        "\n## Active work\n",
+        "\n## Validated continuation (read-only; not execution)\n",
+        "Run python -B tools/product_continuity/version_continuity_gate.py --resume before continuing. A document is a snapshot, not permission to execute.",
+        table(["Field", "Validated value"], [["Selection", continuation["status"]], ["Scope", continuation.get("selection_kind", "TOOLING_PREREQUISITE_ONLY")], ["Acceptance chain still pending", continuation.get("acceptance_chain_selected_task_id", "Unchanged")], ["Historical full-code provenance", continuation.get("historical_full_code_mcp_status", "Not completed")], ["Required / asset release / human", "Not completed; development selection is not release approval"], ["Work item", continuation["work_item_id"]], ["Selected task", continuation.get("selected_task_id") or "NONE - HOLD"], ["Action", continuation.get("action", "Reconcile the evidence or source conflict before dispatch")], ["Verified completed steps", ", ".join(continuation.get("completed_task_ids", []))], ["Required checks", "; ".join(continuation.get("reasons", [])) or "No current continuation conflict; product gates remain pending"]]),
+        "\n## Historical work snapshots - NOT dispatch entries\n",
         table(["ID", "Status", "Priority", "Next task", "Dependencies"], [[x["work_item_id"], x["status"], x["priority"], x["next_task"], ", ".join(x["dependencies"])] for x in data["current_work_items"]]),
         "\n## Release requirements\n" + "\n".join(f"- `{x}`" for x in data["release_requirements"]["required_before_ready_merge_tag"]),
     ]))
@@ -79,5 +90,19 @@ def render(data: dict) -> None:
     ]))
 
 
+def rendered_views(data: dict, root: Path | None = None, continuation: dict | None = None) -> dict[str, str]:
+    output = {}
+    def capture(name, title, body):
+        output[name] = f"# {title}\n\n{GENERATED}\n\n{body}"
+    render(data, capture, root, continuation)
+    return output
+
+
 if __name__ == "__main__":
-    render(load())
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--json", action="store_true", help="Render in memory for MCP landing; do not write files")
+    args = parser.parse_args()
+    if args.json:
+        print(json.dumps(rendered_views(load()), ensure_ascii=True))
+    else:
+        render(load())

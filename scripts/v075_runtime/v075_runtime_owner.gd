@@ -499,7 +499,159 @@ func presentation_authority_guard_snapshot() -> Dictionary:
 	}
 
 
+# Existing Runtime consumes Kernel time; these fields are bindings/cursors,
+# not another elapsed accumulator or a second world authority.
+var _v076_time_kernel: Node = null
+var _v076_world_time_enabled := false
+var _v076_last_committed_tick := 0
+
+
+func enable_v076_world_time(kernel: Node) -> Dictionary:
+	if _v076_world_time_enabled or not is_instance_valid(kernel) or kernel.get_script() != preload("res://scripts/v076/simulation/v076_deterministic_kernel.gd") or _match_id.is_empty() or _phase != "submission":
+		return _reject_action("v076_world_time_binding_invalid")
+	var capture := kernel.call("capture_snapshot") as Dictionary
+	if not bool(capture.get("accepted", false)):
+		return _reject_action("v076_world_time_initial_capture_failed")
+	var domains: Array = ((capture.get("snapshot", {}) as Dictionary).get("domain_states", {}) as Dictionary).keys()
+	domains.sort()
+	var enabled := kernel.call("enable_world_time", _match_id, domains) as Dictionary
+	if not bool(enabled.get("accepted", false)):
+		return _reject_action("v076_world_time_profile_rejected")
+	for actor_id in _player_ids:
+		var dbg := _dbg_by_player.get(actor_id) as RefCounted
+		if dbg == null or not bool((dbg.call("bind_maintenance_clock_v1", kernel, _match_id) as Dictionary).get("bound", false)):
+			return _reject_action("v076_dbg_maintenance_clock_binding_failed")
+	_v076_time_kernel = kernel
+	_v076_world_time_enabled = true
+	_v076_last_committed_tick = 0
+	return {"accepted": true, "reason_code": "v076_world_time_bound"}
+
+
+func run_accelerated_until_settled(max_steps: int = 2000) -> Dictionary:
+	if not _v076_world_time_enabled:
+		return super.run_accelerated_until_settled(max_steps)
+	# Existing diagnostic helper only. Natural/player flow never calls this.
+	# A settled result is already committed; the terminal overlay may pause
+	# presentation without making this read-only, zero-step re-entry invalid.
+	if not _match_id.is_empty() and _phase == "settled":
+		return {"accepted": true, "reason_code": "sample_match_completed",
+			"steps": 0, "phase": _phase, "final_settlement": _final_settlement.duplicate(true),
+			"debug": debug_snapshot(), "advance_failure": {}}
+	if _match_id.is_empty() or _playtest_pace_multiplier == 0:
+		return _reject_action("v076_accelerated_run_not_available")
+	var prior_accelerated := _accelerated
+	var prior_automate := _automate_local_human
+	var prior_coalesced := _projection_emit_coalesced
+	_accelerated = true
+	_automate_local_human = true
+	_projection_emit_coalesced = true
+	var steps := 0
+	var advance_failure: Dictionary = {}
+	while _phase not in ["settled", "failed"] and steps < max_steps and advance_failure.is_empty():
+		for _tick in range(150):
+			if _phase in ["settled", "failed"]:
+				break
+			var advanced := _v076_time_kernel.call("advance_ticks", 1) as Dictionary
+			if not bool(advanced.get("accepted", false)) or int(advanced.get("advanced_tick_count", 0)) != 1:
+				advance_failure = advanced
+				break
+		steps += 1
+	_accelerated = prior_accelerated
+	_automate_local_human = prior_automate
+	_projection_emit_coalesced = prior_coalesced
+	if _projection_emit_pending and not _projection_emit_coalesced:
+		_projection_emit_pending = false
+		_emit_local_state()
+	return {"accepted": _phase == "settled" and advance_failure.is_empty(),
+		"reason_code": "sample_match_completed" if _phase == "settled" and advance_failure.is_empty() else "sample_match_step_limit_reached" if advance_failure.is_empty() else "v076_accelerated_kernel_advance_failed",
+		"steps": steps, "phase": _phase, "final_settlement": _final_settlement.duplicate(true),
+		"debug": debug_snapshot(), "advance_failure": advance_failure}
+
+
+func consume_v076_committed_tick(tick: int) -> Dictionary:
+	if not _v076_world_time_enabled or not is_instance_valid(_v076_time_kernel) or tick != _v076_last_committed_tick + 1 or tick != int(_v076_time_kernel.call("current_tick")):
+		return _reject_action("v076_runtime_tick_not_current")
+	var clock := _v076_time_kernel.call("world_phase_snapshot") as Dictionary
+	if not bool(clock.get("valid", false)) or str(clock.get("match_id", "")) != _match_id:
+		return _reject_action("v076_runtime_clock_binding_lost")
+	_v076_last_committed_tick = tick
+	_clock_msec = tick * 50
+	match _phase:
+		"submission":
+			_process_submission()
+		"resolving":
+			resolve_next_action()
+		"maintenance":
+			_process_maintenance()
+		"terminal_draining":
+			_process_terminal_drain()
+	return {"accepted": _phase != "failed", "reason_code": "v076_runtime_tick_consumed", "current_tick": tick, "phase": _phase}
+
+
+func _v076_clock_phase() -> Dictionary:
+	if not is_instance_valid(_v076_time_kernel):
+		return {}
+	return (_v076_time_kernel.call("world_phase_snapshot") as Dictionary).get("phase", {}) as Dictionary
+
+
+func _v076_enter_phase(kind: String) -> bool:
+	var result := _v076_time_kernel.call("enter_world_phase", _match_id, _batch_id(), kind) as Dictionary
+	if not bool(result.get("accepted", false)):
+		_fail("v076_world_phase_enter_failed", result)
+		return false
+	return true
+
+
+func _v076_close_phase(reason: String) -> bool:
+	var phase := _v076_clock_phase()
+	if str(phase.get("batch_id", "")) != _batch_id():
+		_fail("v076_world_phase_batch_mismatch", {})
+		return false
+	var result := _v076_time_kernel.call("close_world_phase", str(phase.get("boundary_id", "")), reason) as Dictionary
+	if not bool(result.get("accepted", false)):
+		_fail("v076_world_phase_close_failed", result)
+		return false
+	return true
+
+
+func _begin_resolution() -> void:
+	if _v076_world_time_enabled and not _v076_enter_phase("resolving"):
+		return
+	super._begin_resolution()
+
+
+func _finish_macro_boundary() -> void:
+	if _v076_world_time_enabled:
+		var reason := "system_expiry" if bool(_v076_clock_phase().get("expired", false)) else "manual_complete"
+		if not _v076_close_phase(reason):
+			return
+	super._finish_macro_boundary()
+
+
+func _v076_expire_maintenance() -> void:
+	var phase := _v076_clock_phase()
+	if _phase != "maintenance" or not bool(phase.get("expired", false)) or str(phase.get("batch_id", "")) != _batch_id():
+		_fail("v076_maintenance_expiry_not_current", {})
+		return
+	# No automatic player action, merge, draw, or RNG is created on expiry.
+	for actor_id in _player_ids:
+		if bool(_maintenance_done.get(actor_id, false)):
+			continue
+		var dbg := _dbg_by_player.get(actor_id) as RefCounted
+		var intent := dbg.call("create_authority_intent", "intent.maintenance.expiry.%s.%d" % [actor_id, _batch_number], DBG_CORE.ACTION_END_MAINTENANCE, {"boundary_id": str(phase["boundary_id"])}) as Dictionary
+		var receipt := dbg.call("apply_intent", intent) as Dictionary
+		if not bool(receipt.get("success", false)):
+			_fail("v076_maintenance_system_end_failed", receipt)
+			return
+		_maintenance_done[actor_id] = true
+	if _all_maintenance_done():
+		_finish_macro_boundary()
+
+
 func _process(delta: float) -> void:
+	# Explicitly bound v3 production advances only from the Kernel callback.
+	if _v076_world_time_enabled:
+		return
 	if _phase in ["idle", "settled", "failed"]:
 		return
 	if _playtest_pace_multiplier == 0:
@@ -1116,6 +1268,7 @@ func emit_finalized_new_game_signals(transaction_id: String) -> void:
 		match_started.emit(snapshot.duplicate(true))
 		state_changed.emit(snapshot.duplicate(true))
 	_new_game_transaction_stage = "published_waiting_completion"
+	_invalidate_v075_debug_snapshot_cache()
 
 
 func complete_finalized_new_game_publication(
@@ -1135,6 +1288,7 @@ func complete_finalized_new_game_publication(
 		return
 	_new_game_transaction = {}
 	_new_game_transaction_stage = "idle"
+	_invalidate_v075_debug_snapshot_cache()
 	_clear_new_game_publication_stage_authority()
 
 
@@ -5719,9 +5873,9 @@ func _reject_action(reason_code: String) -> Dictionary:
 
 
 func _fail(reason_code: String, detail: Dictionary) -> Dictionary:
-	# Runtime faults also mutate inherited diagnostics before emitting their
-	# signal, so observers on that signal must not see a pre-fault cache entry.
-	_invalidate_v075_debug_snapshot_cache()
+	# The fault signal is observed through both local and debug snapshots.
+	# Invalidate both before emission so a cached active phase cannot hide failed.
+	_invalidate_v075_snapshot_caches()
 	return super._fail(reason_code, detail)
 
 
@@ -5901,6 +6055,9 @@ func _v075_counter_total(counter: Dictionary) -> int:
 
 
 func _reset_runtime() -> void:
+	_v076_world_time_enabled = false
+	_v076_time_kernel = null
+	_v076_last_committed_tick = 0
 	var reset_new_game_observers := (
 		_new_game_transaction_stage == "idle"
 	)
@@ -6049,7 +6206,18 @@ func _complete_batch_resolution() -> void:
 			_fail("combat_maintenance_failed", completed)
 			return
 		_combat_autonomy_completed_batch_id = _batch_id()
+	var was_coalesced := _projection_emit_coalesced
+	if _v076_world_time_enabled:
+		_projection_emit_coalesced = true
 	super._complete_batch_resolution()
+	if _v076_world_time_enabled and _phase == "maintenance":
+		if not _v076_close_phase("resolved") or not _v076_enter_phase("maintenance"):
+			_projection_emit_coalesced = was_coalesced
+			return
+	_projection_emit_coalesced = was_coalesced
+	if _projection_emit_pending and not _projection_emit_coalesced:
+		_projection_emit_pending = false
+		_emit_local_state()
 	if _phase == "failed":
 		return
 	var local_after := (
@@ -9899,6 +10067,9 @@ func _process_submission() -> void:
 
 
 func _process_maintenance() -> void:
+	if _v076_world_time_enabled and bool(_v076_clock_phase().get("expired", false)):
+		_v076_expire_maintenance()
+		return
 	# A maintenance boundary can cause each AI merge and completion receipt to
 	# publish the same local projection.  Those repeated presentation rebuilds
 	# used to make the authoritative handoff appear to take several seconds.

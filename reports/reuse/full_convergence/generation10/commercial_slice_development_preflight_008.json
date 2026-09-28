@@ -1,0 +1,563 @@
+{
+  "task_id": "DECK_LIFECYCLE_PRESENTATION_SLICE_V1",
+  "status": "PASS_AFFECTED_BASELINE_ONLY",
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "required_gate_complete": false,
+  "asset_release_complete": false,
+  "production_green": false,
+  "human_green": false,
+  "source_sha256": {
+    "scripts/presentation/v076_deck_lifecycle_presentation.gd": "485958588d0618e40820105b918e4a22c3b46781788c4ad8a8b931220c920a56",
+    "tests/v075_combat_public_private_projection_test.gd": "6297e6faf48d16afdb067277803a3ce2fba71b76c6bb72792f500227c6cddc6a",
+    "tests/v076_deck_lifecycle_presentation_test.gd": "a4069d31d6eef260cda1237e8417eaa6ca7bd43ebccabc92cbe70984f0764a7b",
+    "tests/v076_deterministic_kernel_test.gd": "bd485582799089eb81d18a28e296230eb465a39ccfd9ca48297cf78140d096a5",
+    "tests/v076_public_action_arrangement_privacy_test.gd": "bafbca9e736f7a656e2a1404ac4f00335088515e6cead614495fb87d4d646fd3",
+    "scenes/ui/v076/V076DeckLifecyclePresentation.tscn": "ae51ed9c0a38e45d4ccd48c0acc0320efba3147b92293720b28219f7f51a1676",
+    "tools/invoke_godot_test.ps1": "68012a8d7898e144483092695167e15574fb91dd9af9df4e95a54264533c7c1a",
+    "tools/product_continuity/product_surface_reachability_audit.py": "f4dbf4f2abc7442e725c8db798da1a41cf39b8687684e5906c279454c118bfac",
+    "docs/product/SPACE_SYNDICATE_ASSET_REFERENCE_REGISTRY.json": "0974caaceff653fce6f92b9f24cba553a17e9fd1439dcc1655c30421e49e9aa7",
+    "THIRD_PARTY_NOTICES.generated.md": "14b1bd03452279e198cfdb089d28ea6b9d5467cb3eaac8b70785000d85d500be",
+    "assets/third_party/commercial/ui/kenney_board_game_icons/icons/draw_deck.png": "ce30355ef9131b027bd7bbd32d4815b6fe178a715830b3a599291f09f6a1f2ab",
+    "assets/third_party/commercial/ui/kenney_board_game_icons/icons/discard_pile.png": "267f39eb7351d66c8f03281d32b31000d0266b77e806c6e7be8bd1f93ca4ecbb",
+    "assets/third_party/commercial/ui/kenney_board_game_icons/icons/shuffle.png": "bb96682f6f92253bff8b976a79682d9ea2a11dbf46dcd8dda72859ae6a45ce13",
+    "assets/third_party/commercial/ui/kenney_board_game_icons/LICENSE-CC0.txt": "ee984bc143c380c108199620d18bfdf55001a566951bbda485c2a5d94254350a",
+    "scenes/main.tscn": "d99b7ae769172b1a7d2d7860223fcf397c8526182b9e2983e8411663401a5c94",
+    "scripts/runtime/menu_lifecycle_application_flow_controller.gd": "f4b48d509cb67e8ab8a319c537c861ae36528fd798cc98205e487f417942d126",
+    "tests/v076_commercial_shell_reachability_test.gd": "aabe4d09fa0bbe06f70ceed47b421c6d6035ee372b695f910a17e277f288f1e9",
+    "scripts/ui/v075/v075_sample_game_screen.gd": "6b8beb394fa91c275481a92489fd5d9d0fd97d83d56b6861af83e52c034d663d",
+    "tests/v075_responsive_viewport_matrix_test.gd": "1345c1abb8e8a0962e52c29d74bb50ed0ceab1f8aa4c4dcd1f306fabe5ff2b57",
+    "tests/v076_commodity_loaded_viewport_test.gd": "8915b80e7e9b09ae99c9f73ec802763432f679901852bab1e472843d1d90c3d8",
+    "tests/v076_alpha07_human_playability_readiness_test.gd": "7da4a529c73040c96f853751996d6c38c4372d5ed14dea8bbf1bd6f71f401e07",
+    "scenes/bench/V076KernelWorldTimeBench.tscn": "f1dea1e2caec6b59e0571ae304caadd90764b48695893c14ad1ce92a339a93e1",
+    "scripts/bench/v076_kernel_world_time_bench.gd": "a0f2d0859dfa186a93abb87ab995151822e3bff12b83548dae696aac89c76d7d",
+    "scripts/v075_runtime/v075_application_flow.gd": "643acb30e3496d69d96449cc92e6acbd0e8ed85f13961e7876e1827ca4a3f32f",
+    "scripts/v075_runtime/v075_runtime_owner.gd": "9a6edeb58b7798125b5870243cf5befb7351671fa55cda68bc928f1a81ecbecb",
+    "scripts/v076/direct_action/v076_private_direct_action_input_owner_v1.gd": "ed7bda06708bf0a4c3e169ec7f88734ed3a96944c108f594758d3535200023a9",
+    "scripts/v076/direct_action/v076_v075_production_adapter_v1.gd": "3471694d8edb566ec3ceac2224e7a587afb6c14eddb234fd07b91fd2c8be2dff",
+    "scripts/v076/simulation/v076_deterministic_kernel.gd": "07e910abaeaeb7e2abd47f99fe7ad2faad2884e56ab5d42f10770bebfb5382dd",
+    "scripts/v076/simulation/v076_replay_runner.gd": "5f26a03d95c52cb6a6f5d65184608185076311a712f151a74b706a38b7f1d693",
+    "scripts/v07_semantic/v07_dbg_deck_core.gd": "7abe4dff2a6f5638a814c5870b86cdeb45160a7d3105d1b86b693efece3d40b2",
+    "tests/v076_dbg_maintenance_expiry_test.gd": "fff0b4f6f953af534fd473571c6e6447cfec60c6746dfc32847ae85442992b4f",
+    "tests/v076_failed_genesis_recovery_test.gd": "f3a14bc3b10e0294e6cd12dfb73924bbf732cf1e342aaeef28472c1786a0f38e",
+    "tests/v076_kernel_world_time_test.gd": "b667efc93e575be101bcf45b76a30b81b60d50b8dad75b21c90bb20407232064",
+    "tests/v076_maintenance_kernel_composition_test.gd": "e57949d617bee4ca3a1af0afa179ed13221678f0b7d06a5115d11c166f5d7513",
+    "tests/v076_military_mission_lifecycle_reducer_test.gd": "50f2482f26d00185ceba50643e5ff714deee23c6547fd547a8d1b2ff9b6cb5f9",
+    "tests/v076_monster_terminal_drain_observation_test.gd": "136067528792658f149e619f81ecdecde086e114556974cb66a0e6e3727a31ad",
+    "tests/v076_production_military_composition_test.gd": "a5f4947b7793f6c091739c494dd2d68273c477bf9c532ca650b1d3e3e583ab30",
+    "tests/v076_monster_l1_directional_geodesic_move_test.gd": "8edd0d3f28723cd22cc6cea1a476e3471bebc54990708d09492c555bb94022f4",
+    "tests/v076_shared_half_edge_partition_test.gd": "00d1692a6ff29278a8f3ea5f7a0e144d9c9be23f4cc2fd66db90a9d63884678a",
+    "tests/v076_terminal_drain_observer_test.gd": "aada8e9f3f768bf20b6e473e11278d1d91d4af95e2d81e36278031621e86d857",
+    "tests/v076_production_ai_privacy_test.gd": "08de71064a6576cfaeaafc9ee4374b51c9e795629bb0d7409e067cebeed2065d",
+    "tests/v076_production_victory_audit_readiness_test.gd": "e43dd1b302f73b6736df8bc7b6607cbd6dba5e826bbc1698efd30bc17d978140",
+    "scripts/ui/v075/v075_public_action_arrangement.gd": "466311313a832eef0ceb8d5bafbc86a6869fb5b6d7f409d42c77951417a99fbd",
+    "scripts/CardUI.gd": "5977a86f6b167769ac4d1762159f4ae9ecd83fa4a9e677cbc8176d7444f2deae",
+    "scripts/card_art_view.gd": "cb690f48e1375e681e2a9e0994ebc84c1d958a72c9ad5d52db58a6c01f04be00",
+    "scenes/CardUI.tscn": "68fff7cb16b0e3c022a8ac9fada121b1bc583dfd68a5073be678c132dbe5d37b"
+  },
+  "test_runs": [
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095458-463-v076_deck_lifecycle_presentation_test-f95845df/result.json",
+        "sha256": "0d6f6b383f037e81526fa9e1ba1feb36d0df7fb5d7172c58a34b4a2a9416785f"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095458-463-v076_deck_lifecycle_presentation_test-f95845df/stdout.raw.bin",
+        "sha256": "0ae2b44328b3b60b8ef12f5b871515bb003d05e5b865edbe9950b53819d6b6e1"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095458-463-v076_deck_lifecycle_presentation_test-f95845df/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095503-952-v076_deterministic_kernel_test-852dbb3e/result.json",
+        "sha256": "79068206c11876fc1d78f18c070e68ac7ca0bc092fa58af7a6f95b69f8516552"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095503-952-v076_deterministic_kernel_test-852dbb3e/stdout.raw.bin",
+        "sha256": "44bcc6f833a29df47642c582c79bba3af66ffbdc247c54d319d5ebd7212acff9"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095503-952-v076_deterministic_kernel_test-852dbb3e/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095528-471-v076_public_action_arrangement_privacy_test-9fcaf7da/result.json",
+        "sha256": "ce964dd176c260ce166dd3181e26f09cf7c06fa87ada6a46a0de8db72b57c893"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095528-471-v076_public_action_arrangement_privacy_test-9fcaf7da/stdout.raw.bin",
+        "sha256": "eb505a7e430202ce1ba6392ef2c6e1911fb2ca526995a207759520c08e5f2f8f"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095528-471-v076_public_action_arrangement_privacy_test-9fcaf7da/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095533-303-v075_combat_public_private_projection_test-864a8bd3/result.json",
+        "sha256": "5c951c8f8d5628000905bc6beb5aeaadb7106ca35fef3b4012958038ff4eb4b5"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095533-303-v075_combat_public_private_projection_test-864a8bd3/stdout.raw.bin",
+        "sha256": "135ba9f818dce0e7d9807e2ee31a9221e2bce613e671d9a9d6b4c33ad6ec5d58"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095533-303-v075_combat_public_private_projection_test-864a8bd3/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095538-183-v076_commercial_shell_reachability_test-13b46e6d/result.json",
+        "sha256": "855c63af5760a2c04bae5d8b111f093bb9a76ad67575399d5600bd133c28e28c"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095538-183-v076_commercial_shell_reachability_test-13b46e6d/stdout.raw.bin",
+        "sha256": "e07680e198bab3d237fd73b11e303cc130113d7c403d38cc08c9c09a6e8cfaac"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095538-183-v076_commercial_shell_reachability_test-13b46e6d/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095552-886-v076_commodity_loaded_viewport_test-53d938b6/result.json",
+        "sha256": "2bc7b32af26fd2060802844f3b9065b5fe617efb6925df1d4fae2da261a692de"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095552-886-v076_commodity_loaded_viewport_test-53d938b6/stdout.raw.bin",
+        "sha256": "ac603e86a55decf8020473c8490f6d0c18a6bc948ecece910b8875b1636ccc22"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095552-886-v076_commodity_loaded_viewport_test-53d938b6/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095631-994-v075_responsive_viewport_matrix_test-8ad98588/result.json",
+        "sha256": "e08e5db3f47eae822c6a90e3b063c9ee765059f7eeaafe01d373b23eed7dfc91"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095631-994-v075_responsive_viewport_matrix_test-8ad98588/stdout.raw.bin",
+        "sha256": "0caa00c5645d685a614f347641e6d0962e646ea97b6df293eeddf2c7b02785a7"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095631-994-v075_responsive_viewport_matrix_test-8ad98588/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095702-332-v076_alpha07_human_playability_readiness_test-5efaa068/result.json",
+        "sha256": "eda37454a0ae32e303a1aa1a5a247f679559e0f3dfae560848ce731d84ea341f"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095702-332-v076_alpha07_human_playability_readiness_test-5efaa068/stdout.raw.bin",
+        "sha256": "961b83f5691865ca90860ba9da7366e4a7115dd622e196aedfd975900f0f29a2"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095702-332-v076_alpha07_human_playability_readiness_test-5efaa068/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095743-314-v076_kernel_world_time_test-91af00b0/result.json",
+        "sha256": "98f2f86b6b5b57257fd2a40534aa3f73ecec8902c1b1579778d31357cb72e734"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095743-314-v076_kernel_world_time_test-91af00b0/stdout.raw.bin",
+        "sha256": "e37ad253884e6e70c51850bb0017411285419b3fd0d4b94395c0f23f9fa31814"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095743-314-v076_kernel_world_time_test-91af00b0/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095747-230-v076_dbg_maintenance_expiry_test-07e3a9f7/result.json",
+        "sha256": "c8e7ff63b122a128dd8c7dadbf3bd94f0dc760957dff98b3532726e5b10008aa"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095747-230-v076_dbg_maintenance_expiry_test-07e3a9f7/stdout.raw.bin",
+        "sha256": "3871951193c1ab3b0e61b24c170264c343857e239952e57d2ff3a387b4adf0db"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095747-230-v076_dbg_maintenance_expiry_test-07e3a9f7/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095749-926-v076_maintenance_kernel_composition_test-a6440547/result.json",
+        "sha256": "b0c8b4be45a61411245fe04b1bb356e8b8b453ac278d0d4b6a51889ae38524f4"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095749-926-v076_maintenance_kernel_composition_test-a6440547/stdout.raw.bin",
+        "sha256": "238bcd51e621ebebd3eb6d4973dfa4e72f834e6035c88c1a7b88708b3223b3b5"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095749-926-v076_maintenance_kernel_composition_test-a6440547/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095905-465-v076_failed_genesis_recovery_test-bc43e314/result.json",
+        "sha256": "16afdfdd93a25965b9a4bac1cd0cb6adf5ced74acf78543621120fe90111bf01"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095905-465-v076_failed_genesis_recovery_test-bc43e314/stdout.raw.bin",
+        "sha256": "a65c376622ba53a47b5d6f9d329b84160d6ad0e8a227ea0d50049a8c58cb53f6"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095905-465-v076_failed_genesis_recovery_test-bc43e314/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095930-693-v076_military_mission_lifecycle_reducer_test-5e31b26f/result.json",
+        "sha256": "3688aea0759f38f7c3dde26d1fede54f496f1a814df1652a264d53aacdbb56cc"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095930-693-v076_military_mission_lifecycle_reducer_test-5e31b26f/stdout.raw.bin",
+        "sha256": "717d31f5b3b3f2b0092e2f8b7b67229b47994adfe2d3947740bf95ab0a6229a3"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095930-693-v076_military_mission_lifecycle_reducer_test-5e31b26f/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095939-258-v076_monster_l1_directional_geodesic_move_test-7c415096/result.json",
+        "sha256": "4a9ca5fac322f51d5df8c3260c8a565be50a1b6c82e8818ec69d04ee775e26e2"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095939-258-v076_monster_l1_directional_geodesic_move_test-7c415096/stdout.raw.bin",
+        "sha256": "b81eb6595c551a1669fc300cccc35f0b8bcc17e9b9b1cbcaf7e7833ca0e0d400"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095939-258-v076_monster_l1_directional_geodesic_move_test-7c415096/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095947-907-v076_shared_half_edge_partition_test-75ff05cc/result.json",
+        "sha256": "cdff2b680bf4a039fb06dd4b353f98726932f322e72ca3d18b7f0907cfd3096a"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095947-907-v076_shared_half_edge_partition_test-75ff05cc/stdout.raw.bin",
+        "sha256": "a2c2c6c47e325358a3d37300400d3c44b333eea84651aff8e7bb21a35b51617d"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095947-907-v076_shared_half_edge_partition_test-75ff05cc/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095954-132-v076_terminal_drain_observer_test-e8443111/result.json",
+        "sha256": "feb93f6a7c4618fd904582f5be76f6bc569cf6ddae6922a522e5cd49cd3a0c23"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095954-132-v076_terminal_drain_observer_test-e8443111/stdout.raw.bin",
+        "sha256": "2c524d1eb19322496c8f6a0718d505c9c936ba2a95ce169ad179f8c6aeff0df7"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-095954-132-v076_terminal_drain_observer_test-e8443111/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-100029-658-v076_production_military_composition_test-87fe3a29/result.json",
+        "sha256": "70bce3e6714181d52a74c5abe2fa2b38e00c737c9b56551d1266cd76bdb3077d"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-100029-658-v076_production_military_composition_test-87fe3a29/stdout.raw.bin",
+        "sha256": "4ef041ad2210696c0efb1373e877c6fe5db8d24b102b22e45500a09116a18e79"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-100029-658-v076_production_military_composition_test-87fe3a29/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-100147-995-v076_monster_terminal_drain_observation_test-9d3b3dd8/result.json",
+        "sha256": "4d53da51b9c8f662a523aa9f1b2f8ec42d21fbbee7353b1a3b301ba7ac8d0938"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-100147-995-v076_monster_terminal_drain_observation_test-9d3b3dd8/stdout.raw.bin",
+        "sha256": "91eb42271b4d59eb9cc841e22b8c6ab5831f62bbc68b44167cac6038e53e0d23"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-100147-995-v076_monster_terminal_drain_observation_test-9d3b3dd8/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-100149-664-v076_production_ai_privacy_test-43f911f0/result.json",
+        "sha256": "aa2ca4ffaaaed0467e308abd7121ea82aff98725dc7942aa07d18c6eddf283cb"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-100149-664-v076_production_ai_privacy_test-43f911f0/stdout.raw.bin",
+        "sha256": "23310ee8e804d60696069f54e98a82ee17cfde6d9c5c11440fa748b0604bd373"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-100149-664-v076_production_ai_privacy_test-43f911f0/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-100201-488-v076_production_victory_audit_readiness_test-6191402d/result.json",
+        "sha256": "5658ec9cd89d73cfe192c0c7f264128e1fe627dad2c294a01e0d965aa97e2751"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-100201-488-v076_production_victory_audit_readiness_test-6191402d/stdout.raw.bin",
+        "sha256": "050f480ce6407f989167d89b9f03fd979d470a024db9c6481ee592bc8fef1862"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/20260905-100201-488-v076_production_victory_audit_readiness_test-6191402d/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "asset_scope": {
+    "status": "FIXED_DECK_ICONS_VERIFIED_DYNAMIC_SCOPE_OPEN",
+    "new_asset_count": 0,
+    "bound_paths": [
+      {
+        "path": "assets/third_party/commercial/ui/kenney_board_game_icons/icons/draw_deck.png",
+        "sha256": "ce30355ef9131b027bd7bbd32d4815b6fe178a715830b3a599291f09f6a1f2ab"
+      },
+      {
+        "path": "assets/third_party/commercial/ui/kenney_board_game_icons/icons/discard_pile.png",
+        "sha256": "267f39eb7351d66c8f03281d32b31000d0266b77e806c6e7be8bd1f93ca4ecbb"
+      },
+      {
+        "path": "assets/third_party/commercial/ui/kenney_board_game_icons/icons/shuffle.png",
+        "sha256": "bb96682f6f92253bff8b976a79682d9ea2a11dbf46dcd8dda72859ae6a45ce13"
+      },
+      {
+        "path": "assets/third_party/commercial/ui/kenney_board_game_icons/LICENSE-CC0.txt",
+        "sha256": "ee984bc143c380c108199620d18bfdf55001a566951bbda485c2a5d94254350a"
+      }
+    ],
+    "review": {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/scoped-assets-013.json",
+      "sha256": "36e7d5e6194b569c75eb56b9db44556bc9aa7debe548518970cc9e52070d3e11"
+    },
+    "limits": "342 existing dependencies retained,26 source pins,63 unknown leaves unchanged; this is scoped static proof, not full Main/dynamic/export/license or historical-source closure."
+  },
+  "mcp_scope": "Current round actual writes and byte-exact readbacks retained in external raw RPC records; historical full-code closure remains FAIL.",
+  "predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_development_preflight_007.json",
+    "sha256": "a3de2ed45f69bc8c30b5407cfef8e78339a67ef965083d8dbb5e44796b60aac5"
+  },
+  "scope_record": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_mini_card_readability_scope_001.json",
+    "sha256": "e360407ea699dbdc9b78de6aa8f560c5d802535a5a89ea65db28492c331b6152"
+  },
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "input_delta": [
+    {
+      "path": "scenes/CardUI.tscn",
+      "change": "M",
+      "before": {
+        "path": "scenes/CardUI.tscn",
+        "sha256": "afab9c84219abad7a2a1ce800cfb75a2e51783fd83a13c8c5123f1e36874a4d3",
+        "size_bytes": 5141
+      },
+      "after": {
+        "path": "scenes/CardUI.tscn",
+        "sha256": "68fff7cb16b0e3c022a8ac9fada121b1bc583dfd68a5073be678c132dbe5d37b",
+        "size_bytes": 5165
+      }
+    },
+    {
+      "path": "scripts/CardUI.gd",
+      "change": "M",
+      "before": {
+        "path": "scripts/CardUI.gd",
+        "sha256": "fb21f2d9cceb977f8d5df8ee6108fade15440bc3d479cc11acda691e2ced0fd1",
+        "size_bytes": 40238
+      },
+      "after": {
+        "path": "scripts/CardUI.gd",
+        "sha256": "5977a86f6b167769ac4d1762159f4ae9ecd83fa4a9e677cbc8176d7444f2deae",
+        "size_bytes": 41320
+      }
+    },
+    {
+      "path": "scripts/card_art_view.gd",
+      "change": "M",
+      "before": {
+        "path": "scripts/card_art_view.gd",
+        "sha256": "529ec78292eedb25ebe80745d48bc9fef338589435340e027e6fc02df60e24e4",
+        "size_bytes": 77359
+      },
+      "after": {
+        "path": "scripts/card_art_view.gd",
+        "sha256": "cb690f48e1375e681e2a9e0994ebc84c1d958a72c9ad5d52db58a6c01f04be00",
+        "size_bytes": 77745
+      }
+    },
+    {
+      "path": "scripts/ui/v075/v075_sample_game_screen.gd",
+      "change": "M",
+      "before": {
+        "path": "scripts/ui/v075/v075_sample_game_screen.gd",
+        "sha256": "e24a5937a7c3f209d243a31bccfc4a1112ad1d0c322ef9e4d52fccb44da35d17",
+        "size_bytes": 380833
+      },
+      "after": {
+        "path": "scripts/ui/v075/v075_sample_game_screen.gd",
+        "sha256": "6b8beb394fa91c275481a92489fd5d9d0fd97d83d56b6861af83e52c034d663d",
+        "size_bytes": 380257
+      }
+    },
+    {
+      "path": "tests/v076_commodity_loaded_viewport_test.gd",
+      "change": "M",
+      "before": {
+        "path": "tests/v076_commodity_loaded_viewport_test.gd",
+        "sha256": "154d22e338306a43f5eee3b458b8abc296f4946311584ae8f5d284a28a5774b6",
+        "size_bytes": 11646
+      },
+      "after": {
+        "path": "tests/v076_commodity_loaded_viewport_test.gd",
+        "sha256": "8915b80e7e9b09ae99c9f73ec802763432f679901852bab1e472843d1d90c3d8",
+        "size_bytes": 28495
+      }
+    }
+  ],
+  "source_chains": [
+    {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-source-document-001.json",
+      "sha256": "2d1e877a1b9aec24d208b100b69ef09998b8f3f09fc210db9fc5350f1e649951"
+    }
+  ],
+  "supplementary_inherited_checks": {
+    "status": "CURRENT_TWENTY_FIVE_AND_TWO_ILLUSTRATION_PASS_NOT_CANDIDATE_ACCEPTANCE",
+    "predecessor_preflight": {
+      "path": "reports/reuse/full_convergence/generation10/commercial_slice_development_preflight_007.json",
+      "sha256": "a3de2ed45f69bc8c30b5407cfef8e78339a67ef965083d8dbb5e44796b60aac5"
+    },
+    "current_focused": {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/mini-card-focused-standard-003/mini-card-focused-evidence-003.json",
+      "sha256": "f53c9d1b4430346410d4ef17044eb2c92a7646d9f47ee732e55e74bb15cd8975"
+    },
+    "independent_source_review": {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-source-independent-review-001.json",
+      "sha256": "1f9d9a76ad31fe40c34b4c99ba796f4755c530ba45af845d7c06b4db84502a10"
+    },
+    "independent_static_review": {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/mini-card-independent-static-review-001.json",
+      "sha256": "0e0a955f894969d47840da0c525b81e52c42e2a7cc8cb4c667ee251153678f95"
+    },
+    "independent_final_test_review": {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/mini-card-test-independent-review-supplement-001.json",
+      "sha256": "127e1bc091a576f10979fe61dea147bf2ed6dd6d11a59fb8c9a5e8430d1d1ed3"
+    },
+    "current_main_observation": {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-main-observation-001.json",
+      "sha256": "e7fdb2f5f694d3aed376ed3aceb26fed8b8c6f5b63e846b8ab67c565e15d88fd"
+    },
+    "next_repairs": [
+      "First verify and, if needed, minimally repair the evidenced1px CurrentActionDetails in the existing scene; retain fixed action confirmation, root/planet and miniature bounds. Then perform three natural player action windows in the existing Main: legal own-hand selection, visible target binding, fixed confirm or original drag, anonymous arrangement/reveal, card destination and existing deck/discard count/event surfaces; verify terminal/feedback/clean stop separately. Do not assume a pile Inspector is wired: current Deck scene is a presentation-only count/event/animation surface. Codex subpage navigation and full detail UI remain separately OPEN, not miniature regressions. Use exact affected scope, real MCP/full readback, current baseline and independent review; no new Owner, assets, scheduler or table."
+    ],
+    "independent_diagnostics": {
+      "codex": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-codex-navigation-unwired-independent-diagnostic-001.json",
+        "sha256": "2eb6a58f80315065f0437a0519401a01fbdcde182d6b44a0890867c6742f535d"
+      },
+      "details": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-target-confirm-details-independent-diagnostic-001.json",
+        "sha256": "3dfaf6232dd6b2dbbcb0f021a338ccd0fa31aab8151ca2241cc6b0aa5296b7bb"
+      }
+    },
+    "preserved_failed_diagnostics": [
+      {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/mini-card-focused-diagnostic-001/mini-card-diagnostic-evidence-001.json",
+        "sha256": "42f0f8bac46f8b0f4ac19af36ad9a94738328bfa509165c26f9c02c88f4bb8ff"
+      },
+      {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/mini-card-focused-diagnostic-002/mini-card-diagnostic-evidence-002.json",
+        "sha256": "1af0c2df1140e5b36f58f3584e568e5e2be862b00ba4bf9d61acb19fcd7be03e"
+      },
+      {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-tool-selftests-001/selftests-summary-001.json",
+        "sha256": "01d08a29fd2ae4e6b0844394a7b405bd7fb33c628ba44faba452e1ca8475403e"
+      }
+    ],
+    "pre_rebind_hold": {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-pre-rebind-resume-001.json",
+      "sha256": "37e801f5aeb9fe8d763ff7a4d10cc76df3ae308fe1290c80aa56e5fce54c5cd5"
+    },
+    "next_surface_boundary": {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-next-surface-boundary-001.json",
+      "sha256": "effb431d5ca3d4d17779a95c32ed2f0ec9c2539c77c6220544b596d8d0436619"
+    },
+    "independent_main_review": {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-main-independent-review-001.json",
+      "sha256": "f12548aa608479d0356199cecd8fc57d7530fe2a23f49db0a0d7d87cd0c20e69"
+    },
+    "current_evidence": {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-inherited-supplement-standard-001/independent-inherited-supplement-evidence-001.json",
+      "sha256": "9bdb7a5e9abae71dbf4b9d4daeaa8f6fa34e38662f3776847e3070e4976646a7"
+    },
+    "current_illustration": {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-illustration-supplement-standard-001/independent-illustration-supplement-evidence-001.json",
+      "sha256": "f0b0be3dff14a126de172382d0a32f0bb3c9d79e2ee95af15d4620c6239de48c"
+    },
+    "complete_execution_pins": {
+      "before": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/all-execution-input-pins-before-001.json",
+        "sha256": "4a7ad4713e6a70750daed66568ae7ad45d53e931573842811b732f1d909c12f5",
+        "size_bytes": 2494
+      },
+      "after20": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/all-execution-input-pins-after-001.json",
+        "sha256": "c1840e153dd41e598a64f72eb70e4a4f6851b2dba509744d52249a589fe94f73",
+        "size_bytes": 2494
+      },
+      "after_whole_sequence": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-illustration-supplement-standard-001/all-execution-input-pins-after-001.json",
+        "sha256": "c0f09b153420dbf7a0fc989b7f0d8cd14c8c948d5a865a4100dba8b579b5e4dd",
+        "size_bytes": 2494
+      },
+      "all11_pins_equal": true,
+      "before_pins_precede_first_engine": true,
+      "after_pins_follow_last_engine": true
+    }
+  },
+  "inputs_before": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/slice-inputs-before.json",
+    "sha256": "17539b04d1a0abb87664185e7d58e3bf0b8e04fbb681f7bb7f96e5b4c6664c2f"
+  },
+  "inputs_after": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/slice-inputs-after.json",
+    "sha256": "17539b04d1a0abb87664185e7d58e3bf0b8e04fbb681f7bb7f96e5b4c6664c2f"
+  },
+  "bound_run_evidence": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-20-standard-001/bound-sentinel-evidence-001.json",
+    "sha256": "fbf8897649ced5ec3068f786e1bfb45d34f9d3ed5af0127b02453e1bd18b6bcf"
+  }
+}

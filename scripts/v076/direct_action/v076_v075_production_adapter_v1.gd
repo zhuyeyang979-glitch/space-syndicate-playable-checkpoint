@@ -412,7 +412,7 @@ func prepare_monster_autonomy_cutover(plan: Dictionary) -> Dictionary:
 		MonsterCodec.DOMAIN_ID,
 		MonsterCodec.START_PRODUCTION_BATCH_COMMAND_TYPE,
 		"system.v075.autonomy_consumer",
-		int(_kernel.call("current_tick")) + 1,
+		int(_kernel.call("command_tick", MonsterCodec.DOMAIN_ID)) + 1,
 		30,
 		0,
 		{
@@ -454,6 +454,54 @@ func submit_prepared_monster_autonomy(prepared: Dictionary) -> Dictionary:
 		"submitted_count": 0 if bool(submitted.get("duplicate", false)) else 1,
 		"duplicate": bool(submitted.get("duplicate", false)),
 	}
+
+
+func monster_terminal_drain_snapshot() -> Dictionary:
+	# Read-only observer of the existing Kernel and Runtime receipt owner.
+	if not _monster_production_configured or not _bound() or _kernel == null:
+		return {"valid": false, "reason": "monster_drain_not_configured"}
+	var pending := _kernel.call("pending_command_observation", MonsterCodec.DOMAIN_ID) as Dictionary
+	if typeof(pending.get("valid")) != TYPE_BOOL or not pending["valid"] or typeof(pending.get("current_tick")) != TYPE_INT or int(pending["current_tick"]) < 0 or typeof(pending.get("pending_command_count")) != TYPE_INT or int(pending["pending_command_count"]) < 0 or typeof(pending.get("domain_id")) != TYPE_STRING or pending["domain_id"] != MonsterCodec.DOMAIN_ID:
+		return {"valid": false, "reason": "monster_pending_observation_invalid"}
+	var state := _monster_state()
+	if not (state.get("monsters") is Dictionary) or not (state.get("move_receipts") is Array):
+		return {"valid": false, "reason": "monster_drain_state_invalid"}
+	var moving_count := 0
+	for value in (state["monsters"] as Dictionary).values():
+		if not (value is Dictionary) or typeof(value.get("status")) != TYPE_STRING or not MonsterCodec.MOVEMENT_STATUSES.has(value["status"]) or typeof(value.get("production_cutover")) != TYPE_BOOL:
+			return {"valid": false, "reason": "monster_drain_movement_invalid"}
+		if str(value["status"]) == "MOVING":
+			moving_count += 1
+	var unconsumed_count := 0
+	for value in state["move_receipts"] as Array:
+		if not (value is Dictionary):
+			return {"valid": false, "reason": "monster_drain_receipt_invalid"}
+		var receipt := value as Dictionary
+		if typeof(receipt.get("kind")) != TYPE_STRING or receipt["kind"] not in ["MOVE_ACCEPTED", "MOVE_STEP"]:
+			return {"valid": false, "reason": "monster_drain_receipt_kind_invalid"}
+		if receipt["kind"] == "MOVE_ACCEPTED":
+			continue
+		if typeof(receipt.get("status")) != TYPE_STRING or receipt["status"] not in ["MOVING", "ARRIVED", "MAX_DISTANCE"] or typeof(receipt.get("production_cutover")) != TYPE_BOOL or typeof(receipt.get("production_movement_id")) != TYPE_STRING or typeof(receipt.get("monster_id")) != TYPE_STRING:
+			return {"valid": false, "reason": "monster_drain_receipt_identity_invalid"}
+		var source := (state["monsters"] as Dictionary).get(receipt["monster_id"], {}) as Dictionary
+		if typeof(source.get("production_cutover")) != TYPE_BOOL or source["production_cutover"] != receipt["production_cutover"]:
+			return {"valid": false, "reason": "monster_drain_receipt_source_conflict"}
+		var movement_id: String = receipt["production_movement_id"]
+		if bool(receipt["production_cutover"]) == movement_id.is_empty():
+			return {"valid": false, "reason": "monster_drain_receipt_identity_invalid"}
+		if receipt["status"] == "MOVING" or not receipt["production_cutover"]:
+			continue
+		var prior := _runtime_owner.call("v076_monster_production_receipt_status", movement_id) as Dictionary
+		if typeof(prior.get("consumed")) != TYPE_BOOL or typeof(prior.get("result_fingerprint")) != TYPE_STRING:
+			return {"valid": false, "reason": "monster_drain_consumption_invalid"}
+		if not bool(prior["consumed"]):
+			unconsumed_count += 1
+		elif not preload("res://scripts/v075/presentation/v075_presentation_receipt_identity_v2.gd").valid_sha256(str(prior["result_fingerprint"])):
+			return {"valid": false, "reason": "monster_drain_consumed_identity_invalid"}
+	return {"valid": true, "drained": int(pending["pending_command_count"]) == 0 and moving_count == 0 and unconsumed_count == 0,
+		"domain_id": MonsterCodec.DOMAIN_ID, "current_tick": pending["current_tick"],
+		"pending_command_count": pending["pending_command_count"], "moving_count": moving_count,
+		"unconsumed_terminal_receipt_count": unconsumed_count, "writes_gameplay_authority": false}
 
 
 func drain_monster_production_receipts() -> Dictionary:

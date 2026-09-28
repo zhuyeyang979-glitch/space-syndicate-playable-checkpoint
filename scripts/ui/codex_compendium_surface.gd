@@ -103,6 +103,14 @@ func set_page(data: Dictionary) -> bool:
 	return rendered
 
 
+func apply_card_preview(data: Dictionary) -> bool:
+	if not _is_pure_data(data) or _mode != "card" or _view != "browser" or card_browser == null:
+		return false
+	card_browser.call("set_preview", data.get("preview", {}))
+	_last_page["browser"] = data.duplicate(true)
+	return true
+
+
 func apply_monster_preview(data: Dictionary) -> bool:
 	if not _is_pure_data(data) or _mode != "monster" or _view != "browser" or bestiary_browser == null or not bestiary_browser.has_method("apply_monster_preview"):
 		_monster_preview_rejected_count += 1

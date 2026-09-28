@@ -1,5 +1,25 @@
 # AGENTS.md
 
+## Current checkout and authority clarification — 2026-09-05
+
+This paragraph corrects stale operational scope; it does not rewrite frozen constitutions or historical evidence. For this V0.7.6 candidate, scenes/main.tscn composes V075RuntimeComposition and V075SampleGameScreen; the runtime ruleset identifies v0.7.5. The older V0.6-current/V0.7.2-or-V0.7.3-highest statements below describe their historical scopes, not permission to switch this candidate backwards. The latest explicit V076 user amendments remain highest authority.
+
+All future code, tests, tooling, CI and behavioral configuration changes require actual MCP writes and complete byte-matched MCP readback. The older tooling-without-MCP exception below no longer applies to these writes. Keep raw successful/failed operations; a read alone is not historical write provenance.
+
+The user explicitly approved non-release layered development on 2026-09-05. The original full-code provenance, asset, Batch013 and Required acceptance chain remains pending; historical missing proof must not become inherited PASS. Only the existing Deck lifecycle slice may be selected through the authorized development lane after its current affected baseline. No release, Ready, merge, tag, cutover, Human Green or production-green authority is granted by that lane.
+
+Resolve current work from tools/product_continuity/version_continuity_gate.py --resume, the existing Registry and current worktree hashes. The July coordination file and C:/Users/zhuye worktree/port examples below are historical, not live connection targets. For this task use D:/ss-v076-generation9-platform-qualification-7a2e10c7-001 and verify the real MCP project identity before writes. Preserve all task-owned uncommitted changes and frozen Gen9/10 records; no reset/stash/clean or formal reruns.
+
+
+
+## Persistent local storage policy — 2026-09-08
+
+The user requires new Space Syndicate development outputs on E:, not C:. Use `pwsh -File tools/invoke_local_development.ps1` for current-machine Check/Test/Python/Editor actions. Its storage guard must pass before launch; E:/SpaceSyndicateData contains evidence/<project-key>, temp/<project-key> and profiles/<project-key>. Missing/unwritable E:, less than 2 GiB free on E:, less than 512 MiB on C:, non-absolute/outside paths or reparse points fail closed; never silently fall back to C:. TEMP/TMP and Godot APPDATA/LOCALAPPDATA overrides are per process only, not global Windows or active Codex database relocation.
+
+The role editor launcher consumes the same guard automatically. Historical low-level test runner commands and frozen evidence retain their existing identities, but new local runs must use the guarded entry (including explicit E: log destinations). This is a development storage guard, not a claim that every external application or arbitrary direct command is controlled. CI and other hosts require separately configured appropriate storage and must not silently adopt a Windows E: assumption.
+
+Do not move the current D: dirty worktree or rewrite absolute frozen evidence references merely to reorganize disks. Prefer E: for new large artifacts. A Git remote containing HEAD is not proof of uncommitted/untracked files, raw evidence, saves, attachments or sessions. Delete local redundant/expired data only after exact target, no-active-use, recoverability and cloud-content verification (or proven disposable synthetic test data). Preserve unique evidence, the only recovery backup, dirty work and historical UID files. Keep an append-only inventory and actual cleanup result; do not bypass tool-policy refusals.
+
 ## Project Identity
 
 This repository is the Godot 4 prototype for **太空辛迪加 / Space Syndicate**.
@@ -572,3 +592,30 @@ The end state is:
 - no replacement monolith;
 - an optional application bootstrap of at most 120 lines containing no
   gameplay or UI-domain logic.
+
+
+## Current / Next Continuation Entry
+
+Before resuming the existing commercial work, run from the real project root:
+
+```text
+python -B tools/product_continuity/version_continuity_gate.py --resume
+```
+
+This is a read-only selection and verification entry, not a task executor. The
+default continuity Gate validates the same contract. Use only its validated
+selected task; on HOLD, reconcile the listed evidence, source or workspace
+conflicts before dispatch. An explicitly authorized repair of those conflicts may
+proceed, but an old next-task sentence is never a fallback authorization.
+
+The sole current-work projection is the existing Commercial Presentation M1 item
+in the Product Continuity Registry. Historical work rows and earlier checkpoints
+remain traceable, but are not dispatch entries. The generated Current Development
+Status page is a snapshot; rerun the entry against the actual committed ancestry
+and uncommitted delta. Do not choose by modification time or commit ID alone.
+
+Keep verified completed steps completed. Record reviewed successor evidence and
+refresh the scoped workspace bindings after changes; unknown additional deltas
+need classification, not a full-world reproof. Preserve historical records and
+task-owned dirty files. READY here does not mean Required Gate, asset/MCP closure,
+Human Green, commercial acceptance, or permission to rerun a frozen formal attempt.

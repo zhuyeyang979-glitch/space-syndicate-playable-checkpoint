@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import importlib.util
 import subprocess
 import sys
 from pathlib import Path
@@ -19,6 +20,8 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from product_surface_reachability_audit import CHECK_NAME, audit_repository, repo_root  # noqa: E402
+
+from current_work_continuation import resolve_continuation
 
 REGISTRY_REL = Path("docs/product/SPACE_SYNDICATE_PRODUCT_CONTINUITY_REGISTRY.json")
 VIEW_NAMES = (
@@ -285,6 +288,19 @@ def validate_registry(root: Path, registry: dict, audit: dict) -> list[str]:
     return list(dict.fromkeys(failures))
 
 
+def validate_generated_views(root: Path, registry: dict, continuation: dict) -> list[str]:
+    """Compare full derived bytes; a source marker alone proves nothing."""
+    try:
+        spec = importlib.util.spec_from_file_location("continuity_view_renderer", root / "docs/product/generate_product_continuity_views.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        expected = module.rendered_views(registry, root, continuation)
+        return ["GENERATED_VIEW_STALE:" + name for name, text in expected.items()
+                if (root / "docs/product" / name).read_text(encoding="utf-8-sig") != text]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        return ["GENERATED_VIEW_VALIDATION_FAILED:" + str(exc)]
+
+
 def run_gate(root: Path) -> dict:
     failures: list[str] = []
     try:
@@ -294,8 +310,14 @@ def run_gate(root: Path) -> dict:
         failures.append(str(exc))
     audit = audit_repository(root)
     failures.extend(validate_registry(root, registry, audit))
+    continuation = resolve_continuation(root, registry)
+    failures.extend(continuation["reasons"])
+    failures.extend(validate_generated_views(root, registry, continuation))
     unique = list(dict.fromkeys(failures))
+    if unique:
+        continuation = {**continuation, "status": "HOLD", "selected_task_id": None, "action": "HOLD - reconcile listed conflicts before dispatch", "reasons": unique}
     return {
+        "continuation": continuation,
         "check_name": CHECK_NAME,
         "status": "PASS_STATIC" if not unique else "FAIL_STATIC",
         "read_only": True,
@@ -338,9 +360,12 @@ def main(argv: Iterable[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--project", default=str(repo_root()))
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--resume", action="store_true", help="Read-only verified current/next selection; never executes a task")
     args = parser.parse_args(list(argv) if argv is not None else None)
     report = run_gate(Path(args.project).resolve())
-    if args.json:
+    if args.resume:
+        print(json.dumps(report["continuation"], ensure_ascii=True, indent=2, sort_keys=True))
+    elif args.json:
         print(json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True))
     else:
         print(f"{CHECK_NAME}: {report['status']}")

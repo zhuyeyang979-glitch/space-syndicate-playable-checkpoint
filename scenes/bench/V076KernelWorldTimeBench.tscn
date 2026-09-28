@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/bench/v076_kernel_world_time_bench.gd" id="1"]
+
+[node name="V076KernelWorldTimeBench" type="Node"]
+script = ExtResource("1")
+editor_description = "Opt-in schema3 contract bench for the existing deterministic Kernel; not production or human acceptance."

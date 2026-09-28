@@ -338,9 +338,14 @@ func _run() -> void:
 	composition.public_resolution_ready.connect(func(receipt: Dictionary) -> void:
 		production_events.append(receipt.duplicate(true))
 	)
+	# Count actual local asset transitions, not unrelated normal batch UI refreshes.
 	var asset_projection_events: Array[Dictionary] = []
+	var last_observed_asset_quantities: Array = [before_assets.duplicate(true)]
 	composition.projection_changed.connect(func(projected: Dictionary) -> void:
-		asset_projection_events.append(projected.duplicate(true))
+		var quantities := (projected.get("six_color_assets", {}) as Dictionary).get("own_exact_assets", {}) as Dictionary
+		if quantities != last_observed_asset_quantities[0]:
+			asset_projection_events.append(projected.duplicate(true))
+			last_observed_asset_quantities[0] = quantities.duplicate(true)
 	)
 	if production_screen != null:
 		production_screen.call(
@@ -425,6 +430,7 @@ func _run() -> void:
 	_expect((runtime.call("_card_in_hand", actor_id, str(card_setup.get("card_instance_id", ""))) as Dictionary).is_empty(), "card instance is consumed only after withdrawal")
 	var after_assets := _actor_assets(runtime, actor_id)
 	_expect(int(after_assets.get(color, -1)) == int(before_assets.get(color, -1)) - int(card_setup.get("cost", 0)), "existing asset Owner debits the exact authored cost once")
+	print("V076_MILITARY_PRESENTATION_DIAGNOSTIC|" + JSON.stringify({"stage": "region_settlement", "G": kernel.call("current_tick"), "W": kernel.call("command_tick", "future.private_direct_action_input"), "phase": runtime.call("phase"), "batch": runtime.get("_batch_number"), "projection_count": asset_projection_events.size(), "events": production_events, "asset_witness": (runtime.call("debug_snapshot") as Dictionary).get("v076_last_asset_consequence_witness", {})}))
 	_expect(asset_projection_events.size() == 1, "final military asset consequence publishes one production projection")
 	var projected_assets := (
 		(asset_projection_events[0] as Dictionary).get("six_color_assets", {})
@@ -684,6 +690,7 @@ func _run() -> void:
 	var monster_color := str(monster_card.get("primary_color", ""))
 	var monster_assets_before := _actor_assets(runtime, actor_id)
 	asset_projection_events.clear()
+	last_observed_asset_quantities[0] = monster_assets_before.duplicate(true)
 	var monster_intent_id := "intent.v076.production.military.003"
 	var monster_submitted := composition.call("submit_intent", {
 		"intent_id": monster_intent_id,
@@ -698,6 +705,7 @@ func _run() -> void:
 		"private monster acknowledgement omits target identity"
 	)
 	composition.call("_process", 40.0)
+	print("V076_MILITARY_PRESENTATION_DIAGNOSTIC|" + JSON.stringify({"stage": "monster_settlement", "G": kernel.call("current_tick"), "W": kernel.call("command_tick", "future.private_direct_action_input"), "phase": runtime.call("phase"), "batch": runtime.get("_batch_number"), "projection_count": asset_projection_events.size(), "events": production_events, "asset_witness": (runtime.call("debug_snapshot") as Dictionary).get("v076_last_asset_consequence_witness", {})}))
 	var after_monster_settlement := direct.call("debug_snapshot") as Dictionary
 	var monster_after := _public_monster(
 		runtime, str(monster_setup.get("source_instance_id", ""))
@@ -751,9 +759,6 @@ func _run() -> void:
 	var monster_before_autonomy := _public_monster(
 		runtime, str(monster_setup.get("source_instance_id", ""))
 	)
-	var facility_damage_event_count_before_autonomy := _count_presentation_kind(
-		production_events, "facility_combat_damaged"
-	)
 	var combat_debug_before := (
 		(runtime.call("debug_snapshot") as Dictionary).get("combat", {}) as Dictionary
 	)
@@ -782,7 +787,22 @@ func _run() -> void:
 		(kernel.call("root_commands") as Array).size() == roots_before_autonomy + 1,
 		"Monster autonomy shares the existing Kernel root ledger"
 	)
-	composition.call("_process", 40.0)
+	# Maintenance may also resolve a legitimate basic attack. Bind this baseline
+	# after planning, and bind the later damage to the actual movement receipt.
+	var facility_damage_event_count_before_autonomy := _count_presentation_kind(
+		production_events, "facility_combat_damaged"
+	)
+	var monster_pending := kernel.call("pending_command_observation", "monster.l1.move") as Dictionary
+	_expect(bool(monster_pending.get("valid", false)) and int(monster_pending.get("pending_command_count", 0)) > 0, "real autonomy root remains pending before movement")
+	var drain_authority_before := [kernel.call("state_fingerprint"), runtime.call("presentation_authority_guard_snapshot"), adapter.call("debug_snapshot")]
+	var drain_pending := composition.call("terminal_drain_snapshot") as Dictionary
+	_expect(bool(drain_pending.get("valid", false)) and not bool(drain_pending.get("drained", true)) and int(drain_pending.get("direct_pending_command_count", -1)) == 0, "terminal cannot ignore pending Monster while Direct Action is drained")
+	var drain_again := composition.call("terminal_drain_snapshot") as Dictionary
+	_expect(drain_pending == drain_again and drain_authority_before == [kernel.call("state_fingerprint"), runtime.call("presentation_authority_guard_snapshot"), adapter.call("debug_snapshot")], "repeated terminal observation cannot consume receipts or mutate authority")
+	drain_pending["monster_drain"] = {}
+	_expect(composition.call("terminal_drain_snapshot") == drain_again, "returned terminal observation is isolated from authority")
+	_expect(_advance_until_monster_drained(composition, adapter, 800), "the admitted physical move completes before the bounded observation ends")
+	print("V076_MILITARY_PRESENTATION_DIAGNOSTIC|" + JSON.stringify({"stage": "monster_autonomy", "G": kernel.call("current_tick"), "W": kernel.call("command_tick", "future.private_direct_action_input"), "phase": runtime.call("phase"), "batch": runtime.get("_batch_number"), "projection_count": asset_projection_events.size(), "events": production_events, "asset_witness": (runtime.call("debug_snapshot") as Dictionary).get("v076_last_asset_consequence_witness", {})}))
 	var monster_after_autonomy := _public_monster(
 		runtime, str(monster_setup.get("source_instance_id", ""))
 	)
@@ -808,14 +828,33 @@ func _run() -> void:
 			and (monster_domain.get("asset_activation_log", []) as Array).is_empty(),
 		"production Monster movement creates no second asset quantity or activation ledger"
 	)
+	var movement_event := _first_presentation_kind(production_events, "monster_moved")
+	var expected_trample_damage_id := "facility.combat.receipt.v076.%s.%s" % [
+		StateCodec.fingerprint({
+			"movement_id": str(movement_event.get("movement_id", "")),
+			"region_id": str(autonomy_facility.get("region_id", "")),
+			"facility_id": str(autonomy_facility.get("facility_id", "")),
+		}).substr(0, 24),
+		str(autonomy_facility.get("facility_id", "")),
+	]
+	var trample_damage_receipts: Array = []
+	for event_variant in production_events:
+		var event := event_variant as Dictionary
+		if str(event.get("event_kind", "")) == "facility_combat_damaged" \
+				and str(event.get("combat_receipt_id", "")) == expected_trample_damage_id:
+			trample_damage_receipts.append(event.duplicate(true))
 	_expect(
 		_count_presentation_kind(production_events, "facility_combat_damaged")
 			== facility_damage_event_count_before_autonomy + 1
-			and _presentation_damage(
-				production_events,
-				"facility_combat_damaged"
-			) > 0,
-		"V076 trample damage is consumed once by the existing facility HP Owner"
+			and trample_damage_receipts.size() == 1
+			and str((trample_damage_receipts[0] as Dictionary).get("target_facility_id", ""))
+				== str(autonomy_facility.get("facility_id", ""))
+			and str((trample_damage_receipts[0] as Dictionary).get("region_id", ""))
+				== str(autonomy_facility.get("region_id", ""))
+			and int((trample_damage_receipts[0] as Dictionary).get("damage_amount", 0)) > 0
+			and int((trample_damage_receipts[0] as Dictionary).get("damage_amount", 0))
+				== int(_first_presentation_kind(production_events, "monster_trample_resolved").get("allocated_damage", -1)),
+		"the movement-bound trample damage is consumed once by the existing facility HP Owner"
 	)
 	_expect(
 		_count_presentation_kind(production_events, "monster_moved") == 1,
@@ -825,6 +864,10 @@ func _run() -> void:
 		_count_presentation_kind(production_events, "monster_trample_resolved") == 1,
 		"one V076 trample consequence is presented exactly once"
 	)
+	var monster_clear := adapter.call("monster_terminal_drain_snapshot") as Dictionary
+	_expect(bool(monster_clear.get("valid", false)) and bool(monster_clear.get("drained", false)) and int(monster_clear.get("pending_command_count", -1)) == 0 and int(monster_clear.get("moving_count", -1)) == 0 and int(monster_clear.get("unconsumed_terminal_receipt_count", -1)) == 0, "terminal observes real Monster movement and receipt consumption complete")
+	var facility_state_before_replay := (runtime.get("_facility_state") as Dictionary).duplicate(true)
+	var damage_count_before_replay := _count_presentation_kind(production_events, "facility_combat_damaged")
 	var repeated_drain := adapter.call("drain_monster_production_receipts") as Dictionary
 	_expect(
 		bool(repeated_drain.get("accepted", false))
@@ -839,6 +882,9 @@ func _run() -> void:
 			) == 1,
 		"receipt replay creates no duplicate movement or trample presentation"
 	)
+	_expect(facility_state_before_replay == runtime.get("_facility_state")
+		and damage_count_before_replay == _count_presentation_kind(production_events, "facility_combat_damaged"),
+		"replaying the consumed movement cannot damage facilities or publish damage again")
 	var runtime_after_monster := runtime.call("debug_snapshot") as Dictionary
 	_expect(int(runtime_after_monster.get("v075_production_monster_movement_writer_count", -1)) == 0, "V075 production Monster movement writer is retired")
 	_expect(int(runtime_after_monster.get("v076_production_monster_movement_owner_count", 0)) == 1, "V076 production Monster movement Owner count is exactly one")
@@ -1082,6 +1128,19 @@ func _install_enemy_monster(
 		"source_instance_id": str(receipt.get("source_instance_id", "")),
 		"region_id": target_region,
 	}
+
+
+func _advance_until_monster_drained(composition: Node, adapter: Node, max_ticks: int) -> bool:
+	# Exercise the normal single-clock production path. Stop after this actual
+	# movement; do not accidentally include the next macro autonomy plan.
+	for _step in range(max_ticks):
+		composition.call("_process", 0.05)
+		var observation := adapter.call("monster_terminal_drain_snapshot") as Dictionary
+		if not bool(observation.get("valid", false)):
+			return false
+		if bool(observation.get("drained", false)):
+			return true
+	return false
 
 
 func _first_region_option(options: Array, card_instance_id: String) -> Dictionary:

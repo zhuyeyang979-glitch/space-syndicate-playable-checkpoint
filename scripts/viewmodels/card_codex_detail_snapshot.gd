@@ -41,6 +41,8 @@ func _normalize_card_face(entry_variant: Variant, fallback_accent: Color) -> Dic
 		"rank": _text(entry, "rank", ""),
 		"accent": accent,
 		"illustration_key": _text(entry, "illustration_key", ""),
+		"keywords_authoritative": bool(entry.get("keywords_authoritative", false)),
+		"keywords": _normalize_chips(entry.get("keywords", []), fallback_accent),
 		"presentation": _text(entry, "presentation", "codex_full"),
 		"minimum_width": float(entry.get("minimum_width", 292.0)),
 		"minimum_height": float(entry.get("minimum_height", 390.0)),

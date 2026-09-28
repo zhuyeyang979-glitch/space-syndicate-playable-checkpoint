@@ -1,0 +1,198 @@
+{
+  "kind": "USER_AUTHORIZED_FINITE_FULL_CODE_START_REVALIDATION",
+  "task_id": "V076_FULL_CODE_MCP_PROVENANCE_CLOSURE",
+  "authority": "Explicit continuing user authorization for V076_FULL_CODE_MCP_PROVENANCE_CLOSURE, limited here to four retained original file_exists false/write_file/full readback boundaries and current consumer/test changes needed to admit them. Existing authorization003 is preserved and not expanded; no global historical source or release promotion.",
+  "reviewer": "/root/finite_profile_independent_review",
+  "reviewer_thread_id": "01a0e0f0-f0c2-7202-9a7f-ff4cbef838ba",
+  "boundary_task_id": "V076_CONTINUITY_SOURCE_BOUNDARY_REPAIR",
+  "boundary_completion_anchor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_boundary_completion_001.json",
+    "sha256": "b7a6f3cb0287dfad55e8035688738f244aa2b4b4b4f2f90c5cb800225c659f71"
+  },
+  "boundary_successor_path": "reports/reuse/full_convergence/generation10/continuity_source_boundary_successor_001.json",
+  "boundary_source_paths": [
+    "tools/product_continuity/product_surface_reachability_audit.py",
+    "tools/product_continuity/version_continuity_selftest.py"
+  ],
+  "source_predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_013.json",
+    "sha256": "98a2f6acb4f1f205e8573199b53b1938baecbe2867abbed6ee4634966433b2ed"
+  },
+  "source_successor_path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_014.json",
+  "source_paths": [
+    "tools/product_continuity/current_work_baseline_successor.py",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py",
+    "tools/product_continuity/current_work_continuation.py",
+    "tools/product_continuity/current_work_development_lane_selftest.py",
+    "tools/v076/v076_full_code_mcp_provenance.py",
+    "tools/v076/v076_full_code_mcp_provenance_selftest.py"
+  ],
+  "preflight": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_development_preflight_015.json",
+    "sha256": "8830cf0aea87dbe0076193b743bacca3bd41a06d04e8ffb42c08029e370af7a3"
+  },
+  "baseline_tool_path": "tools/product_continuity/product_surface_reachability_audit.py",
+  "baseline_tool_before_sha256": "f4dbf4f2abc7442e725c8db798da1a41cf39b8687684e5906c279454c118bfac",
+  "main_scene": {
+    "path": "scenes/main.tscn",
+    "sha256": "b8c94e3ac341d6eac1fe02738187a1cc334307effbad6bf79027ec6b5235093e"
+  },
+  "native20_inputs": {
+    "path": "E:/SpaceSyndicateData/evidence/codex-current-catalog-20260908-001/native20-inputs-before-001.json",
+    "sha256": "061577a00dbf46ee48d7184097e3a5c64ee73bd5da9ec852233c078f0ba1bc81"
+  },
+  "required_game_input_change_count": 0,
+  "new_asset_count": 0,
+  "main_resource_roles": {
+    "bootstrap": "res://scripts/v075_runtime/v075_application_bootstrap.gd",
+    "runtime_composition": "res://scenes/runtime/V075RuntimeComposition.tscn",
+    "game_screen": "res://scenes/ui/v075/V075SampleGameScreen.tscn",
+    "loading_overlay": "res://scenes/ui/v075/V075NewGameLoadingOverlay.tscn",
+    "menu_lifecycle": "res://scenes/runtime/MenuLifecycleApplicationFlowController.tscn",
+    "compendium_flow": "res://scripts/runtime/compendium_application_flow_controller.gd",
+    "navigation_port": "res://scripts/runtime/compendium_navigation_port.gd",
+    "navigation_owner": "res://scripts/runtime/codex_navigation_runtime_controller.gd",
+    "readonly_query": "res://scripts/presentation/compendium_readonly_query_port.gd",
+    "public_source": "res://scripts/runtime/card_codex_public_source_service.gd",
+    "public_snapshot": "res://scripts/runtime/card_codex_public_snapshot_service.gd"
+  },
+  "scope": "Finite source013 to source014: inherit exact accepted terminal MCP reads ID8/ID11 as two tooling preimages; this run has no new MCP read before its first writes. Bind all new real writes and complete MCP reads, current exact bytes and independent review. Two consumer tools only; no generic cross-session exemption or historical full-code promotion.",
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "required_gate_complete": false,
+  "asset_release_complete": false,
+  "production_green": false,
+  "human_green": false,
+  "predecessor_authorization": {
+    "path": "reports/reuse/full_convergence/generation10/full_code_start_revalidation_authorization_004.json",
+    "sha256": "9e76daee71f0d2c5f599f4fba665a8ce12c6794cda3132e882e8a2e3ef4616ef"
+  },
+  "preflight_source_predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_009.json",
+    "sha256": "cfa97320108916e7f02db2a818fa0534ea0ee5e50507596af8d82db569ccd64c"
+  },
+  "diagnosis": {
+    "path": "E:/SpaceSyndicateData/evidence/full-code-registry-lineage-recovery-20260909-001/independent-creation23-landing22-boundary-appendix-001.json",
+    "sha256": "55d0f1186e32b2ba97f963c08d7c3d273268cb11e3ec3b515ae2802dc0c1353b"
+  },
+  "retained_root_metadata": {
+    "format": "FINITE_RETAINED_ROOT_FETCH_METADATA_3844_V1",
+    "index": {
+      "path": "E:/SpaceSyndicateData/evidence/full-code-source-chain-admission-20260908-001/review-replacement-complete-original-index-conversion-002.json",
+      "sha256": "e915f40cabff62fe694c0064239cc89cb1e0130486cf3293ae43d8d0bb630fa8"
+    },
+    "index_first_id": 3844,
+    "index_last_id": 3913,
+    "root_record": {
+      "id": 3844,
+      "request": {
+        "path": "E:\\SpaceSyndicateData\\evidence\\review-replacement-20260908-001\\3844-tools-call.request.json",
+        "sha256": "f394bdf53c7429c7e3a74306c9412e9c32b98b68a6f0ccf0fd93a880d7a0cc14"
+      },
+      "response": {
+        "path": "E:\\SpaceSyndicateData\\evidence\\review-replacement-20260908-001\\3844-tools-call.response.json",
+        "sha256": "fc9203443555ebca17cfd65e8b91b77b64ae7a184e7b099dfc219f6c3917dabb"
+      },
+      "metadata": {
+        "path": "E:\\SpaceSyndicateData\\evidence\\review-replacement-20260908-001\\3844-tools-call.metadata.json",
+        "sha256": "e068296c664c732f6b9be2ec1289465da951d21b40fc88f252aaa09d9389e3b5"
+      }
+    },
+    "original_producer_records": [
+      {
+        "path": "E:/SpaceSyndicateData/evidence/full-code-creation-boundary-recovery-20260908-001/rpc3844-original-session-line-376-001.json",
+        "sha256": "42401696a941bc7681c97ffbd762efe08efd9e1df23c5557b044d4693086ec15",
+        "size_bytes": 3320,
+        "original_session": "C:/Users/Administrator/.codex/sessions/2026/09/08/rollout-2026-09-08T16-07-38-01a07fd8-02bf-7ba3-94a6-434aab6972af.jsonl",
+        "original_jsonl_line": 376,
+        "record_encoding": "EXACT_UTF8_JSONL_RECORD_WITHOUT_LINE_TERMINATOR",
+        "original_timestamp": "2026-09-08T07:40:12.769Z",
+        "call_id": "call_CksD6jgSSQGbc7lbJBcVDvwY"
+      },
+      {
+        "path": "E:/SpaceSyndicateData/evidence/full-code-creation-boundary-recovery-20260908-001/rpc3844-original-session-line-380-001.json",
+        "sha256": "0224412d95196b1364e5d87987b585e85ec9c750ba8124a234fa03ac42e50447",
+        "size_bytes": 21984,
+        "original_session": "C:/Users/Administrator/.codex/sessions/2026/09/08/rollout-2026-09-08T16-07-38-01a07fd8-02bf-7ba3-94a6-434aab6972af.jsonl",
+        "original_jsonl_line": 380,
+        "record_encoding": "EXACT_UTF8_JSONL_RECORD_WITHOUT_LINE_TERMINATOR",
+        "original_timestamp": "2026-09-08T07:40:13.178Z",
+        "call_id": "call_CksD6jgSSQGbc7lbJBcVDvwY"
+      }
+    ],
+    "review": {
+      "path": "E:/SpaceSyndicateData/evidence/full-code-creation-boundary-recovery-20260908-001/independent-rpc3844-producer-route-contract-review-001.json",
+      "sha256": "438aca08ee58b62dab92004a8e352eda40baf076ad6ccc6620494d8852aad4f0"
+    },
+    "actual_fetch_target": "http://127.0.0.1:23207/",
+    "project_root": "D:/ss-v076-generation9-platform-qualification-7a2e10c7-001",
+    "project_identity": "17151af3e3831ae9",
+    "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+    "documents": [
+      {
+        "first_id": 3849,
+        "last_id": 3851,
+        "sources": [
+          {
+            "path": "reports/reuse/full_convergence/generation10/independent_review_replacement_authorization_001.json",
+            "before_sha256": null,
+            "sha256": "305557d66d35574564680d1d16bca179544b1a81eba8c1ec63eb650c2bfc543d"
+          }
+        ]
+      },
+      {
+        "first_id": 3865,
+        "last_id": 3867,
+        "sources": [
+          {
+            "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_008.json",
+            "before_sha256": null,
+            "sha256": "4031931f0fac17d258e607fb9ea22c670321e09dcc9d1da90081afd272ea83d6"
+          }
+        ]
+      },
+      {
+        "first_id": 3872,
+        "last_id": 3874,
+        "sources": [
+          {
+            "path": "reports/reuse/full_convergence/generation10/independent_review_replacement_checkpoint_001.md",
+            "before_sha256": null,
+            "sha256": "3edbbedec17ee295fda6e1a30761546b15a41ab8a1e460ea701c264f2edfe86b"
+          }
+        ]
+      },
+      {
+        "first_id": 3881,
+        "last_id": 3883,
+        "sources": [
+          {
+            "path": "reports/reuse/full_convergence/generation10/commercial_slice_development_preflight_013.json",
+            "before_sha256": null,
+            "sha256": "83ec154a0470d627185dc5b4815e96b88864015a6154d795d3118cec39323a57"
+          }
+        ]
+      }
+    ],
+    "creation_review": {
+      "path": "E:/SpaceSyndicateData/evidence/full-code-registry-lineage-recovery-20260909-001/independent-creation23-landing22-boundary-appendix-001.json",
+      "sha256": "55d0f1186e32b2ba97f963c08d7c3d273268cb11e3ec3b515ae2802dc0c1353b"
+    }
+  },
+  "bridge_contract": {
+    "format": "FINITE_SOURCE013_TERMINAL_BRIDGE_V1",
+    "source013_terminal_read_ids": [
+      8,
+      11
+    ],
+    "new_read_before_first_write": false,
+    "changed_source_paths": [
+      "tools/product_continuity/current_work_baseline_successor.py",
+      "tools/product_continuity/current_work_baseline_successor_selftest.py"
+    ],
+    "source013_document": {
+      "path": "E:/SpaceSyndicateData/evidence/full-code-four-creation-admission-20260909-001/source013-tooling-document-001.json",
+      "sha256": "77bafcef49892472f130be3d579eeaaccd7f781b4f3b92580a612795765f5a82"
+    }
+  },
+  "reviewer_identity_session_path": "C:/Users/Administrator/.codex/sessions/2026/09/27/rollout-2026-09-27T12-38-01-01a0e0f0-f0c2-7202-9a7f-ff4cbef838ba.jsonl"
+}

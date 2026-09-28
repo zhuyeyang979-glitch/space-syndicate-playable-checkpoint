@@ -1,0 +1,50 @@
+{
+  "scope": "NON_RELEASE_DEVELOPMENT_ONLY",
+  "task_id": "DECK_LIFECYCLE_PRESENTATION_SLICE_V1",
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "files": [
+    "scripts/ui/v075/v075_sample_game_screen.gd",
+    "scripts/ui/v074/v074_track_card_button.gd",
+    "tests/v076_alpha07_human_playability_readiness_test.gd"
+  ],
+  "tooling_files": [],
+  "new_owner_count": 0,
+  "new_asset_count": 0,
+  "product_reimplementation_count": 0,
+  "reason": "Restore ordinary one-click acquisition through existing live own-segment purchase validation and receipt chain; preserve commodity direct claim and hand-play target Confirm. The product interval3729-3747 contains only these three product sources. Separate tooling intervals3796-3801 and3853-3861 are verified through the independently reviewed source008 completion successor before this product lane; they are not interleaved product writes.",
+  "forbidden": [
+    "starting-cash change",
+    "price/credit reinterpretation",
+    "new cash owner",
+    "instant purchase-to-hand",
+    "forced deck order",
+    "military/monster/kernel changes"
+  ],
+  "proof_requirements": [
+    "real pointer normal source once",
+    "exact intent/application/private intake IDs",
+    "exact personal discard placement",
+    "pending duplicate/stale/foreign reject",
+    "rejection UI-context cleanup",
+    "no colored-asset payment claim"
+  ],
+  "current_preflight": "commercial_slice_development_preflight_012.json",
+  "human_green": false,
+  "production_green": false,
+  "predecessor_scope": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_normal_one_click_scope_001.json",
+    "sha256": "6f9030f868da9dc650ea16d8972d1720f9ba5c4f4701f077b258b963a5386ded"
+  },
+  "superseded_preparation_scope": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_normal_one_click_scope_002.json",
+    "sha256": "f08ad6771c5df624c655e0fc018ea73ba5aaefbc28e876f074ab5655a9eba35c"
+  },
+  "separate_tooling_successor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_008.json",
+    "sha256": "4031931f0fac17d258e607fb9ea22c670321e09dcc9d1da90081afd272ea83d6"
+  },
+  "not_a_tooling_gate_waiver": true
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "authorization_id": "USER_AUTHORIZATION_V076_LAYERED_COMMERCIAL_SLICE_DEVELOPMENT_20260905",
+  "user_answer": "批准分层，保留历史缺口并推进切片",
+  "question": "是否批准分层处理门禁：历史全量来源缺口继续保留“未证明”，所有后续改动仍强制真实 MCP，并严格验证切片涉及的依赖、资产、隐私和确定性；允许先开发现有商业切片，但不绕过最终 Required Gate、不宣称发布或真人通过？我会继续补齐当前可恢复的历史证据。",
+  "source_kind": "EXPLICIT_USER_REPLY_TRANSCRIPTION_NOT_SIGNATURE",
+  "task_id": "DECK_LIFECYCLE_PRESENTATION_SLICE_V1",
+  "work_item_id": "SPACE-SYNDICATE-WORK-COMMERCIAL-PRESENTATION-M1",
+  "scope": "NON_RELEASE_DEVELOPMENT_ONLY",
+  "historical_provenance_gaps_remain_unproved": true,
+  "new_code_requires_real_mcp": true,
+  "required_gate_waived": false,
+  "asset_release_gate_waived": false,
+  "production_green": false,
+  "human_green": false,
+  "prohibited": [
+    "Frozen Generation 9/10 reruns",
+    "Owner or UI reimplementation",
+    "Historical PASS relabeling"
+  ],
+  "allowed_product_paths": [
+    "scripts/presentation/v076_deck_lifecycle_presentation.gd",
+    "tests/v076_deck_lifecycle_presentation_test.gd"
+  ]
+}

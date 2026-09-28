@@ -1,0 +1,262 @@
+{
+  "task_id": "DECK_LIFECYCLE_PRESENTATION_SLICE_V1",
+  "status": "PASS_AFFECTED_BASELINE_ONLY",
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "required_gate_complete": false,
+  "asset_release_complete": false,
+  "production_green": false,
+  "human_green": false,
+  "source_sha256": {
+    "scripts/presentation/v076_deck_lifecycle_presentation.gd": "485958588d0618e40820105b918e4a22c3b46781788c4ad8a8b931220c920a56",
+    "tests/v075_combat_public_private_projection_test.gd": "6297e6faf48d16afdb067277803a3ce2fba71b76c6bb72792f500227c6cddc6a",
+    "tests/v076_deck_lifecycle_presentation_test.gd": "a4069d31d6eef260cda1237e8417eaa6ca7bd43ebccabc92cbe70984f0764a7b",
+    "tests/v076_deterministic_kernel_test.gd": "bd485582799089eb81d18a28e296230eb465a39ccfd9ca48297cf78140d096a5",
+    "tests/v076_public_action_arrangement_privacy_test.gd": "bafbca9e736f7a656e2a1404ac4f00335088515e6cead614495fb87d4d646fd3",
+    "scenes/ui/v076/V076DeckLifecyclePresentation.tscn": "ae51ed9c0a38e45d4ccd48c0acc0320efba3147b92293720b28219f7f51a1676",
+    "tools/invoke_godot_test.ps1": "68012a8d7898e144483092695167e15574fb91dd9af9df4e95a54264533c7c1a",
+    "tools/product_continuity/product_surface_reachability_audit.py": "f4dbf4f2abc7442e725c8db798da1a41cf39b8687684e5906c279454c118bfac",
+    "docs/product/SPACE_SYNDICATE_ASSET_REFERENCE_REGISTRY.json": "4ffaabddab7b2801073200b91562d01a60fdb717cee461ec06caaef13f3bd110",
+    "THIRD_PARTY_NOTICES.generated.md": "14b1bd03452279e198cfdb089d28ea6b9d5467cb3eaac8b70785000d85d500be",
+    "assets/third_party/commercial/ui/kenney_board_game_icons/icons/draw_deck.png": "ce30355ef9131b027bd7bbd32d4815b6fe178a715830b3a599291f09f6a1f2ab",
+    "assets/third_party/commercial/ui/kenney_board_game_icons/icons/discard_pile.png": "267f39eb7351d66c8f03281d32b31000d0266b77e806c6e7be8bd1f93ca4ecbb",
+    "assets/third_party/commercial/ui/kenney_board_game_icons/icons/shuffle.png": "bb96682f6f92253bff8b976a79682d9ea2a11dbf46dcd8dda72859ae6a45ce13",
+    "assets/third_party/commercial/ui/kenney_board_game_icons/LICENSE-CC0.txt": "ee984bc143c380c108199620d18bfdf55001a566951bbda485c2a5d94254350a",
+    "scenes/main.tscn": "d99b7ae769172b1a7d2d7860223fcf397c8526182b9e2983e8411663401a5c94",
+    "scripts/runtime/menu_lifecycle_application_flow_controller.gd": "f4b48d509cb67e8ab8a319c537c861ae36528fd798cc98205e487f417942d126",
+    "tests/v076_commercial_shell_reachability_test.gd": "aabe4d09fa0bbe06f70ceed47b421c6d6035ee372b695f910a17e277f288f1e9",
+    "scripts/ui/v075/v075_sample_game_screen.gd": "3838711bd792972daa668b7ac33b11c5349d1aefb8a8020242428ccd52b6d4b8",
+    "tests/v075_responsive_viewport_matrix_test.gd": "1345c1abb8e8a0962e52c29d74bb50ed0ceab1f8aa4c4dcd1f306fabe5ff2b57",
+    "tests/v076_commodity_loaded_viewport_test.gd": "9863ecfc621312e141e86c8af106ac8e17c73d37924697c3719ff40479f56450",
+    "tests/v076_alpha07_human_playability_readiness_test.gd": "fd5fd8fcea5b200c4a64cce837694366bce1b41c196aa8fb7d3183463180e944"
+  },
+  "inputs_before": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/slice-inputs-before-005.json",
+    "sha256": "3211f90258a6711ca297e6a6f35fa40e9c1f554011c0f79982ff8a5aee477a6e"
+  },
+  "inputs_after": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/slice-inputs-after-005.json",
+    "sha256": "3211f90258a6711ca297e6a6f35fa40e9c1f554011c0f79982ff8a5aee477a6e"
+  },
+  "bound_run_evidence": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/bound-sentinel-evidence-005.json",
+    "sha256": "6eefb3175496a18f1daee3f92d1d8d731fb9ff0a16658286bba195985178fcd3"
+  },
+  "test_runs": [
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-033828-827-v076_commodity_loaded_viewport_test-eee67e7a/result.json",
+        "sha256": "41ff3643bf35ebfa56e403db39a50dc76b2b78bfbea9d9faa1e20eb7c43d3dd4"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-033828-827-v076_commodity_loaded_viewport_test-eee67e7a/stdout.raw.bin",
+        "sha256": "4d625df346bc6a2a9c7f42cb0e2bec2677271491e91949ebd6840116f51f2f1c"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-033828-827-v076_commodity_loaded_viewport_test-eee67e7a/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-033900-934-v075_responsive_viewport_matrix_test-77ca59ba/result.json",
+        "sha256": "b3eedb27be1301d705f5ddb1edb8d19c2907c89c47c39d57c728fcb393f39beb"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-033900-934-v075_responsive_viewport_matrix_test-77ca59ba/stdout.raw.bin",
+        "sha256": "6d4844e8c1932d0c38ba07d2082eb940dbbfdded9d124c1ca1e37b5e4cf18ee9"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-033900-934-v075_responsive_viewport_matrix_test-77ca59ba/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-033930-428-v076_alpha07_human_playability_readiness_test-d060243d/result.json",
+        "sha256": "c4e0dc714b8af9cf08e9c02953f58afa0df59c5e8ce50ca65b9da3ff0a8bdc6e"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-033930-428-v076_alpha07_human_playability_readiness_test-d060243d/stdout.raw.bin",
+        "sha256": "fac6ed31b7b3d7fb9aa4f1eaacdc6764afd621ca279289dfd761864a4a2838ef"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-033930-428-v076_alpha07_human_playability_readiness_test-d060243d/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-034006-528-v076_deck_lifecycle_presentation_test-1dd8b84f/result.json",
+        "sha256": "a4d6373dabbd5089d322e62c8ac6664bb6e9c79e1c3a29bfc84b682651c7270f"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-034006-528-v076_deck_lifecycle_presentation_test-1dd8b84f/stdout.raw.bin",
+        "sha256": "0ae2b44328b3b60b8ef12f5b871515bb003d05e5b865edbe9950b53819d6b6e1"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-034006-528-v076_deck_lifecycle_presentation_test-1dd8b84f/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-034011-073-v076_deterministic_kernel_test-b564866f/result.json",
+        "sha256": "7f7812827fe3fa5a032d84e58f9662b1d252e98642c9cf5bba0a3e5629ffc4c0"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-034011-073-v076_deterministic_kernel_test-b564866f/stdout.raw.bin",
+        "sha256": "44bcc6f833a29df47642c582c79bba3af66ffbdc247c54d319d5ebd7212acff9"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-034011-073-v076_deterministic_kernel_test-b564866f/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-034034-603-v076_public_action_arrangement_privacy_test-1d0e04f2/result.json",
+        "sha256": "2763e0cb6faad1285ff7d7e29ebc1fb67185b7aa017e118872e961a2324178e8"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-034034-603-v076_public_action_arrangement_privacy_test-1d0e04f2/stdout.raw.bin",
+        "sha256": "eb505a7e430202ce1ba6392ef2c6e1911fb2ca526995a207759520c08e5f2f8f"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-034034-603-v076_public_action_arrangement_privacy_test-1d0e04f2/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-034038-489-v075_combat_public_private_projection_test-24f41226/result.json",
+        "sha256": "e2bb32e8452368ed4b90ff3d9eef4a59aa09940d510b103123740202cd623d14"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-034038-489-v075_combat_public_private_projection_test-24f41226/stdout.raw.bin",
+        "sha256": "135ba9f818dce0e7d9807e2ee31a9221e2bce613e671d9a9d6b4c33ad6ec5d58"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-034038-489-v075_combat_public_private_projection_test-24f41226/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-034042-379-v076_commercial_shell_reachability_test-52561f81/result.json",
+        "sha256": "df2d7d9fb7d817467891c286174644847a5fcfe46d972fdb005ad79c1b2c55c7"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-034042-379-v076_commercial_shell_reachability_test-52561f81/stdout.raw.bin",
+        "sha256": "e07680e198bab3d237fd73b11e303cc130113d7c403d38cc08c9c09a6e8cfaac"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels-bound-005/20260905-034042-379-v076_commercial_shell_reachability_test-52561f81/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "asset_scope": {
+    "status": "FIXED_DECK_ICONS_VERIFIED_DYNAMIC_SCOPE_OPEN",
+    "new_asset_count": 0,
+    "bound_paths": [
+      {
+        "path": "assets/third_party/commercial/ui/kenney_board_game_icons/icons/draw_deck.png",
+        "sha256": "ce30355ef9131b027bd7bbd32d4815b6fe178a715830b3a599291f09f6a1f2ab"
+      },
+      {
+        "path": "assets/third_party/commercial/ui/kenney_board_game_icons/icons/discard_pile.png",
+        "sha256": "267f39eb7351d66c8f03281d32b31000d0266b77e806c6e7be8bd1f93ca4ecbb"
+      },
+      {
+        "path": "assets/third_party/commercial/ui/kenney_board_game_icons/icons/shuffle.png",
+        "sha256": "bb96682f6f92253bff8b976a79682d9ea2a11dbf46dcd8dda72859ae6a45ce13"
+      },
+      {
+        "path": "assets/third_party/commercial/ui/kenney_board_game_icons/LICENSE-CC0.txt",
+        "sha256": "ee984bc143c380c108199620d18bfdf55001a566951bbda485c2a5d94254350a"
+      }
+    ],
+    "review": {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/scoped-assets-006.json",
+      "sha256": "b49ffb9725feb443437b832767c4446d65b3b42f4893bb5ea44f584ebbf720e0"
+    },
+    "limits": [
+      "3 fixed Deck icons verified. 63 shared asset leaves retain incomplete exact registry evidence.",
+      "Runtime-selected illustration and frame key set not yet observed.",
+      "Not candidate, export or asset release approval."
+    ]
+  },
+  "mcp_scope": "Current round actual writes and byte-exact readbacks retained in external raw RPC records; historical full-code closure remains FAIL.",
+  "predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_development_preflight_002.json",
+    "sha256": "fdc2a5bd501a1f3470bf052cc8ca47a23124161f5c45221e23c1fc643e34efdd"
+  },
+  "scope_record": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_commodity_layout_scope_001.json",
+    "sha256": "1f9a79feb77eac345ffd68661a15c63126b42edbe8e98e54b051936d9b670289"
+  },
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "input_delta": [
+    {
+      "path": "scripts/ui/v075/v075_sample_game_screen.gd",
+      "change": "M",
+      "before": {
+        "path": "scripts/ui/v075/v075_sample_game_screen.gd",
+        "sha256": "2be67b73c11676df1b2f26f520e3a4d15a3bfbe88974f51c439b6b10da156702",
+        "size_bytes": 376230
+      },
+      "after": {
+        "path": "scripts/ui/v075/v075_sample_game_screen.gd",
+        "sha256": "3838711bd792972daa668b7ac33b11c5349d1aefb8a8020242428ccd52b6d4b8",
+        "size_bytes": 378356
+      }
+    },
+    {
+      "path": "tests/v075_responsive_viewport_matrix_test.gd",
+      "change": "M",
+      "before": {
+        "path": "tests/v075_responsive_viewport_matrix_test.gd",
+        "sha256": "fcd880fe5cc9cd6e5e213ce8e430e5875938733ca4abc682f34a57054f2df840",
+        "size_bytes": 29304
+      },
+      "after": {
+        "path": "tests/v075_responsive_viewport_matrix_test.gd",
+        "sha256": "1345c1abb8e8a0962e52c29d74bb50ed0ceab1f8aa4c4dcd1f306fabe5ff2b57",
+        "size_bytes": 29971
+      }
+    },
+    {
+      "path": "tests/v076_commodity_loaded_viewport_test.gd",
+      "change": "A",
+      "before": null,
+      "after": {
+        "path": "tests/v076_commodity_loaded_viewport_test.gd",
+        "sha256": "9863ecfc621312e141e86c8af106ac8e17c73d37924697c3719ff40479f56450",
+        "size_bytes": 7541
+      }
+    },
+    {
+      "path": "tests/v076_commodity_loaded_viewport_test.gd.uid",
+      "change": "A",
+      "before": null,
+      "after": {
+        "path": "tests/v076_commodity_loaded_viewport_test.gd.uid",
+        "sha256": "41be8777b61e81a40fafdf4e9ccae8295ed77dab2f036f59dd7a6208bc2c92c8",
+        "size_bytes": 20
+      }
+    }
+  ],
+  "source_chains": [
+    {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/commodity-indexed-source-document-001.json",
+      "sha256": "0480aae8aa342804ab0760001227ddc085a9f67fa430812d55e5f326cb3101ea"
+    },
+    {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/commodity-asset-indexed-source-document-001.json",
+      "sha256": "f98c08ae7163ae9842b13dc657959132449ad6669a921c295db0334ad65b6f1a"
+    }
+  ]
+}

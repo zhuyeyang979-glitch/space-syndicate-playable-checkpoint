@@ -1,0 +1,74 @@
+{
+  "schema": "V076CommercialSliceHandDockHeightScopeV1",
+  "created_utc": "2026-09-05T08:40:58.448Z",
+  "scope": "NON_RELEASE_DEVELOPMENT_ONLY",
+  "task_id": "DECK_LIFECYCLE_PRESENTATION_SLICE_V1",
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "parent_checkpoint": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_continuity_checkpoint_006.md",
+    "sha256": "fa50129f32b60928c28e22cef921f749f078a0f1a81909d9bc524157c9491e06"
+  },
+  "validated_dispatch": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-checkpoint006-final-document-rebind-resume-001.json",
+    "sha256": "3ce990cc1b4f481a3af87104085a8cbe356bd070b44e802ce3f6feab9a9edcd0"
+  },
+  "evidence": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/governance-handdock-mini-readability-investigation-001.json",
+    "sha256": "93386ab6e5bf31c4c382e72faf1a059a0545b9eedcc2f6c64b60dc5aa4945257"
+  },
+  "files": [
+    "scripts/ui/v075/v075_sample_game_screen.gd",
+    "tests/v076_commodity_loaded_viewport_test.gd"
+  ],
+  "sources": [
+    {
+      "path": "scripts/ui/v075/v075_sample_game_screen.gd",
+      "before_sha256": "6b4067fd3ffcc93eba0b8207110f23337d9d492a294fa40b3e9590a63b5dbc77"
+    },
+    {
+      "path": "tests/v076_commodity_loaded_viewport_test.gd",
+      "before_sha256": "9863ecfc621312e141e86c8af106ac8e17c73d37924697c3719ff40479f56450"
+    }
+  ],
+  "production_scene": "scenes/main.tscn",
+  "classification": "EXISTING_PRESENTATION_HEIGHT_BUDGET_AND_REAL_GEOMETRY_TEST",
+  "repair": [
+    "Resolve logical viewport minus both current content insets in one existing-Screen helper",
+    "Reuse helper in single-table layout, dock budget and root refit; retain real combined minimum",
+    "Loaded viewport test: initial Start before20-frame wait, postskip, claim, tabs, legal card selection; actual strict rect and existing audit_controls",
+    "Existing auditor negative uses2px bottom overflow; no tolerance widening or state injection"
+  ],
+  "unchanged_auditor": {
+    "path": "scripts/ui/v074/v074_ui_layout_collision_audit_v1.gd",
+    "sha256": "13cb2397edd572ebef2579b48a5a5c7988c3cf5cf8c57864a5f543d171780428"
+  },
+  "unchanged": [
+    "all authority Owners, Kernel, receipts, queues, card definitions",
+    "actual child minimum sizes and strict auditor tolerance",
+    "original12 loaded-viewport result rows and all old assertions",
+    "historical evidence and303 UID inventory"
+  ],
+  "new_owner_count": 0,
+  "new_asset_count": 0,
+  "product_reimplementation_count": 0,
+  "reimplementation_count": 0,
+  "required_validation": [
+    "initial/settled/selected actual geometry and2px auditor negative",
+    "focused loaded/human/responsive; current20+5 and139/50/173",
+    "actual main initial/skip/card interaction geometry, screenshot, debug errors and clean stop",
+    "current source/asset pins and independent review; actual continuation"
+  ],
+  "remaining_separate": [
+    "mini-card inner-art text overlap",
+    "historical full-code/assets/Batch013/Required",
+    "human and commercial acceptance"
+  ],
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "required_gate_complete": false,
+  "human_green": false,
+  "production_green": false,
+  "commercial_complete": false
+}

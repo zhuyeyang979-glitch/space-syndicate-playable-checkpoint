@@ -1,0 +1,26 @@
+{
+  "task_id": "V076_CONTINUITY_SOURCE_BOUNDARY_REPAIR",
+  "status": "PASS",
+  "evidence_kind": "LOCAL_TOOLING_ONLY",
+  "source_sha256": {
+    "tools/product_continuity/product_surface_reachability_audit.py": "f4dbf4f2abc7442e725c8db798da1a41cf39b8687684e5906c279454c118bfac",
+    "tools/product_continuity/version_continuity_selftest.py": "4c814d5583398a796ae2aa9fa140ff9d079774c7a1307de21654f599f7e51d4a"
+  },
+  "checks": [
+    {
+      "start_utc": "2026-09-05T01:24:41.091Z",
+      "end_utc": "2026-09-05T01:25:27.487Z",
+      "args": [
+        "tools/product_continuity/version_continuity_selftest.py"
+      ],
+      "exit_code": 0,
+      "stdout": "{\r\n  \"case_count\": 139,\r\n  \"check_name\": \"Space Syndicate Version Continuity Gate\",\r\n  \"failure_count\": 0,\r\n  \"failures\": [],\r\n  \"source_boundary_case_count\": 34,\r\n  \"status\": \"PASS\"\r\n}\r\nVERSION_CONTINUITY_SELFTEST|status=PASS|case_count=139|pass_count=139\r\n",
+      "stderr": ""
+    }
+  ],
+  "scope": "Inherited scanner repair, rerun in this continuation; not current/next proof or Required Gate",
+  "prior_checkpoint": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_boundary_checkpoint_001.md",
+    "sha256": "3a706ed7e88046da511a5ca918dff065cc6ffbdc5941a59d92e9e5290b80aef9"
+  }
+}

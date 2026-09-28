@@ -31,7 +31,7 @@ corner_radius_bottom_left = 5
 
 [node name="V076DeckLifecyclePresentation" type="Control"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(330, 38)
+custom_minimum_size = Vector2(460, 38)
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
@@ -113,7 +113,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="StatusRows" type="VBoxContainer" parent="DeckHudRow"]
-custom_minimum_size = Vector2(105, 36)
+custom_minimum_size = Vector2(230, 36)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
@@ -133,7 +133,7 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.68, 0.77, 0.88, 1)
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 11
 text = "等待取得卡牌"
 text_overrun_behavior = 3
 

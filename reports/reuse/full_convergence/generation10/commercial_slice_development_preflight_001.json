@@ -1,0 +1,127 @@
+{
+  "task_id": "DECK_LIFECYCLE_PRESENTATION_SLICE_V1",
+  "status": "PASS_AFFECTED_BASELINE_ONLY",
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "required_gate_complete": false,
+  "asset_release_complete": false,
+  "production_green": false,
+  "human_green": false,
+  "source_sha256": {
+    "scripts/presentation/v076_deck_lifecycle_presentation.gd": "485958588d0618e40820105b918e4a22c3b46781788c4ad8a8b931220c920a56",
+    "tests/v075_combat_public_private_projection_test.gd": "6297e6faf48d16afdb067277803a3ce2fba71b76c6bb72792f500227c6cddc6a",
+    "tests/v076_deck_lifecycle_presentation_test.gd": "a4069d31d6eef260cda1237e8417eaa6ca7bd43ebccabc92cbe70984f0764a7b",
+    "tests/v076_deterministic_kernel_test.gd": "bd485582799089eb81d18a28e296230eb465a39ccfd9ca48297cf78140d096a5",
+    "tests/v076_public_action_arrangement_privacy_test.gd": "bafbca9e736f7a656e2a1404ac4f00335088515e6cead614495fb87d4d646fd3",
+    "scenes/ui/v076/V076DeckLifecyclePresentation.tscn": "ae51ed9c0a38e45d4ccd48c0acc0320efba3147b92293720b28219f7f51a1676",
+    "tools/invoke_godot_test.ps1": "68012a8d7898e144483092695167e15574fb91dd9af9df4e95a54264533c7c1a",
+    "tools/product_continuity/product_surface_reachability_audit.py": "f4dbf4f2abc7442e725c8db798da1a41cf39b8687684e5906c279454c118bfac",
+    "docs/product/SPACE_SYNDICATE_ASSET_REFERENCE_REGISTRY.json": "13c8468a939194641252a5addc0e3f7bb8d2595df7b61acae8a9e7616b4a008f",
+    "THIRD_PARTY_NOTICES.generated.md": "14b1bd03452279e198cfdb089d28ea6b9d5467cb3eaac8b70785000d85d500be",
+    "assets/third_party/commercial/ui/kenney_board_game_icons/icons/draw_deck.png": "ce30355ef9131b027bd7bbd32d4815b6fe178a715830b3a599291f09f6a1f2ab",
+    "assets/third_party/commercial/ui/kenney_board_game_icons/icons/discard_pile.png": "267f39eb7351d66c8f03281d32b31000d0266b77e806c6e7be8bd1f93ca4ecbb",
+    "assets/third_party/commercial/ui/kenney_board_game_icons/icons/shuffle.png": "bb96682f6f92253bff8b976a79682d9ea2a11dbf46dcd8dda72859ae6a45ce13",
+    "assets/third_party/commercial/ui/kenney_board_game_icons/LICENSE-CC0.txt": "ee984bc143c380c108199620d18bfdf55001a566951bbda485c2a5d94254350a"
+  },
+  "inputs_before": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/inputs-before-bound-001.json",
+    "sha256": "8310558a7f0c09d3e689f6c2217efb5e79f445d9b823e463578ce3690dbcf866"
+  },
+  "inputs_after": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/inputs-after-bound-001.json",
+    "sha256": "8310558a7f0c09d3e689f6c2217efb5e79f445d9b823e463578ce3690dbcf866"
+  },
+  "bound_run_evidence": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/bound-sentinel-evidence-001.json",
+    "sha256": "de16e0e7823ef42b2268b38620106cc9359912301fee39b3a8ce0f82bf9beb79"
+  },
+  "test_runs": [
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/20260905-023255-815-v076_deterministic_kernel_test-67674f5d/result.json",
+        "sha256": "20579b70cbdfe871058e90bec3ab8bea28c932374afdc8810e1872f6cae84e43"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/20260905-023255-815-v076_deterministic_kernel_test-67674f5d/stdout.raw.bin",
+        "sha256": "44bcc6f833a29df47642c582c79bba3af66ffbdc247c54d319d5ebd7212acff9"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/20260905-023255-815-v076_deterministic_kernel_test-67674f5d/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/20260905-023329-211-v076_public_action_arrangement_privacy_test-56ff4d67/result.json",
+        "sha256": "505b987f129605c6c9ba04bd48892d8fa5465e74367fed55d81efc19f0e4604b"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/20260905-023329-211-v076_public_action_arrangement_privacy_test-56ff4d67/stdout.raw.bin",
+        "sha256": "eb505a7e430202ce1ba6392ef2c6e1911fb2ca526995a207759520c08e5f2f8f"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/20260905-023329-211-v076_public_action_arrangement_privacy_test-56ff4d67/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/20260905-023341-833-v075_combat_public_private_projection_test-be3454d4/result.json",
+        "sha256": "838e9ec68c06f06904d95f0e70b45d51be57ac1eed2caf9c2c77710a4d66cac1"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/20260905-023341-833-v075_combat_public_private_projection_test-be3454d4/stdout.raw.bin",
+        "sha256": "135ba9f818dce0e7d9807e2ee31a9221e2bce613e671d9a9d6b4c33ad6ec5d58"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/20260905-023341-833-v075_combat_public_private_projection_test-be3454d4/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/20260905-023352-152-v076_deck_lifecycle_presentation_test-d3355972/result.json",
+        "sha256": "7e6f2900e46a6d1194364bf34d80ae1c11d11129734e7a95c35f264073884951"
+      },
+      "stdout_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/20260905-023352-152-v076_deck_lifecycle_presentation_test-d3355972/stdout.raw.bin",
+        "sha256": "0ae2b44328b3b60b8ef12f5b871515bb003d05e5b865edbe9950b53819d6b6e1"
+      },
+      "stderr_raw": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/20260905-023352-152-v076_deck_lifecycle_presentation_test-d3355972/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "asset_scope": {
+    "status": "FIXED_DECK_ICONS_VERIFIED_DYNAMIC_SCOPE_OPEN",
+    "new_asset_count": 0,
+    "bound_paths": [
+      {
+        "path": "assets/third_party/commercial/ui/kenney_board_game_icons/icons/draw_deck.png",
+        "sha256": "ce30355ef9131b027bd7bbd32d4815b6fe178a715830b3a599291f09f6a1f2ab"
+      },
+      {
+        "path": "assets/third_party/commercial/ui/kenney_board_game_icons/icons/discard_pile.png",
+        "sha256": "267f39eb7351d66c8f03281d32b31000d0266b77e806c6e7be8bd1f93ca4ecbb"
+      },
+      {
+        "path": "assets/third_party/commercial/ui/kenney_board_game_icons/icons/shuffle.png",
+        "sha256": "bb96682f6f92253bff8b976a79682d9ea2a11dbf46dcd8dda72859ae6a45ce13"
+      },
+      {
+        "path": "assets/third_party/commercial/ui/kenney_board_game_icons/LICENSE-CC0.txt",
+        "sha256": "ee984bc143c380c108199620d18bfdf55001a566951bbda485c2a5d94254350a"
+      }
+    ],
+    "review": {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/scoped-assets-001.json",
+      "sha256": "9836e1d9e97feb05f4084cdf1ab484402d0f660749daa87f669366b1689abf60"
+    },
+    "limits": [
+      "3 fixed Deck icons verified. 63 shared asset leaves retain incomplete exact registry evidence.",
+      "Runtime-selected illustration and frame key set not yet observed.",
+      "Not candidate, export or asset release approval."
+    ]
+  },
+  "mcp_scope": "Current round actual writes and byte-exact readbacks retained in external raw RPC records; historical full-code closure remains FAIL."
+}

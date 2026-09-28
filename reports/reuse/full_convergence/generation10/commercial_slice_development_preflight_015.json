@@ -1,0 +1,783 @@
+{
+  "task_id": "DECK_LIFECYCLE_PRESENTATION_SLICE_V1",
+  "status": "PASS_AFFECTED_BASELINE_ONLY",
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "required_gate_complete": false,
+  "asset_release_complete": false,
+  "production_green": false,
+  "human_green": false,
+  "source_sha256": {
+    "scripts/presentation/v076_deck_lifecycle_presentation.gd": "485958588d0618e40820105b918e4a22c3b46781788c4ad8a8b931220c920a56",
+    "tests/v075_combat_public_private_projection_test.gd": "6297e6faf48d16afdb067277803a3ce2fba71b76c6bb72792f500227c6cddc6a",
+    "tests/v076_deck_lifecycle_presentation_test.gd": "a4069d31d6eef260cda1237e8417eaa6ca7bd43ebccabc92cbe70984f0764a7b",
+    "tests/v076_deterministic_kernel_test.gd": "bd485582799089eb81d18a28e296230eb465a39ccfd9ca48297cf78140d096a5",
+    "tests/v076_public_action_arrangement_privacy_test.gd": "bafbca9e736f7a656e2a1404ac4f00335088515e6cead614495fb87d4d646fd3",
+    "scenes/ui/v076/V076DeckLifecyclePresentation.tscn": "ae51ed9c0a38e45d4ccd48c0acc0320efba3147b92293720b28219f7f51a1676",
+    "tools/invoke_godot_test.ps1": "68012a8d7898e144483092695167e15574fb91dd9af9df4e95a54264533c7c1a",
+    "tools/product_continuity/product_surface_reachability_audit.py": "f4dbf4f2abc7442e725c8db798da1a41cf39b8687684e5906c279454c118bfac",
+    "docs/product/SPACE_SYNDICATE_ASSET_REFERENCE_REGISTRY.json": "eb4e12768c374fa5f4936795f71d019aabd2dc2ada07da31d0b34eebc0646278",
+    "THIRD_PARTY_NOTICES.generated.md": "14b1bd03452279e198cfdb089d28ea6b9d5467cb3eaac8b70785000d85d500be",
+    "assets/third_party/commercial/ui/kenney_board_game_icons/icons/draw_deck.png": "ce30355ef9131b027bd7bbd32d4815b6fe178a715830b3a599291f09f6a1f2ab",
+    "assets/third_party/commercial/ui/kenney_board_game_icons/icons/discard_pile.png": "267f39eb7351d66c8f03281d32b31000d0266b77e806c6e7be8bd1f93ca4ecbb",
+    "assets/third_party/commercial/ui/kenney_board_game_icons/icons/shuffle.png": "bb96682f6f92253bff8b976a79682d9ea2a11dbf46dcd8dda72859ae6a45ce13",
+    "assets/third_party/commercial/ui/kenney_board_game_icons/LICENSE-CC0.txt": "ee984bc143c380c108199620d18bfdf55001a566951bbda485c2a5d94254350a",
+    "scenes/main.tscn": "b8c94e3ac341d6eac1fe02738187a1cc334307effbad6bf79027ec6b5235093e",
+    "scripts/runtime/menu_lifecycle_application_flow_controller.gd": "877cbc130ca2b0f72ffc9b3eb0282f51b1c1bdc389dd20ac210f8f29594822c3",
+    "tests/v076_commercial_shell_reachability_test.gd": "aabe4d09fa0bbe06f70ceed47b421c6d6035ee372b695f910a17e277f288f1e9",
+    "scripts/ui/v075/v075_sample_game_screen.gd": "436fda30f20f35baae26d2ab76bb93106193ef54ff18c8d53401a566cefc5491",
+    "tests/v075_responsive_viewport_matrix_test.gd": "1345c1abb8e8a0962e52c29d74bb50ed0ceab1f8aa4c4dcd1f306fabe5ff2b57",
+    "tests/v076_commodity_loaded_viewport_test.gd": "a71ada52f48f899d8b50110a13c96785793a7f60114d10366230ddd27b90d5f4",
+    "tests/v076_alpha07_human_playability_readiness_test.gd": "92ed0748e63f4f44a1d3542da6b70d00f5e83b19f11599561634d0a22372fe85",
+    "scenes/bench/V076KernelWorldTimeBench.tscn": "f1dea1e2caec6b59e0571ae304caadd90764b48695893c14ad1ce92a339a93e1",
+    "scripts/bench/v076_kernel_world_time_bench.gd": "a0f2d0859dfa186a93abb87ab995151822e3bff12b83548dae696aac89c76d7d",
+    "scripts/v075_runtime/v075_application_flow.gd": "643acb30e3496d69d96449cc92e6acbd0e8ed85f13961e7876e1827ca4a3f32f",
+    "scripts/v075_runtime/v075_runtime_owner.gd": "9a6edeb58b7798125b5870243cf5befb7351671fa55cda68bc928f1a81ecbecb",
+    "scripts/v076/direct_action/v076_private_direct_action_input_owner_v1.gd": "ed7bda06708bf0a4c3e169ec7f88734ed3a96944c108f594758d3535200023a9",
+    "scripts/v076/direct_action/v076_v075_production_adapter_v1.gd": "3471694d8edb566ec3ceac2224e7a587afb6c14eddb234fd07b91fd2c8be2dff",
+    "scripts/v076/simulation/v076_deterministic_kernel.gd": "07e910abaeaeb7e2abd47f99fe7ad2faad2884e56ab5d42f10770bebfb5382dd",
+    "scripts/v076/simulation/v076_replay_runner.gd": "5f26a03d95c52cb6a6f5d65184608185076311a712f151a74b706a38b7f1d693",
+    "scripts/v07_semantic/v07_dbg_deck_core.gd": "7abe4dff2a6f5638a814c5870b86cdeb45160a7d3105d1b86b693efece3d40b2",
+    "tests/v076_dbg_maintenance_expiry_test.gd": "fff0b4f6f953af534fd473571c6e6447cfec60c6746dfc32847ae85442992b4f",
+    "tests/v076_failed_genesis_recovery_test.gd": "f3a14bc3b10e0294e6cd12dfb73924bbf732cf1e342aaeef28472c1786a0f38e",
+    "tests/v076_kernel_world_time_test.gd": "b667efc93e575be101bcf45b76a30b81b60d50b8dad75b21c90bb20407232064",
+    "tests/v076_maintenance_kernel_composition_test.gd": "e57949d617bee4ca3a1af0afa179ed13221678f0b7d06a5115d11c166f5d7513",
+    "tests/v076_military_mission_lifecycle_reducer_test.gd": "50f2482f26d00185ceba50643e5ff714deee23c6547fd547a8d1b2ff9b6cb5f9",
+    "tests/v076_monster_terminal_drain_observation_test.gd": "136067528792658f149e619f81ecdecde086e114556974cb66a0e6e3727a31ad",
+    "tests/v076_production_military_composition_test.gd": "a5f4947b7793f6c091739c494dd2d68273c477bf9c532ca650b1d3e3e583ab30",
+    "tests/v076_monster_l1_directional_geodesic_move_test.gd": "8edd0d3f28723cd22cc6cea1a476e3471bebc54990708d09492c555bb94022f4",
+    "tests/v076_shared_half_edge_partition_test.gd": "00d1692a6ff29278a8f3ea5f7a0e144d9c9be23f4cc2fd66db90a9d63884678a",
+    "tests/v076_terminal_drain_observer_test.gd": "aada8e9f3f768bf20b6e473e11278d1d91d4af95e2d81e36278031621e86d857",
+    "tests/v076_production_ai_privacy_test.gd": "08de71064a6576cfaeaafc9ee4374b51c9e795629bb0d7409e067cebeed2065d",
+    "tests/v076_production_victory_audit_readiness_test.gd": "e43dd1b302f73b6736df8bc7b6607cbd6dba5e826bbc1698efd30bc17d978140",
+    "scripts/ui/v075/v075_public_action_arrangement.gd": "21d28f6e29c867c5142c99d84a625daf978c00bddd70824695d96506cfb97c99",
+    "scripts/CardUI.gd": "5977a86f6b167769ac4d1762159f4ae9ecd83fa4a9e677cbc8176d7444f2deae",
+    "scripts/card_art_view.gd": "cb690f48e1375e681e2a9e0994ebc84c1d958a72c9ad5d52db58a6c01f04be00",
+    "scenes/CardUI.tscn": "68fff7cb16b0e3c022a8ac9fada121b1bc583dfd68a5073be678c132dbe5d37b",
+    "scenes/ui/v075/V075SampleGameScreen.tscn": "26c7fb987e614a11df89548be21e3b1d89902653c32504880132eb5ae7100b06",
+    "tests/v076_public_action_arrangement_test.gd": "31bdd6e13f54feb21d4f4ca4eee6f2730bee55d41a3a95fbe965610139f0e438",
+    "tests/v076_alpha07_card_table_flow_readiness_test.gd": "eca0aee4e8b36cc126146f6aab227ab1c1d9beb4713f55f36c4a187970606a79",
+    "scripts/ui/v074/v074_track_card_button.gd": "1bf7972720a63c086096d336d7123f08d837c6f910fb21cb38696d76564b9fb3",
+    "scripts/presentation/v075_card_codex_projection.gd": "04c2978a5bfca27fe7723f73b5a0f637f800aafe14b6d7c3ec60dd94f60a1e36",
+    "scripts/runtime/card_codex_public_source_adapter.gd": "e57ca67c1ed04b3951f00c1cf0ee11d966faa86465fbe22b1a6c802076451134",
+    "scripts/runtime/card_codex_public_source_service.gd": "1beb62d48f11cc9ca3cd2597e3d2659c1b339e10d9a14994eaf5a5b58b93ca73",
+    "scripts/ui/card_illustration_layer.gd": "b7a88ee5fef3b8af9e2b6de1825c09d75dacf1de56e533a14216078753ca5d51",
+    "scripts/presentation/compendium_readonly_query_port.gd": "1f9f0d0ee7d168154defdd82c7bd002da8b8257ff658a42976213bf5ee86d49f",
+    "scripts/runtime/card_codex_public_snapshot_service.gd": "f1a32bbb5790033a165ab59801eb8199d9b18803de4b861cca5d953587ebe1c6",
+    "scripts/runtime/codex_navigation_runtime_controller.gd": "1333d4b8a1bd667f271346befb5c07d376534f83813388fecdef2359bde09941",
+    "scripts/ui/codex_compendium_surface.gd": "3b0930952d45a2bd6afaa860c338e072d895b046afeaecf7944f74f65808ed54",
+    "scripts/runtime/compendium_application_flow_controller.gd": "1ff6c18e3832dfe190f11129457b17954bd92caacacce8a318aae814cf985904",
+    "scripts/viewmodels/card_codex_detail_snapshot.gd": "8d07694506713e8ab2b06b1f69b836dcb3c856819878474dd9e81e7c78a9f074",
+    "tests/current_card_codex_production_test.gd": "bd371d5b2a07c39040a14c164748a755024b0222d09c26641a48207b6efa671c",
+    "scripts/ui/codex/card_codex_thumbnail_card.gd": "f082f7ae17653c62f3d6e081c3900f4d79eb7e0e2634d8f60e578b68ea0ef01c",
+    "scripts/ui/card_codex_browser.gd": "326fca1a000d323a0de406162a19a823a1a45411dad11b5ced3f07b78aed2aa3",
+    "assets/presentation/current_codex/model.facility.factory.base.png": "a4d7eea8b739eb4d488ec17d041634844074467d4777d5ec9fe68aaff52b2ca2",
+    "assets/presentation/current_codex/model.facility.market.base.png": "ad448be4857b8c30d281e4d288e01753786e275c80aa282d84e2768c12c7c4e8",
+    "assets/presentation/current_codex/model.facility.warehouse.base.png": "a88e05cd388656f4122537d59e247bccf921cab49d4091b05ca2d73b88e50d56",
+    "assets/presentation/current_codex/README.md": "9c5c3bb25b20e16b06c01ecca9e3303b0337f3a0a1deff7e09d064a5a0a1165b"
+  },
+  "test_runs": [
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105808-432-v075_combat_public_private_projection_test-9f27a9e2/result.json",
+        "sha256": "34e412f23e9c52c3c93d973c2307af722025ec62a5f9d772a5af737eedcd165f"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105808-432-v075_combat_public_private_projection_test-9f27a9e2/stdout.raw.bin",
+        "sha256": "135ba9f818dce0e7d9807e2ee31a9221e2bce613e671d9a9d6b4c33ad6ec5d58"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105808-432-v075_combat_public_private_projection_test-9f27a9e2/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105908-980-v075_responsive_viewport_matrix_test-2a7051bb/result.json",
+        "sha256": "7b6d36a9e44a46db70d932f33ffd3fccd3aca23920112b4ec755626426a0feed"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105908-980-v075_responsive_viewport_matrix_test-2a7051bb/stdout.raw.bin",
+        "sha256": "0caa00c5645d685a614f347641e6d0962e646ea97b6df293eeddf2c7b02785a7"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105908-980-v075_responsive_viewport_matrix_test-2a7051bb/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105941-455-v076_alpha07_human_playability_readiness_test-dac6a86f/result.json",
+        "sha256": "b54556167234e69db4ccb5b619618d12db0c386f056437f56c872df884f1c930"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105941-455-v076_alpha07_human_playability_readiness_test-dac6a86f/stdout.raw.bin",
+        "sha256": "6541514d29d4449cff401d3184a8c20c04227e1617c783172b16858d817b2400"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105941-455-v076_alpha07_human_playability_readiness_test-dac6a86f/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105813-035-v076_commercial_shell_reachability_test-26cf4b83/result.json",
+        "sha256": "eab922ce4f1b59b9ba91e49b72fb9bfd4530ae5e879e5e93ca72ee7e52a55250"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105813-035-v076_commercial_shell_reachability_test-26cf4b83/stdout.raw.bin",
+        "sha256": "e07680e198bab3d237fd73b11e303cc130113d7c403d38cc08c9c09a6e8cfaac"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105813-035-v076_commercial_shell_reachability_test-26cf4b83/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105828-205-v076_commodity_loaded_viewport_test-23f6e509/result.json",
+        "sha256": "9da428ee53f513c23b5b774a6f7b432064858b88009f30c4bfebb2ae85a64a5e"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105828-205-v076_commodity_loaded_viewport_test-23f6e509/stdout.raw.bin",
+        "sha256": "b102c782fc4fa21c5406c31914b0e185f276f78a0c8b500e9233a3280beaf6bf"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105828-205-v076_commodity_loaded_viewport_test-23f6e509/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110157-462-v076_dbg_maintenance_expiry_test-0afb944c/result.json",
+        "sha256": "060deaad710a07982187047867f231c1fa7ef5ad810ad3918b00625917fc75a7"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110157-462-v076_dbg_maintenance_expiry_test-0afb944c/stdout.raw.bin",
+        "sha256": "3871951193c1ab3b0e61b24c170264c343857e239952e57d2ff3a387b4adf0db"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110157-462-v076_dbg_maintenance_expiry_test-0afb944c/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105733-728-v076_deck_lifecycle_presentation_test-cecd3bd3/result.json",
+        "sha256": "95a0a9f7a8d3e92dd86a9a7364ad7bd99fa990684b33d8a0bcdeb49910f0f133"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105733-728-v076_deck_lifecycle_presentation_test-cecd3bd3/stdout.raw.bin",
+        "sha256": "0ae2b44328b3b60b8ef12f5b871515bb003d05e5b865edbe9950b53819d6b6e1"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105733-728-v076_deck_lifecycle_presentation_test-cecd3bd3/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105739-081-v076_deterministic_kernel_test-8262f512/result.json",
+        "sha256": "c9e0d14f4ce0c58084e4dbe2c16115557dd4839e67dcc32b8a19b1824a6476fa"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105739-081-v076_deterministic_kernel_test-8262f512/stdout.raw.bin",
+        "sha256": "44bcc6f833a29df47642c582c79bba3af66ffbdc247c54d319d5ebd7212acff9"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105739-081-v076_deterministic_kernel_test-8262f512/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110314-844-v076_failed_genesis_recovery_test-bf3e3ba4/result.json",
+        "sha256": "55deaeaaa361429b4ab2df7e5bba5e57581d5cc3148a6ba0e685757f2a429632"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110314-844-v076_failed_genesis_recovery_test-bf3e3ba4/stdout.raw.bin",
+        "sha256": "a65c376622ba53a47b5d6f9d329b84160d6ad0e8a227ea0d50049a8c58cb53f6"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110314-844-v076_failed_genesis_recovery_test-bf3e3ba4/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110154-079-v076_kernel_world_time_test-118f3446/result.json",
+        "sha256": "20d2376565bd6d494a8eeea088fb0871e020f4965a035e8a3cfd317fac4a267e"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110154-079-v076_kernel_world_time_test-118f3446/stdout.raw.bin",
+        "sha256": "e37ad253884e6e70c51850bb0017411285419b3fd0d4b94395c0f23f9fa31814"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110154-079-v076_kernel_world_time_test-118f3446/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110159-733-v076_maintenance_kernel_composition_test-bc3ecf68/result.json",
+        "sha256": "78c11b86d14a046015780203727c968f5642b594ee2e9e79332189f478bd861a"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110159-733-v076_maintenance_kernel_composition_test-bc3ecf68/stdout.raw.bin",
+        "sha256": "238bcd51e621ebebd3eb6d4973dfa4e72f834e6035c88c1a7b88708b3223b3b5"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110159-733-v076_maintenance_kernel_composition_test-bc3ecf68/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110339-582-v076_military_mission_lifecycle_reducer_test-321225c5/result.json",
+        "sha256": "aad653f16a9b7b716adcdb6dd769ea7377ac8247016abd76edb14edf1843f6fc"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110339-582-v076_military_mission_lifecycle_reducer_test-321225c5/stdout.raw.bin",
+        "sha256": "717d31f5b3b3f2b0092e2f8b7b67229b47994adfe2d3947740bf95ab0a6229a3"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110339-582-v076_military_mission_lifecycle_reducer_test-321225c5/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110347-684-v076_monster_l1_directional_geodesic_move_test-1b89f3eb/result.json",
+        "sha256": "191cf4630cd53fba1925242113442343c32df41860a63aa706a21220b8a4b4cb"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110347-684-v076_monster_l1_directional_geodesic_move_test-1b89f3eb/stdout.raw.bin",
+        "sha256": "b81eb6595c551a1669fc300cccc35f0b8bcc17e9b9b1cbcaf7e7833ca0e0d400"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110347-684-v076_monster_l1_directional_geodesic_move_test-1b89f3eb/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110553-897-v076_monster_terminal_drain_observation_test-119e59b9/result.json",
+        "sha256": "4994f6852140df85e73a3c6f95776a1182ccc9d52251ba3b22f6eb8d87a30c8b"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110553-897-v076_monster_terminal_drain_observation_test-119e59b9/stdout.raw.bin",
+        "sha256": "91eb42271b4d59eb9cc841e22b8c6ab5831f62bbc68b44167cac6038e53e0d23"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110553-897-v076_monster_terminal_drain_observation_test-119e59b9/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110555-067-v076_production_ai_privacy_test-36aa9e64/result.json",
+        "sha256": "8964751158583e1c524a833632d8d567b3094b5598882c161de328e246837a27"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110555-067-v076_production_ai_privacy_test-36aa9e64/stdout.raw.bin",
+        "sha256": "23310ee8e804d60696069f54e98a82ee17cfde6d9c5c11440fa748b0604bd373"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110555-067-v076_production_ai_privacy_test-36aa9e64/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110436-574-v076_production_military_composition_test-cc6956c8/result.json",
+        "sha256": "14bdf1d5dcdad4d104e585031475946c24113f5233ce562ec950926aa1924310"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110436-574-v076_production_military_composition_test-cc6956c8/stdout.raw.bin",
+        "sha256": "4ef041ad2210696c0efb1373e877c6fe5db8d24b102b22e45500a09116a18e79"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110436-574-v076_production_military_composition_test-cc6956c8/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110606-122-v076_production_victory_audit_readiness_test-b9c81427/result.json",
+        "sha256": "7f8670e75814e5527ecbc8feec532b5ec7b3ddb2353a0d88dd97ec8e26e2cbe7"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110606-122-v076_production_victory_audit_readiness_test-b9c81427/stdout.raw.bin",
+        "sha256": "050f480ce6407f989167d89b9f03fd979d470a024db9c6481ee592bc8fef1862"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110606-122-v076_production_victory_audit_readiness_test-b9c81427/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105803-822-v076_public_action_arrangement_privacy_test-2a47a65c/result.json",
+        "sha256": "8183d3412b7f4477fac07a25c7fc8638f3a328fed6f9cf898885d25e77997a94"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105803-822-v076_public_action_arrangement_privacy_test-2a47a65c/stdout.raw.bin",
+        "sha256": "eb505a7e430202ce1ba6392ef2c6e1911fb2ca526995a207759520c08e5f2f8f"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-105803-822-v076_public_action_arrangement_privacy_test-2a47a65c/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110355-696-v076_shared_half_edge_partition_test-7a3c5267/result.json",
+        "sha256": "4e44127bf201f679ff42cc7d14f0dadba35d9adb4f8bae5bb18182a8de74e174"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110355-696-v076_shared_half_edge_partition_test-7a3c5267/stdout.raw.bin",
+        "sha256": "a2c2c6c47e325358a3d37300400d3c44b333eea84651aff8e7bb21a35b51617d"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110355-696-v076_shared_half_edge_partition_test-7a3c5267/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "raw_result": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110401-481-v076_terminal_drain_observer_test-dd03c103/result.json",
+        "sha256": "7de11fb71bd9aa22cc74c0bde70e06b70ad6c5f318ee4654473e074f01acb6bc"
+      },
+      "stdout_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110401-481-v076_terminal_drain_observer_test-dd03c103/stdout.raw.bin",
+        "sha256": "2c524d1eb19322496c8f6a0718d505c9c936ba2a95ce169ad179f8c6aeff0df7"
+      },
+      "stderr_raw": {
+        "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/godot-tests/20260908-110401-481-v076_terminal_drain_observer_test-dd03c103/stderr.raw.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "asset_scope": {
+    "status": "FIXED_DECK_ICONS_VERIFIED_DYNAMIC_SCOPE_OPEN",
+    "new_asset_count": 0,
+    "bound_paths": [
+      {
+        "path": "assets/third_party/commercial/ui/kenney_board_game_icons/icons/draw_deck.png",
+        "sha256": "ce30355ef9131b027bd7bbd32d4815b6fe178a715830b3a599291f09f6a1f2ab"
+      },
+      {
+        "path": "assets/third_party/commercial/ui/kenney_board_game_icons/icons/discard_pile.png",
+        "sha256": "267f39eb7351d66c8f03281d32b31000d0266b77e806c6e7be8bd1f93ca4ecbb"
+      },
+      {
+        "path": "assets/third_party/commercial/ui/kenney_board_game_icons/icons/shuffle.png",
+        "sha256": "bb96682f6f92253bff8b976a79682d9ea2a11dbf46dcd8dda72859ae6a45ce13"
+      },
+      {
+        "path": "assets/third_party/commercial/ui/kenney_board_game_icons/LICENSE-CC0.txt",
+        "sha256": "ee984bc143c380c108199620d18bfdf55001a566951bbda485c2a5d94254350a"
+      }
+    ],
+    "review": {
+      "path": "E:/SpaceSyndicateData/evidence/codex-continuity-admission-20260908-001/current-asset-dependency-successor-001.json",
+      "sha256": "f0b395c5be2656caf5515c99956473d2d53d80070075ad845319b222bb3fe033"
+    },
+    "limits": "Current unchanged342 dependencies and63 unresolved leaves retained in scoped asset022. No asset release or commercial acceptance.",
+    "scope_note": "Existing fixed Deck icon scope only; three new Codex derivatives are separately and truthfully counted in scope_record and validated by source_chains."
+  },
+  "mcp_scope": {
+    "scope": "CURRENT_UNCOMMITTED_CODEX_CONTENT_ONLY",
+    "product_source": {
+      "path": "E:/SpaceSyndicateData/evidence/codex-continuity-admission-20260908-001/retained-codex-source-document-001.json",
+      "sha256": "ad51f53f6d13c116daad168f5a5e732d70a128eb94ea1b38a33168cb63c2edfa"
+    },
+    "tool_source": {
+      "path": "E:/SpaceSyndicateData/evidence/codex-continuity-admission-20260908-001/admission-tools-source-document-001.json",
+      "sha256": "72230da668684129c326cc60e47333897cf57233a9cfb9146684192c0d052aba"
+    },
+    "full_historical_provenance": "FAIL_UNPROVEN"
+  },
+  "predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_development_preflight_014.json",
+    "sha256": "c2b4a48c650198fc2ebbaf9f29fa4d1d62b4d3bbf808cda5c828d094b23eaabd"
+  },
+  "scope_record": {
+    "path": "reports/reuse/full_convergence/generation10/current_codex_continuity_admission_scope_001.json",
+    "sha256": "0e684d9835d36c2e52d9a45d294a606e80f43961de0775726d7ebb4260f8a81d"
+  },
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "input_delta": [
+    {
+      "path": "assets/presentation/current_codex/README.md",
+      "change": "A",
+      "before": null,
+      "after": {
+        "path": "assets/presentation/current_codex/README.md",
+        "sha256": "9c5c3bb25b20e16b06c01ecca9e3303b0337f3a0a1deff7e09d064a5a0a1165b",
+        "size_bytes": 771
+      }
+    },
+    {
+      "path": "assets/presentation/current_codex/model.facility.factory.base.png",
+      "change": "A",
+      "before": null,
+      "after": {
+        "path": "assets/presentation/current_codex/model.facility.factory.base.png",
+        "sha256": "a4d7eea8b739eb4d488ec17d041634844074467d4777d5ec9fe68aaff52b2ca2",
+        "size_bytes": 50932
+      }
+    },
+    {
+      "path": "assets/presentation/current_codex/model.facility.factory.base.png.import",
+      "change": "A",
+      "before": null,
+      "after": {
+        "path": "assets/presentation/current_codex/model.facility.factory.base.png.import",
+        "sha256": "d228a4b949c867006642a0f0dda1d989a752a6bad17a37ed2dec413d84b36ac9",
+        "size_bytes": 1019
+      }
+    },
+    {
+      "path": "assets/presentation/current_codex/model.facility.market.base.png",
+      "change": "A",
+      "before": null,
+      "after": {
+        "path": "assets/presentation/current_codex/model.facility.market.base.png",
+        "sha256": "ad448be4857b8c30d281e4d288e01753786e275c80aa282d84e2768c12c7c4e8",
+        "size_bytes": 40931
+      }
+    },
+    {
+      "path": "assets/presentation/current_codex/model.facility.market.base.png.import",
+      "change": "A",
+      "before": null,
+      "after": {
+        "path": "assets/presentation/current_codex/model.facility.market.base.png.import",
+        "sha256": "bda0b369503a7f6766dee6bbe7f6bc9bb072c59f506aee04e896943ed3fe5055",
+        "size_bytes": 1016
+      }
+    },
+    {
+      "path": "assets/presentation/current_codex/model.facility.warehouse.base.png",
+      "change": "A",
+      "before": null,
+      "after": {
+        "path": "assets/presentation/current_codex/model.facility.warehouse.base.png",
+        "sha256": "a88e05cd388656f4122537d59e247bccf921cab49d4091b05ca2d73b88e50d56",
+        "size_bytes": 43362
+      }
+    },
+    {
+      "path": "assets/presentation/current_codex/model.facility.warehouse.base.png.import",
+      "change": "A",
+      "before": null,
+      "after": {
+        "path": "assets/presentation/current_codex/model.facility.warehouse.base.png.import",
+        "sha256": "7ed28f861cdee6946fa71e25940848ed6cbc34a0bfd678f1bf953cddf024dd7c",
+        "size_bytes": 1025
+      }
+    },
+    {
+      "path": "scenes/main.tscn",
+      "change": "M",
+      "before": {
+        "path": "scenes/main.tscn",
+        "sha256": "d99b7ae769172b1a7d2d7860223fcf397c8526182b9e2983e8411663401a5c94",
+        "size_bytes": 2963
+      },
+      "after": {
+        "path": "scenes/main.tscn",
+        "sha256": "b8c94e3ac341d6eac1fe02738187a1cc334307effbad6bf79027ec6b5235093e",
+        "size_bytes": 5562
+      }
+    },
+    {
+      "path": "scripts/presentation/compendium_readonly_query_port.gd",
+      "change": "M",
+      "before": {
+        "path": "scripts/presentation/compendium_readonly_query_port.gd",
+        "sha256": "0829cc4577bc66d5411cc2644d24fff6625674d5cbd970fabf4900ece9029b95",
+        "size_bytes": 17994
+      },
+      "after": {
+        "path": "scripts/presentation/compendium_readonly_query_port.gd",
+        "sha256": "1f9f0d0ee7d168154defdd82c7bd002da8b8257ff658a42976213bf5ee86d49f",
+        "size_bytes": 18788
+      }
+    },
+    {
+      "path": "scripts/presentation/v075_card_codex_projection.gd",
+      "change": "A",
+      "before": null,
+      "after": {
+        "path": "scripts/presentation/v075_card_codex_projection.gd",
+        "sha256": "04c2978a5bfca27fe7723f73b5a0f637f800aafe14b6d7c3ec60dd94f60a1e36",
+        "size_bytes": 6907
+      }
+    },
+    {
+      "path": "scripts/presentation/v075_card_codex_projection.gd.uid",
+      "change": "A",
+      "before": null,
+      "after": {
+        "path": "scripts/presentation/v075_card_codex_projection.gd.uid",
+        "sha256": "8a9634a622c450dd5811c57d22bec31d6bfb0d88a73a2b33df83fe5e7caec9c2",
+        "size_bytes": 20
+      }
+    },
+    {
+      "path": "scripts/runtime/card_codex_public_snapshot_service.gd",
+      "change": "M",
+      "before": {
+        "path": "scripts/runtime/card_codex_public_snapshot_service.gd",
+        "sha256": "246f5be2335866e0f630b3ee4c0f00bc2afe62aa286b22e970a21c3e703d8111",
+        "size_bytes": 13456
+      },
+      "after": {
+        "path": "scripts/runtime/card_codex_public_snapshot_service.gd",
+        "sha256": "f1a32bbb5790033a165ab59801eb8199d9b18803de4b861cca5d953587ebe1c6",
+        "size_bytes": 15607
+      }
+    },
+    {
+      "path": "scripts/runtime/card_codex_public_source_adapter.gd",
+      "change": "M",
+      "before": {
+        "path": "scripts/runtime/card_codex_public_source_adapter.gd",
+        "sha256": "db93a206196f11c3868a53d2ee6d121cea5c9670296d66fe7e020becefdeb90a",
+        "size_bytes": 18850
+      },
+      "after": {
+        "path": "scripts/runtime/card_codex_public_source_adapter.gd",
+        "sha256": "e57ca67c1ed04b3951f00c1cf0ee11d966faa86465fbe22b1a6c802076451134",
+        "size_bytes": 19917
+      }
+    },
+    {
+      "path": "scripts/runtime/card_codex_public_source_service.gd",
+      "change": "M",
+      "before": {
+        "path": "scripts/runtime/card_codex_public_source_service.gd",
+        "sha256": "135f3676c7cba05b83e0a2b85956520819e8ffb4e2b608cb8a73332a4971a6a8",
+        "size_bytes": 27185
+      },
+      "after": {
+        "path": "scripts/runtime/card_codex_public_source_service.gd",
+        "sha256": "1beb62d48f11cc9ca3cd2597e3d2659c1b339e10d9a14994eaf5a5b58b93ca73",
+        "size_bytes": 30188
+      }
+    },
+    {
+      "path": "scripts/runtime/codex_navigation_runtime_controller.gd",
+      "change": "M",
+      "before": {
+        "path": "scripts/runtime/codex_navigation_runtime_controller.gd",
+        "sha256": "87df99c458c54f0533af06312bbe4353a9fefb808545759f69534eb0626ba04a",
+        "size_bytes": 19008
+      },
+      "after": {
+        "path": "scripts/runtime/codex_navigation_runtime_controller.gd",
+        "sha256": "1333d4b8a1bd667f271346befb5c07d376534f83813388fecdef2359bde09941",
+        "size_bytes": 19121
+      }
+    },
+    {
+      "path": "scripts/runtime/compendium_application_flow_controller.gd",
+      "change": "M",
+      "before": {
+        "path": "scripts/runtime/compendium_application_flow_controller.gd",
+        "sha256": "bb7644dc3d55670ad8c3f6fe6e1535b9b4e3afefd01d5104ae09a03b0e2e63b4",
+        "size_bytes": 12953
+      },
+      "after": {
+        "path": "scripts/runtime/compendium_application_flow_controller.gd",
+        "sha256": "1ff6c18e3832dfe190f11129457b17954bd92caacacce8a318aae814cf985904",
+        "size_bytes": 14283
+      }
+    },
+    {
+      "path": "scripts/runtime/menu_lifecycle_application_flow_controller.gd",
+      "change": "M",
+      "before": {
+        "path": "scripts/runtime/menu_lifecycle_application_flow_controller.gd",
+        "sha256": "f4b48d509cb67e8ab8a319c537c861ae36528fd798cc98205e487f417942d126",
+        "size_bytes": 28065
+      },
+      "after": {
+        "path": "scripts/runtime/menu_lifecycle_application_flow_controller.gd",
+        "sha256": "877cbc130ca2b0f72ffc9b3eb0282f51b1c1bdc389dd20ac210f8f29594822c3",
+        "size_bytes": 28694
+      }
+    },
+    {
+      "path": "scripts/ui/card_codex_browser.gd",
+      "change": "M",
+      "before": {
+        "path": "scripts/ui/card_codex_browser.gd",
+        "sha256": "dec7a7d384b74448f764e60d9480db81040a2e934cab85df6fccbfc5eb65f3e7",
+        "size_bytes": 9451
+      },
+      "after": {
+        "path": "scripts/ui/card_codex_browser.gd",
+        "sha256": "326fca1a000d323a0de406162a19a823a1a45411dad11b5ced3f07b78aed2aa3",
+        "size_bytes": 9857
+      }
+    },
+    {
+      "path": "scripts/ui/card_illustration_layer.gd",
+      "change": "M",
+      "before": {
+        "path": "scripts/ui/card_illustration_layer.gd",
+        "sha256": "2728ee806fb09ee00b2d64f0047e78678564949231661ac6f04e2b1c2ceb28ac",
+        "size_bytes": 5642
+      },
+      "after": {
+        "path": "scripts/ui/card_illustration_layer.gd",
+        "sha256": "b7a88ee5fef3b8af9e2b6de1825c09d75dacf1de56e533a14216078753ca5d51",
+        "size_bytes": 6172
+      }
+    },
+    {
+      "path": "scripts/ui/codex/card_codex_thumbnail_card.gd",
+      "change": "M",
+      "before": {
+        "path": "scripts/ui/codex/card_codex_thumbnail_card.gd",
+        "sha256": "3dc71c3ee6186aa5af6097c3bed33a26ba7f0dcb51af976ecf6bf780c0902f48",
+        "size_bytes": 6022
+      },
+      "after": {
+        "path": "scripts/ui/codex/card_codex_thumbnail_card.gd",
+        "sha256": "f082f7ae17653c62f3d6e081c3900f4d79eb7e0e2634d8f60e578b68ea0ef01c",
+        "size_bytes": 6360
+      }
+    },
+    {
+      "path": "scripts/ui/codex_compendium_surface.gd",
+      "change": "M",
+      "before": {
+        "path": "scripts/ui/codex_compendium_surface.gd",
+        "sha256": "33c12b38c0a7277a6ecce47a5453148508a9ad1ce7aeb3c8a90e691b2262d33a",
+        "size_bytes": 11503
+      },
+      "after": {
+        "path": "scripts/ui/codex_compendium_surface.gd",
+        "sha256": "3b0930952d45a2bd6afaa860c338e072d895b046afeaecf7944f74f65808ed54",
+        "size_bytes": 11783
+      }
+    },
+    {
+      "path": "scripts/viewmodels/card_codex_detail_snapshot.gd",
+      "change": "M",
+      "before": {
+        "path": "scripts/viewmodels/card_codex_detail_snapshot.gd",
+        "sha256": "6d8ee2313319f1bd0d726de36db7b667c9b94b61d0e1ace1c58338ada8860304",
+        "size_bytes": 6571
+      },
+      "after": {
+        "path": "scripts/viewmodels/card_codex_detail_snapshot.gd",
+        "sha256": "8d07694506713e8ab2b06b1f69b836dcb3c856819878474dd9e81e7c78a9f074",
+        "size_bytes": 6725
+      }
+    },
+    {
+      "path": "tests/current_card_codex_production_test.gd",
+      "change": "A",
+      "before": null,
+      "after": {
+        "path": "tests/current_card_codex_production_test.gd",
+        "sha256": "bd371d5b2a07c39040a14c164748a755024b0222d09c26641a48207b6efa671c",
+        "size_bytes": 13122
+      }
+    },
+    {
+      "path": "tests/current_card_codex_production_test.gd.uid",
+      "change": "A",
+      "before": null,
+      "after": {
+        "path": "tests/current_card_codex_production_test.gd.uid",
+        "sha256": "e1d09bba5c1cdb51acd7e8ef7c79814260c14ea92309b912df392e869a0e2852",
+        "size_bytes": 20
+      }
+    }
+  ],
+  "source_chains": [
+    {
+      "path": "E:/SpaceSyndicateData/evidence/codex-continuity-admission-20260908-001/retained-codex-source-document-001.json",
+      "sha256": "ad51f53f6d13c116daad168f5a5e732d70a128eb94ea1b38a33168cb63c2edfa"
+    },
+    {
+      "path": "E:/SpaceSyndicateData/evidence/codex-continuity-admission-20260908-001/admission-tools-source-document-001.json",
+      "sha256": "72230da668684129c326cc60e47333897cf57233a9cfb9146684192c0d052aba"
+    },
+    {
+      "path": "E:/SpaceSyndicateData/evidence/codex-continuity-admission-20260908-001/admission-scope-source-document-001.json",
+      "sha256": "a153ec63a18735738ea5c2a15f55bdc81a9b3911e96d41de27ac00e07f6f100f"
+    }
+  ],
+  "supplementary_inherited_checks": {
+    "source_successor": {
+      "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_009.json",
+      "sha256": "cfa97320108916e7f02db2a818fa0534ea0ee5e50507596af8d82db569ccd64c"
+    },
+    "independent_current_source_review": {
+      "path": "E:/SpaceSyndicateData/evidence/codex-continuity-admission-20260908-001/independent-current-codex-admission-source-review-001.json",
+      "sha256": "69d24c55032489cc49af4a10b6c4bcfa4d720f92a7f5501e395f9afe12cafa28"
+    },
+    "inherited_preflight014_context": {
+      "path": "E:/SpaceSyndicateData/evidence/codex-continuity-admission-20260908-001/prior-preflight014-active-projection-001.json",
+      "sha256": "aaa0bbe3598f2b6e9e42dc3bc570ae1a80c8e734f0ec89fe418677cccee50b3a"
+    },
+    "current_product_review": {
+      "path": "E:/SpaceSyndicateData/evidence/codex-current-catalog-20260908-001/independent-current-codex-scoped-final-review-001.json",
+      "sha256": "00b84d7ea458cfdd7b4b55380d3eb2c38687a26ac82d416b0f8c2c553236a847"
+    },
+    "current_native20_independent": {
+      "path": "E:/SpaceSyndicateData/evidence/codex-current-catalog-20260908-001/independent-current-codex-native20-review-001.json",
+      "sha256": "23308d43da703f390d3db2f2919080ef1ab44fdc789f40893ed49c0739574f67"
+    },
+    "current_window_review": {
+      "path": "E:/SpaceSyndicateData/evidence/codex-current-catalog-20260908-001/independent-codex-window-and-preflight-supplement-001.json",
+      "sha256": "301f4c995d15a0339a9398e7cc2376a23e0931775713bae2ad990e7c5c758a00"
+    },
+    "native20_binding_revalidation": {
+      "path": "E:/SpaceSyndicateData/evidence/codex-continuity-admission-20260908-001/native20-current-binding-revalidation-001.json",
+      "sha256": "287d44b9702a263a1e93b474ac49c6f2dfbf143bade2c278dffedacb84dd20fa"
+    },
+    "derived_asset_source_review": {
+      "path": "E:/SpaceSyndicateData/evidence/codex-continuity-admission-20260908-001/independent-derived-png-source-audit-001.json",
+      "sha256": "b6537ae40fc04ce9f386e4735bbc9f16349259dc46d025bf145f901ad14a15fe"
+    },
+    "current20_assertion_count": 4833,
+    "deterministic_replays": 2000,
+    "deterministic_mismatches": 0,
+    "full_behavioral_smoke_executed": false,
+    "full_smoke_compile_only_scope_preserved": true,
+    "historical_continuity139_50_197": "PRESERVED_ORIGINALS_NOT_CURRENT_EXECUTION",
+    "limits": [
+      "Historical full-code FAIL_UNPROVEN remains.",
+      "Full behavior smoke, category glyph fallback, unconfirmed Escape and two historical fixture failures remain separately recorded.",
+      "No asset release, Required Gate, production, human or commercial promotion."
+    ]
+  },
+  "inputs_before": {
+    "path": "E:/SpaceSyndicateData/evidence/codex-current-catalog-20260908-001/native20-inputs-before-001.json",
+    "sha256": "061577a00dbf46ee48d7184097e3a5c64ee73bd5da9ec852233c078f0ba1bc81"
+  },
+  "inputs_after": {
+    "path": "E:/SpaceSyndicateData/evidence/codex-current-catalog-20260908-001/native20-inputs-after-001.json",
+    "sha256": "061577a00dbf46ee48d7184097e3a5c64ee73bd5da9ec852233c078f0ba1bc81"
+  },
+  "bound_run_evidence": {
+    "path": "E:/SpaceSyndicateData/evidence/codex-continuity-admission-20260908-001/native20-consumer-bound-view-001.json",
+    "sha256": "90463be930ba330c13e4388aa73cacbff6546de43a84c348887726980c31a4ca"
+  },
+  "continuity_admission": {
+    "path": "reports/reuse/full_convergence/generation10/current_codex_continuity_admission_authorization_001.json",
+    "sha256": "00d0e9d42a7db890d1586d57b8b1a071e2680ec750a3d1a3ee1a7e4b7952b04e"
+  },
+  "dispatch_mode": "EXISTING_ACCEPTANCE_CHAIN",
+  "successor_path": "reports/reuse/full_convergence/generation10/commercial_slice_development_preflight_015.json"
+}

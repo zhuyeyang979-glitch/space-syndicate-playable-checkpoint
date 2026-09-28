@@ -1,0 +1,39 @@
+{
+  "kind": "CURRENT_SOURCE_BOUNDARY_DELTA_NOT_TASK_RECOMPLETION",
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/full_code_start_revalidation_authorization_001.json",
+    "sha256": "f0641de64795d9fddd168183b17413a725c01632c65b3d6ed0f2911d73d252f5"
+  },
+  "predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_boundary_completion_001.json",
+    "sha256": "b7a6f3cb0287dfad55e8035688738f244aa2b4b4b4f2f90c5cb800225c659f71"
+  },
+  "current_sources": {
+    "tools/product_continuity/product_surface_reachability_audit.py": "bdf7f2799e4edfe2517a60cfcea9e71e3f1889b8abca6c1560585816a371fa04",
+    "tools/product_continuity/version_continuity_selftest.py": "c2f42384b2b1451a1da396c3216af90b405a114ea8bfcb99d17386b8e7cbd689"
+  },
+  "source_documents": [
+    {
+      "path": "E:/SpaceSyndicateData/evidence/commercial-long-goal-20260908-001/boundary-source-document-003.json",
+      "sha256": "b6c68e69c722af5c14ca5ac5b283267fb01c203226a0c5424c395368a2598e75"
+    },
+    {
+      "path": "E:/SpaceSyndicateData/evidence/commercial-long-goal-20260908-001/boundary-source-document-004.json",
+      "sha256": "a443bc96198c3cb2c28df84c4b8a988462b0d3cb64f1e0490a218f8c2ba3a6cb"
+    }
+  ],
+  "focused_check": {
+    "path": "E:/SpaceSyndicateData/evidence/commercial-long-goal-20260908-001/boundary40-focused-actual-001.json",
+    "sha256": "331303afd87c8adf246f8a911bd34a7490955fad94e34f3226b5cf719c66a24e"
+  },
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "required_gate_complete": false,
+  "production_green": false,
+  "human_green": false,
+  "scope_note": "Original DONE and failed138/139 retained. Current scanner/Main topology delta only; full144 suite must run after entry bindings are complete. Focused40 is not a full144 result.",
+  "asset_release_complete": false,
+  "independent_direct_review": {
+    "path": "E:/SpaceSyndicateData/evidence/commercial-long-goal-20260908-001/independent-boundary-two-source-review-001.json",
+    "sha256": "54df61307e27687bd32b2c6ba20c374e50a0adabc94c09b7eac734dca1f61ce7"
+  }
+}

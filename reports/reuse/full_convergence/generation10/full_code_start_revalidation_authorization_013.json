@@ -1,0 +1,78 @@
+{
+  "asset_release_complete": false,
+  "authority": "Finite auth013 candidate for the exact preflight018 current input binding and future source018 current-content successor. This is an authorization pin, not source018 review or admission. Historical full-code FAIL_UNPROVEN and release gates remain unchanged.",
+  "baseline_tool_before_sha256": "f4dbf4f2abc7442e725c8db798da1a41cf39b8687684e5906c279454c118bfac",
+  "baseline_tool_path": "tools/product_continuity/product_surface_reachability_audit.py",
+  "boundary_completion_anchor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_boundary_completion_001.json",
+    "sha256": "b7a6f3cb0287dfad55e8035688738f244aa2b4b4b4f2f90c5cb800225c659f71"
+  },
+  "boundary_source_paths": [
+    "tools/product_continuity/product_surface_reachability_audit.py",
+    "tools/product_continuity/version_continuity_selftest.py"
+  ],
+  "boundary_successor_path": "reports/reuse/full_convergence/generation10/continuity_source_boundary_successor_001.json",
+  "boundary_task_id": "V076_CONTINUITY_SOURCE_BOUNDARY_REPAIR",
+  "changed_source_paths": [
+    "tools/product_continuity/current_work_baseline_successor.py",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py",
+    "tools/product_continuity/current_work_continuation.py",
+    "tools/product_continuity/current_work_development_lane_selftest.py"
+  ],
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "human_green": false,
+  "kind": "USER_AUTHORIZED_FINITE_FULL_CODE_START_REVALIDATION",
+  "main_resource_roles": {
+    "bootstrap": "res://scripts/v075_runtime/v075_application_bootstrap.gd",
+    "compendium_flow": "res://scripts/runtime/compendium_application_flow_controller.gd",
+    "game_screen": "res://scenes/ui/v075/V075SampleGameScreen.tscn",
+    "loading_overlay": "res://scenes/ui/v075/V075NewGameLoadingOverlay.tscn",
+    "menu_lifecycle": "res://scenes/runtime/MenuLifecycleApplicationFlowController.tscn",
+    "navigation_owner": "res://scripts/runtime/codex_navigation_runtime_controller.gd",
+    "navigation_port": "res://scripts/runtime/compendium_navigation_port.gd",
+    "public_snapshot": "res://scripts/runtime/card_codex_public_snapshot_service.gd",
+    "public_source": "res://scripts/runtime/card_codex_public_source_service.gd",
+    "readonly_query": "res://scripts/presentation/compendium_readonly_query_port.gd",
+    "runtime_composition": "res://scenes/runtime/V075RuntimeComposition.tscn"
+  },
+  "main_scene": {
+    "path": "scenes/main.tscn",
+    "sha256": "b8c94e3ac341d6eac1fe02738187a1cc334307effbad6bf79027ec6b5235093e"
+  },
+  "native20_inputs": {
+    "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/native20-after-stage-smoke-20260927-001/inputs-before.json",
+    "sha256": "4915d6f8590117c1c13b20e6ba5d50333cdeb9f98a010a5d0f1602861f77b449"
+  },
+  "predecessor_authorization": {
+    "path": "reports/reuse/full_convergence/generation10/full_code_start_revalidation_authorization_012.json",
+    "sha256": "41a18ffe4d2834bb99315a4ec419535431e6f201c8f5588578f20e98e18c31bf"
+  },
+  "preflight": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_development_preflight_018.json",
+    "sha256": "a99c7d3eaa42d4d3f198f0c0b8bf7c09ccde19b4aa6fc5a4a0a6775d92776447"
+  },
+  "preflight_source_predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_009.json",
+    "sha256": "cfa97320108916e7f02db2a818fa0534ea0ee5e50507596af8d82db569ccd64c"
+  },
+  "production_green": false,
+  "required_gate_complete": false,
+  "reviewer": "/root/stage_scope_chain",
+  "reviewer_thread_id": "01a0e263-bd9c-7861-8f26-a43d888b6efb",
+  "reviewer_identity_session_path": "C:/Users/Administrator/.codex/sessions/2026/09/27/rollout-2026-09-27T19-23-02-01a0e263-bd9c-7861-8f26-a43d888b6efb.jsonl",
+  "scope": "One exact 017-to-018 preflight edge and one future source017-to-source018 six-tool current-content successor, limited to the listed planned tool candidate paths. The native20 input snapshot is exact; the separate stage smoke is not full behavioral smoke or release acceptance.",
+  "source_paths": [
+    "tools/product_continuity/current_work_baseline_successor.py",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py",
+    "tools/product_continuity/current_work_continuation.py",
+    "tools/product_continuity/current_work_development_lane_selftest.py",
+    "tools/v076/v076_full_code_mcp_provenance.py",
+    "tools/v076/v076_full_code_mcp_provenance_selftest.py"
+  ],
+  "source_predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_017.json",
+    "sha256": "12b1516c930e7234291940b47ee1f9e49af1dfa9dc90fca7383ea45c65564416"
+  },
+  "source_successor_path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_018.json",
+  "task_id": "V076_FULL_CODE_MCP_PROVENANCE_CLOSURE"
+}

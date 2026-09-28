@@ -1,0 +1,51 @@
+{
+  "schema": "SpaceSyndicateExistingSliceDeltaScopeV1",
+  "scope": "NON_RELEASE_DEVELOPMENT_ONLY",
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "task_id": "DECK_LIFECYCLE_PRESENTATION_SLICE_V1",
+  "reason": "Normal main pointer acquisition of first commodity grew the existing dock without rebudgeting the planet; actual RootMargin y=-21.5 height1003 in1600x960. Preserve original controls and ownership.",
+  "files": [
+    "scripts/ui/v075/v075_sample_game_screen.gd",
+    "tests/v076_commodity_loaded_viewport_test.gd",
+    "tests/v075_responsive_viewport_matrix_test.gd"
+  ],
+  "new_owner_count": 0,
+  "new_asset_count": 0,
+  "product_reimplementation_count": 0,
+  "code_write_channel": "actual authenticated Godot MCP patch_script/write_file plus complete read_file bytes",
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "dynamic_asset_scope": "OPEN_PARTIAL_RUNTIME_KEY_OBSERVED_NOT_RELEASE",
+  "formal_execution_count": 0,
+  "human_green": false,
+  "production_green": false,
+  "required_gate_complete": false,
+  "remaining_product_gaps": [
+    "maintenance 8-second timeout not implemented in this delta",
+    "maintenance world-freeze requires domain proof",
+    "complete terminal/feedback/human validation pending"
+  ],
+  "evidence_refs": [
+    {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/0181-tools-call.response.json",
+      "sha256": "5a371cbf0e16f5f1d90a9e15f919fc222e7582c6c071f15f9b130b2773d3323a",
+      "size_bytes": 1425
+    },
+    {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/0182-tools-call.response.json",
+      "sha256": "1f1b5a1e5600058c006c496253c0e67acfefef2b94bf8ffd644fb46a890d5f4c",
+      "size_bytes": 742231
+    },
+    {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/0183-tools-call.response.json",
+      "sha256": "e99c82ed13e09564a5be26e9116b7ba30be1a88f212fbab22a9157fe1fcb0c5b",
+      "size_bytes": 3306893
+    }
+  ],
+  "preceding_checkpoint": {
+    "path": "D:/ss-v076-generation9-platform-qualification-7a2e10c7-001/reports/reuse/full_convergence/generation10/commercial_slice_continuity_checkpoint_001.md",
+    "sha256": "f466da437be2e1eeec18ae24c95f55a31a5d619baf9a62c2a453bc212ffbcfb7"
+  }
+}

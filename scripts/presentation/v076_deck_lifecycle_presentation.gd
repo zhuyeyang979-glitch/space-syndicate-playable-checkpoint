@@ -10,6 +10,9 @@ signal animation_finished(receipt_id: String, cue_id: String)
 const InteractiveCardFaceScene := preload(
 	"res://scenes/ui/v075/V075InteractiveCardFace.tscn"
 )
+const PublicCardProjection := preload(
+	"res://scripts/presentation/v075_card_codex_projection.gd"
+)
 
 const ACQUIRE_SECONDS := 0.52
 const DRAW_SECONDS := 0.42
@@ -26,6 +29,9 @@ const EVIDENCE_LIMIT := 96
 @onready var _shuffle_status: Label = %ShuffleStatus
 @onready var _recent_event: Label = %RecentDeckEvent
 @onready var _animation_layer: Control = %DeckAnimationLayer
+
+var _presentation_generation := 0
+var _owned_tweens: Dictionary = {}
 
 var _reduced_motion := false
 var _instant_test_mode := false
@@ -69,7 +75,22 @@ func set_motion_policy(reduced_motion: bool, instant_test_mode := false) -> void
 	_instant_test_mode = instant_test_mode
 
 
+func _cancel_owned_motion() -> void:
+	# A presentation generation is local cancellation state, never authority time.
+	_presentation_generation += 1
+	for tween in _owned_tweens.values():
+		if is_instance_valid(tween):
+			tween.kill()
+	_owned_tweens.clear()
+
+
+func _exit_tree() -> void:
+	_cancel_owned_motion()
+
+
 func reset_for_new_game() -> void:
+	# Cancel first: an old callback must not finish a new run with a reused ID.
+	_cancel_owned_motion()
 	_seen_receipts.clear()
 	_active_animations.clear()
 	_draw_batch_remaining.clear()
@@ -160,7 +181,7 @@ func consume_acquisition_receipt(
 		return {"accepted": false, "reason_code": "acquisition_target_rect_missing"}
 	_target_zone_parity_count += 1
 	_acquire_animation_count += 1
-	_last_added_label = "最近加入：%s → %s" % [
+	_last_added_label = "购入 %s → %s" % [
 		_card_label(card_projection),
 		_zone_label(destination),
 	]
@@ -173,7 +194,8 @@ func consume_acquisition_receipt(
 		source_global_rect,
 		target_rect,
 		destination,
-		_duration(ACQUIRE_SECONDS)
+		_duration(ACQUIRE_SECONDS),
+		_presentation_generation
 	)
 	return {
 		"accepted": true,
@@ -216,7 +238,8 @@ func consume_deck_lifecycle_receipt(receipt: Dictionary) -> Dictionary:
 				"_run_shuffle_motion",
 				receipt_id,
 				receipt.duplicate(true),
-				_duration(SHUFFLE_SECONDS)
+				_duration(SHUFFLE_SECONDS),
+				_presentation_generation
 			)
 		"CARD_DRAW":
 			var cards := receipt.get("drawn_card_projections", []) as Array
@@ -227,7 +250,7 @@ func consume_deck_lifecycle_receipt(receipt: Dictionary) -> Dictionary:
 				# Screen queues the parent Director receipt after this consumer
 				# returns, so an empty draw must finish on the next presentation
 				# edge rather than synchronously before the parent is queued.
-				call_deferred("_complete_empty_draw_batch", receipt_id)
+				call_deferred("_complete_empty_draw_batch", receipt_id, _presentation_generation)
 			for index in range(cards.size()):
 				var card := cards[index] as Dictionary
 				var child_receipt_id := "%s.%02d" % [receipt_id, index]
@@ -240,7 +263,8 @@ func consume_deck_lifecycle_receipt(receipt: Dictionary) -> Dictionary:
 					draw_anchor_global_rect(),
 					_receipt_rect(receipt, "hand_target_global_rect"),
 					"hand",
-					_duration(DRAW_SECONDS)
+					_duration(DRAW_SECONDS),
+					_presentation_generation
 				)
 		"CARD_DISCARD":
 			_discard_animation_count += 1
@@ -253,7 +277,8 @@ func consume_deck_lifecycle_receipt(receipt: Dictionary) -> Dictionary:
 				_receipt_rect(receipt, "source_global_rect"),
 				discard_anchor_global_rect(),
 				"discard",
-				_duration(DISCARD_SECONDS)
+				_duration(DISCARD_SECONDS),
+				_presentation_generation
 			)
 		_:
 			return {"accepted": false, "reason_code": "deck_receipt_event_unknown"}
@@ -346,8 +371,11 @@ func _run_card_motion(
 	source_rect: Rect2,
 	target_rect: Rect2,
 	target_zone: String,
-	duration: float
+	duration: float,
+	generation: int
 ) -> void:
+	if generation != _presentation_generation:
+		return
 	if not target_rect.has_area():
 		_target_zone_mismatch_count += 1
 		if cue_id == "CARD_DRAW":
@@ -391,32 +419,37 @@ func _run_card_motion(
 		proxy.scale = Vector2(0.44, 0.44)
 		row["mid_rect"] = Rect2(end_position, PROXY_SIZE * 0.44)
 		row["end_rect"] = Rect2(end_position, PROXY_SIZE * 0.44)
-		_complete_motion(proxy, receipt_id, cue_id, row)
+		_complete_motion(proxy, receipt_id, cue_id, row, generation)
 		return
 	var midpoint := (start_position + end_position) * 0.5
 	if not _reduced_motion:
 		midpoint.y -= minf(72.0, absf(end_position.x - start_position.x) * 0.16 + 22.0)
 	var tween := create_tween()
+	_owned_tweens[receipt_id] = tween
 	tween.set_trans(Tween.TRANS_CUBIC)
 	tween.set_ease(Tween.EASE_OUT)
 	tween.tween_property(proxy, "global_position", midpoint, duration * 0.48)
 	tween.parallel().tween_property(proxy, "scale", Vector2(1.04, 1.04), duration * 0.48)
 	tween.parallel().tween_property(proxy, "rotation", deg_to_rad(4.0), duration * 0.48)
 	tween.tween_callback(func() -> void:
-		row["mid_rect"] = proxy.get_global_rect()
+		if generation == _presentation_generation and is_instance_valid(proxy):
+			row["mid_rect"] = proxy.get_global_rect()
 	)
 	tween.tween_property(proxy, "global_position", end_position, duration * 0.52)
 	tween.parallel().tween_property(proxy, "scale", Vector2(0.44, 0.44), duration * 0.52)
 	tween.parallel().tween_property(proxy, "rotation", 0.0, duration * 0.52)
 	tween.parallel().tween_property(proxy, "modulate", Color(1.0, 1.0, 1.0, 0.12), duration * 0.52)
-	tween.tween_callback(_complete_motion.bind(proxy, receipt_id, cue_id, row))
+	tween.tween_callback(_complete_motion.bind(proxy, receipt_id, cue_id, row, generation))
 
 
 func _run_shuffle_motion(
 	receipt_id: String,
 	receipt: Dictionary,
-	duration: float
+	duration: float,
+	generation: int
 ) -> void:
+	if generation != _presentation_generation:
+		return
 	var target := draw_anchor_global_rect()
 	if not target.has_area():
 		_target_zone_mismatch_count += 1
@@ -455,18 +488,23 @@ func _run_shuffle_motion(
 		return
 	var spread := 22.0 if not _reduced_motion else 5.0
 	var tween := create_tween()
+	_owned_tweens[receipt_id] = tween
 	tween.set_trans(Tween.TRANS_SINE)
 	tween.set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(left, "position:x", left.position.x - spread, duration * 0.32)
 	tween.parallel().tween_property(right, "position:x", right.position.x + spread, duration * 0.32)
 	tween.tween_callback(func() -> void:
-		row["mid_rect"] = left.get_global_rect().merge(right.get_global_rect())
+		if generation == _presentation_generation and is_instance_valid(left) and is_instance_valid(right):
+			row["mid_rect"] = left.get_global_rect().merge(right.get_global_rect())
 	)
 	tween.tween_property(left, "position:x", left.position.x, duration * 0.34)
 	tween.parallel().tween_property(right, "position:x", right.position.x, duration * 0.34)
 	tween.tween_property(left, "modulate:a", 0.0, duration * 0.34)
 	tween.parallel().tween_property(right, "modulate:a", 0.0, duration * 0.34)
 	tween.tween_callback(func() -> void:
+		if generation != _presentation_generation:
+			return
+		_owned_tweens.erase(receipt_id)
 		row["end_rect"] = target
 		left.queue_free()
 		right.queue_free()
@@ -481,8 +519,12 @@ func _complete_motion(
 	proxy: Control,
 	receipt_id: String,
 	cue_id: String,
-	row: Dictionary
+	row: Dictionary,
+	generation: int
 ) -> void:
+	if generation != _presentation_generation:
+		return
+	_owned_tweens.erase(receipt_id)
 	if is_instance_valid(proxy):
 		row["end_rect"] = proxy.get_global_rect()
 		proxy.queue_free()
@@ -516,7 +558,9 @@ func _complete_draw_child(child_receipt_id: String) -> void:
 	animation_finished.emit(parent_receipt_id, "CARD_DRAW")
 
 
-func _complete_empty_draw_batch(parent_receipt_id: String) -> void:
+func _complete_empty_draw_batch(parent_receipt_id: String, generation: int) -> void:
+	if generation != _presentation_generation:
+		return
 	if not _draw_batch_remaining.has(parent_receipt_id):
 		return
 	if int(_draw_batch_remaining.get(parent_receipt_id, -1)) != 0:
@@ -621,7 +665,21 @@ func _zone_label(zone: String) -> String:
 
 
 func _card_label(card: Dictionary) -> String:
-	for field_name in ["name", "title", "card_name", "card_definition_id", "definition_id"]:
+	var card_definition_id := str(card.get("card_definition_id", "")).strip_edges()
+	var definition_id := str(card.get("definition_id", "")).strip_edges()
+	if not card_definition_id.is_empty() and not definition_id.is_empty() \
+			and card_definition_id != definition_id:
+		return "卡牌身份待核对"
+	var stable_id := card_definition_id if not card_definition_id.is_empty() else definition_id
+	if not stable_id.is_empty():
+		var public_card := PublicCardProjection.project(stable_id)
+		if bool(public_card.get("valid", false)):
+			return "%s·%s %s" % [
+				str(public_card.get("industry_label", "")),
+				str(public_card.get("family_name", "")),
+				str(public_card.get("rank_label", "")),
+			]
+	for field_name in ["name", "title", "card_name"]:
 		var value := str(card.get(field_name, "")).strip_edges()
 		if not value.is_empty():
 			return value

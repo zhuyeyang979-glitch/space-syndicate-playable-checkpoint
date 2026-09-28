@@ -1,0 +1,86 @@
+{
+  "asset_release_complete": false,
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "authorization_source_document": {
+    "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/source020-admission-20260928-001/auth015-source-document-001.json",
+    "sha256": "d4bff9d5d960d5741e796a194f03312653de18463ce899fdf65cebd27a1a78f9"
+  },
+  "completion_anchor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_task_projection_completion_004.json",
+    "sha256": "61e0af58f95f7a92a882cc3e0ee86825d67a60d6e4af3764e0ebb4a7444f5e81"
+  },
+  "coverage_note": "Finite Source019-to-Source020 current-content successor for three changed continuity tools. Actual 22003-22011 MCP pre-read/write/full-readback and separate 22000-22002 auth015 creation are checked. Three unchanged sources, including the v076 provenance pair, are inherited at exact SHA. Baseline 866 direct check, inherited provenance156 direct check and scoped independent review bind all six sources. Preflight019 game input is unchanged. Historical full-code provenance, full behavior smoke and release gates remain outside this proof.",
+  "current_sources": {
+    "tools/product_continuity/current_work_baseline_successor.py": "154e0283ba8f58e29270d165471051cdac475dc592b7348fb87baac1c4557cde",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py": "2f7471ee2a368b7e8bd32cac6016392dcf993ba90c2d2fb0ee5ac35e41a55077",
+    "tools/product_continuity/current_work_continuation.py": "2a7f961d39854dd0353ddeb8c4ed94a0a0a1072d134074e463bb33dd26796fad",
+    "tools/product_continuity/current_work_development_lane_selftest.py": "7b9379c0e8031342748bb56d83753e53c54df456efb677f7cba6c03e4e34d957",
+    "tools/v076/v076_full_code_mcp_provenance.py": "c57948d3f3f4397ded97f7ec260d3e813f59085f6100166ef156124405f5205c",
+    "tools/v076/v076_full_code_mcp_provenance_selftest.py": "531711158af85490390b519135c59dba432bd426ca5121a276183950527d1ad8"
+  },
+  "direct_checks": [
+    {
+      "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/source020-admission-20260928-001/source020-baseline-selftest-direct-check-001.json",
+      "sha256": "5b75a7e057b9fefb4a5c0db98a2f67269ea0b82b75cac50c15339227dd15f50c"
+    },
+    {
+      "path": "E:/SpaceSyndicateData/evidence/full-code-negative-layer-20260908-001/provenance156-current-direct-check-001.json",
+      "sha256": "14a2176d58cc615c26925f27cf4bc800fa19cf48db67a62a8c803816038d1d04"
+    }
+  ],
+  "full_code_start_authorization": {
+    "path": "reports/reuse/full_convergence/generation10/full_code_start_revalidation_authorization_015.json",
+    "sha256": "98fb76f8a876b6d897a148df18b71181b9dca9d84557e72c955c8e10881c8756"
+  },
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "human_green": false,
+  "independent_direct_review": {
+    "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/source020-independent-review-20260928-001/independent-source020-six-source-review-001.json",
+    "sha256": "a52107e9c710c8062cf1c5d89ab774aa0800f40c754abf2a28f632d50977b808"
+  },
+  "kind": "CURRENT_IMPLEMENTATION_SUCCESSOR_NOT_TASK_RECOMPLETION",
+  "predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_019.json",
+    "sha256": "87a8d0643802d865281ef7c4960f621f9b1dd5da6129dad80cf25433543896f1"
+  },
+  "production_green": false,
+  "required_gate_complete": false,
+  "source_documents": [
+    {
+      "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/source020-admission-20260928-001/source020-current-document-001.json",
+      "sha256": "d6c7ddafdbb92ac5eeb02922a331b4b3071f481b15f368218334474c15749437"
+    }
+  ],
+  "source_transitions": [
+    {
+      "documents": [
+        {
+          "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/source020-admission-20260928-001/source020-current-document-001.json",
+          "sha256": "d6c7ddafdbb92ac5eeb02922a331b4b3071f481b15f368218334474c15749437"
+        }
+      ],
+      "path": "tools/product_continuity/current_work_baseline_successor.py"
+    },
+    {
+      "documents": [
+        {
+          "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/source020-admission-20260928-001/source020-current-document-001.json",
+          "sha256": "d6c7ddafdbb92ac5eeb02922a331b4b3071f481b15f368218334474c15749437"
+        }
+      ],
+      "path": "tools/product_continuity/current_work_baseline_successor_selftest.py"
+    },
+    {
+      "documents": [
+        {
+          "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/source020-admission-20260928-001/source020-current-document-001.json",
+          "sha256": "d6c7ddafdbb92ac5eeb02922a331b4b3071f481b15f368218334474c15749437"
+        }
+      ],
+      "path": "tools/product_continuity/current_work_development_lane_selftest.py"
+    }
+  ]
+}

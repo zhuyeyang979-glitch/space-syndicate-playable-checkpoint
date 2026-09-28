@@ -26,7 +26,7 @@ var _rejected_count := 0
 
 
 func resolve_request(request: CODEX_OPEN_REQUEST_SCRIPT, navigation: Dictionary, content_width: float, content_height: float) -> Dictionary:
-	if request == null or not bool(request.validation_report().get("valid", false)) or not _dependencies_ready():
+	if request == null or not bool(request.validation_report().get("valid", false)) or not _dependencies_ready(request.domain):
 		_rejected_count += 1
 		return {}
 	var context := _resolve_context(request, navigation, content_width, content_height)
@@ -38,7 +38,7 @@ func resolve_request(request: CODEX_OPEN_REQUEST_SCRIPT, navigation: Dictionary,
 
 
 func compose_page(request: CODEX_OPEN_REQUEST_SCRIPT, resolved_context: Dictionary, content_width: float, content_height: float) -> Dictionary:
-	if request == null or resolved_context.is_empty() or not _dependencies_ready():
+	if request == null or resolved_context.is_empty() or not _dependencies_ready(request.domain):
 		_rejected_count += 1
 		return {}
 	var result: Dictionary
@@ -279,6 +279,11 @@ func _resolve_context(request: CODEX_OPEN_REQUEST_SCRIPT, navigation: Dictionary
 
 
 func _resolve_item_index(request: CODEX_OPEN_REQUEST_SCRIPT, domain_state: Dictionary, total_count: int) -> int:
+	if request.domain == "card" and request.stable_item_id != "catalog":
+		var exact_id := _card_source().resolve_card_id(request.stable_item_id)
+		var exact_index := _card_source().ordered_card_ids(request.filter_id).find(exact_id)
+		if request.optional_index >= 0 and request.optional_index != exact_index: return -1
+		return exact_index
 	if request.optional_index >= 0:
 		return request.optional_index if request.optional_index < total_count else -1
 	if request.stable_item_id == "catalog":
@@ -355,7 +360,14 @@ func _result(title: String, body: String, page: Dictionary) -> Dictionary:
 	return {"valid": true, "title": title, "body": body, "page": page.duplicate(true)}
 
 
-func _dependencies_ready() -> bool:
+func _dependencies_ready(domain: String = "") -> bool:
+	match domain:
+		"card": return _card_source() != null and _card_snapshot() != null
+		"compendium": return true
+		"role": return _role_catalog() != null and _role_source() != null and _codex_snapshot() != null
+		"monster": return _monster_source() != null and _monster_snapshot() != null
+		"product": return _product_source() != null and _product_snapshot() != null
+		"region": return _region_source() != null
 	return _role_catalog() != null and _role_source() != null and _codex_snapshot() != null \
 		and _card_source() != null and _card_snapshot() != null \
 		and _monster_source() != null and _monster_snapshot() != null \

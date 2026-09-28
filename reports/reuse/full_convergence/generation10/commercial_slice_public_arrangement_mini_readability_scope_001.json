@@ -1,0 +1,84 @@
+{
+  "schema": "V076CommercialSlicePublicArrangementMiniReadabilityScopeV1",
+  "created_utc": "2026-09-05T11:21:23.288Z",
+  "scope": "NON_RELEASE_DEVELOPMENT_ONLY",
+  "task_id": "DECK_LIFECYCLE_PRESENTATION_SLICE_V1",
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "parent_checkpoint": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_continuity_checkpoint_009.md",
+    "sha256": "8b0ad617916f4db6d4ff7a540cb330cfb6dda600138a03e142ba6c7ef8a1aa6b"
+  },
+  "parent_preflight": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_development_preflight_009.json",
+    "sha256": "b903f669ba6c4fe52b7a2ec572d08554693ab623a6333012bf982deee29b2f8e"
+  },
+  "validated_dispatch": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-readability-entry-001.json",
+    "sha256": "79a86d59b9c69759cc103604c8d7a4d4f0adfa062ebad1bbda5350220e934fc6"
+  },
+  "pre_repair_observation": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-action-details-main-observation-001.json",
+    "sha256": "f1336036d7ec45a63093c718a44142523b7cd6cd75cfbcc981088cca09226ddd"
+  },
+  "independent_pre_repair_diagnostic": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-public-arrangement-mini-next-readonly-diagnostic-002.json",
+    "sha256": "40793c882a28a3a2eb14a0e688b149b1b2cded9a1ea6b212447b59401b8e427c"
+  },
+  "files": [
+    "scripts/ui/v075/v075_public_action_arrangement.gd",
+    "tests/v076_public_action_arrangement_test.gd",
+    "tests/v076_alpha07_human_playability_readiness_test.gd"
+  ],
+  "sources": [
+    {
+      "path": "scripts/ui/v075/v075_public_action_arrangement.gd",
+      "before_sha256": "466311313a832eef0ceb8d5bafbc86a6869fb5b6d7f409d42c77951417a99fbd"
+    },
+    {
+      "path": "tests/v076_public_action_arrangement_test.gd",
+      "before_sha256": "9793e4a1850631763986087bb4d2cbd5c751ad18b47ded422b8ccebffc64d295"
+    },
+    {
+      "path": "tests/v076_alpha07_human_playability_readiness_test.gd",
+      "before_sha256": "7da4a529c73040c96f853751996d6c38c4372d5ed14dea8bbf1bd6f71f401e07"
+    }
+  ],
+  "production_scene": "scenes/main.tscn",
+  "classification": "EXISTING_PUBLIC_MINIATURE_DISPLAY_ADAPTER_AND_EXISTING_TESTS",
+  "repair": [
+    "Measure real inner title/summary/target-state chips, clipping ancestors, rail and natural hover intermediate geometry at supported viewports",
+    "Reuse existing dock_mini via pure public display dictionary with matching target and public-state chips, retain full tooltip and original payload",
+    "Cover four shared consumers: public rail, own source ghost, anonymous AI anchor ghost, focused resolution face",
+    "Only if measured, repair Arrangement-owned rail/card-slot budget; preserve intentional fan overlap and horizontal partially visible edge cards"
+  ],
+  "unchanged": [
+    "all authority Owners, Kernel clocks/RNG, receipts, queues, card definitions, map topology and military missions",
+    "commodity inspect-only behavior, identity/quantity and existing claim/play/drag mechanisms",
+    "all prior strict viewport assertions, public privacy and original generic mini/full contracts",
+    "historical evidence,303UID inventory and pending full-code/assets/Batch013/Required",
+    "No map-target, queue, deck, AI, seed, clock or gameplay mutation",
+    "Generic CardUI/art modes, planet/root layout, current action-details repair and all completed three-natural-window evidence",
+    "Original arrangement exact-once/order/collision guards and human-readiness privacy/state-negative tests",
+    "No extra asset/Owner, no private AI data or fake play-legality action"
+  ],
+  "new_owner_count": 0,
+  "new_asset_count": 0,
+  "product_reimplementation_count": 0,
+  "reimplementation_count": 0,
+  "required_validation": [
+    "real MCP writes plus complete byte equal readbacks",
+    "Test-first measurement on exact old production source; failures retained",
+    "Focused arrangement/human then current20+5 and original139/50/173 plus independent review",
+    "Real Main natural public display/resolution and clean stop; automated evidence is not Human Green",
+    "Current complete source/input/asset bindings and preflight010/checkpoint010, actual resume"
+  ],
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "asset_release_complete": false,
+  "required_gate_complete": false,
+  "human_green": false,
+  "production_green": false,
+  "commercial_complete": false
+}

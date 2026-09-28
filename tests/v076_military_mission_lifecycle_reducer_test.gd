@@ -28,6 +28,12 @@ const MissionCore := preload(
 	"res://scripts/v075/military/v075_military_mission_core.gd"
 )
 
+const DomainRng := preload("res://scripts/v076/simulation/v076_domain_rng.gd")
+const PartitionCodec := preload("res://scripts/v076/map/v076_partition_authority_codec_v1.gd")
+const Partitioner := preload("res://scripts/v076/map/v076_shared_half_edge_partition_v1.gd")
+const WorldMonsterCodec := preload("res://scripts/v076/monster/v076_monster_l1_authority_codec_v1.gd")
+const WorldMonsterReducer := preload("res://scripts/v076/monster/v076_monster_l1_reducer_v1.gd")
+
 const PROFILE_ID := "v075.military.air_superiority_fighter.rank_1"
 
 var _checks := 0
@@ -44,6 +50,7 @@ func _run() -> void:
 	_test_same_tick_order_and_replay()
 	_test_tampered_authority_inputs_fail_closed()
 	_test_derived_commands_cannot_be_root_inputs()
+	_test_active_world_freeze()
 	print(
 		"V076_MILITARY_MISSION_LIFECYCLE_REDUCER_TEST|status=%s|checks=%d|failures=%d"
 		% [
@@ -491,6 +498,131 @@ func _entry(kernel: Variant, submission_id: String) -> Dictionary:
 	return ((state.get("submission_ledger", {}) as Dictionary).get(
 		submission_id, {}
 	) as Dictionary).duplicate(true)
+
+
+
+# Real reducer component regression, not production Monster asset ownership.
+func _test_active_world_freeze() -> void:
+	var partition := _world_partition(73001, 12, "COMPLEX")
+	var initial := WorldMonsterCodec.build_initial_state(partition, [
+		{"monster_id": "ground.alpha", "movement_class": "GROUND", "start_face_id": 0, "trample_efficiency_ppm": 600000},
+		{"monster_id": "ground.beta", "movement_class": "GROUND", "start_face_id": 17, "trample_efficiency_ppm": 500000},
+	], [{"asset_id": "asset.shared", "preferred_color": "amber", "quantity": 3, "cooldown_ticks": 10}])
+	_expect(bool(initial.get("accepted", false)), "active freeze canonical monster fixture builds")
+	if not bool(initial.get("accepted", false)):
+		return
+	var pair: Array = []
+	var military := _build_root("frozen.military", 0, 137, 1)
+	var eta := int(military.get("eta_ticks", -1))
+	for _i in range(2):
+		var kernel: Variant = _new_kernel(73001)["kernel"]
+		_expect(bool(kernel.register_domain(WorldMonsterCodec.DOMAIN_ID, initial["state"], WorldMonsterReducer).get("accepted", false)), "real monster domain joins existing military Kernel")
+		_expect(bool(kernel.enable_world_time("match.active-freeze", [Reducer.DOMAIN_ID, WorldMonsterCodec.DOMAIN_ID]).get("accepted", false)), "both exact real domains share world time")
+		for command in [military["command"],
+			_world_monster_command("root.frozen.alpha", "ground.alpha", 319, 450000, 180000, "asset.shared", "amber", [800000, 750000], 0, 1, 2),
+			_world_monster_command("root.frozen.cooldown", "ground.beta", 200, 300000, 150000, "asset.shared", "amber", [1000000], 0, 2, 3)]:
+			_expect(bool(kernel.submit_command(command).get("accepted", false)), "real active root admitted")
+		_expect(bool(kernel.advance_ticks(1).get("accepted", false)), "real roots execute at world tick one")
+		pair.append(kernel)
+	var frozen: Variant = pair[0]
+	var control: Variant = pair[1]
+	var entry := _entry(frozen, "frozen.military")
+	var monster_state: Dictionary = frozen.domain_state(WorldMonsterCodec.DOMAIN_ID)
+	var moving := (monster_state["monsters"] as Dictionary)["ground.alpha"] as Dictionary
+	var asset := (monster_state["assets"] as Dictionary)["asset.shared"] as Dictionary
+	_expect(eta > 1 and str(entry.get("phase", "")) == Reducer.PHASE_DISPATCHED and int(entry.get("arrival_tick", -1)) == -1 and int(entry.get("execution_count", -1)) == 0, "nonempty military route is physically dispatched before arrival")
+	_expect(str(moving.get("status", "")) == "MOVING" and int(moving.get("next_step_index", -1)) == 1 and int(asset.get("cooldown_until_tick", -1)) == 11, "nonempty monster movement and actual cooldown are live")
+	var before := (frozen.capture_snapshot() as Dictionary).get("snapshot", {}) as Dictionary
+	_expect((before.get("pending_commands", []) as Array).size() >= 3, "real military arrival and monster step remain pending")
+	for kind in ["resolving", "maintenance"]:
+		var entered: Dictionary = frozen.enter_world_phase("match.active-freeze", "batch.freeze", kind)
+		_expect(bool(entered.get("accepted", false)), "real phase begins for active tasks")
+		var ticks := 3 if kind == "resolving" else 159
+		_expect(bool(frozen.advance_ticks(ticks).get("accepted", false)), "global phase time advances")
+		var paused := (frozen.capture_snapshot() as Dictionary).get("snapshot", {}) as Dictionary
+		_expect(int(frozen.command_tick(Reducer.DOMAIN_ID)) == 1 and int(frozen.command_tick(WorldMonsterCodec.DOMAIN_ID)) == 1, "both world clocks remain at one")
+		for key in ["domain_states", "domain_rng", "pending_commands"]:
+			_expect(before.has(key) and paused.has(key) and StateCodec.fingerprint(before.get(key)) == StateCodec.fingerprint(paused.get(key)), "active " + key + " remains byte-bound during " + kind)
+		if kind == "maintenance":
+			frozen.advance_ticks(1)
+			_expect(bool((frozen.world_phase_snapshot()["phase"] as Dictionary).get("expired", false)) and int(frozen.command_tick(Reducer.DOMAIN_ID)) == 1, "expiry tick still freezes real ETA and cooldown")
+		var phase := frozen.world_phase_snapshot()["phase"] as Dictionary
+		_expect(bool(frozen.close_world_phase(str(phase["boundary_id"]), "resolved" if kind == "resolving" else "system_expiry").get("accepted", false)), "same phase closes without consuming world time")
+	_expect(int(frozen.current_tick()) == 164, "global clock includes resolving three plus maintenance160")
+	frozen.advance_ticks(1)
+	control.advance_ticks(1)
+	monster_state = frozen.domain_state(WorldMonsterCodec.DOMAIN_ID)
+	moving = (monster_state["monsters"] as Dictionary)["ground.alpha"] as Dictionary
+	asset = (monster_state["assets"] as Dictionary)["asset.shared"] as Dictionary
+	_expect(int(frozen.command_tick(Reducer.DOMAIN_ID)) == 2 and int(moving.get("travelled_distance_mu", -1)) == 180000 and int(moving.get("last_move_tick", -1)) == 2, "resume moves one real physical tick with no catchup")
+	var fizzles := monster_state.get("fizzle_receipts", []) as Array
+	_expect(fizzles.size() == 1 and str((fizzles[0] as Dictionary).get("reason", "")) == "asset_cooldown_active" and int(asset.get("activation_count", -1)) == 1 and int(asset.get("quantity_remaining", -1)) == 2, "global frozen ticks cannot spend world cooldown")
+	if eta > 2:
+		frozen.advance_ticks(eta - 2)
+		control.advance_ticks(eta - 2)
+	entry = _entry(frozen, "frozen.military")
+	_expect(str(entry.get("phase", "")) == Reducer.PHASE_ARRIVED and int(entry.get("arrival_tick", -1)) == eta and int(entry.get("execution_count", -1)) == 0, "original physical ETA arrives without early mission execution")
+	frozen.advance_ticks(1)
+	control.advance_ticks(1)
+	_expect(int(_entry(frozen, "frozen.military").get("execution_count", -1)) == 1, "one mission executes after physical arrival")
+	frozen.advance_ticks(1)
+	control.advance_ticks(1)
+	entry = _entry(frozen, "frozen.military")
+	_expect(str(entry.get("phase", "")) == Reducer.PHASE_WITHDRAWAL_READY and int(entry.get("execution_count", -1)) == 1, "one mission then withdrawal preserved")
+	var a := (frozen.capture_snapshot() as Dictionary).get("snapshot", {}) as Dictionary
+	var b := (control.capture_snapshot() as Dictionary).get("snapshot", {}) as Dictionary
+	for key in ["domain_states", "domain_rng", "pending_commands"]:
+		_expect(a.has(key) and b.has(key) and StateCodec.fingerprint(a.get(key)) == StateCodec.fingerprint(b.get(key)), "same world progress equals unfrozen control: " + key)
+	var recipe: Dictionary = frozen.build_replay_recipe()
+	var replay := ReplayRunner.new().verify(recipe.get("recipe", {}), str(recipe.get("recipe_sha256", "")), {Reducer.DOMAIN_ID: Reducer, WorldMonsterCodec.DOMAIN_ID: WorldMonsterReducer})
+	_expect(str(replay.get("status", "")) == "PASS" and int(replay.get("replay_state_hash_mismatch_count", -1)) == 0, "real physical tasks replay phase history exactly")
+	frozen.free()
+	control.free()
+
+
+func _world_partition(root_seed: int, region_count: int, complexity: String) -> Dictionary:
+	var rng := DomainRng.new()
+	if not bool(rng.configure(root_seed, PartitionCodec.DOMAIN_ID).get("accepted", false)):
+		return {}
+	var generated := Partitioner.generate(root_seed, region_count, complexity, rng)
+	return (generated.get("partition", {}) as Dictionary).duplicate(true) if bool(generated.get("accepted", false)) else {}
+
+
+func _world_monster_command(
+	command_id: String,
+	monster_id: String,
+	target_face_id: int,
+	maximum_distance_mu: int,
+	speed_mu: int,
+	asset_id: String,
+	preferred_color: String,
+	trample_modifiers_ppm: Array,
+	expected_revision: int,
+	scheduled_tick: int,
+	producer_sequence: int
+) -> Dictionary:
+	var target_point_result := GeodesicMetric.canonical_target_point(target_face_id)
+	var built := AuthorityCommand.build(
+		command_id,
+		WorldMonsterCodec.DOMAIN_ID,
+		WorldMonsterCodec.START_COMMAND_TYPE,
+		"player.focused",
+		scheduled_tick,
+		30,
+		producer_sequence,
+		{
+			"monster_id": monster_id,
+			"target_face_id": target_face_id,
+			"target_point": (target_point_result.get("target_point", {}) as Dictionary).duplicate(true),
+			"max_geodesic_distance_mu": maximum_distance_mu,
+			"speed_mu_per_tick": speed_mu,
+			"asset_id": asset_id,
+			"preferred_color": preferred_color,
+			"trample_modifiers_ppm": trample_modifiers_ppm.duplicate(),
+			"expected_move_revision": expected_revision,
+		}
+	)
+	return (built.get("command", {}) as Dictionary).duplicate(true)
 
 
 func _profile() -> Dictionary:

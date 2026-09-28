@@ -44,6 +44,15 @@ jobs:
             throw "Version continuity self-test failed."
           }
 
+      - name: Run continuation selection regressions
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -B .\tools\product_continuity\current_work_continuation_selftest.py
+          if ($LASTEXITCODE -ne 0) {
+            throw "Current/next continuation self-test failed."
+          }
+
       - name: Run continuity gate
         shell: pwsh
         run: |

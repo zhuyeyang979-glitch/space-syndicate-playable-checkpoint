@@ -504,11 +504,30 @@ func _test_private_skill_button_exact_once() -> void:
 		).size() == 1,
 		"the combat surface has one production target-request connection"
 	)
+	var menu_controller := main_instance.get_node_or_null(
+		"CommercialMenuLifecycleApplicationFlowController"
+	)
+	var intent_connections := screen.get_signal_connection_list(
+		&"application_intent_requested"
+	)
+	var bootstrap_submission_edges := 0
+	var menu_presentation_edges := 0
+	var menu_presentation_callable := Callable(
+		menu_controller, "handle_application_intent"
+	) if menu_controller != null else Callable()
+	for edge in intent_connections:
+		var target_callable: Callable = edge.get("callable", Callable())
+		if target_callable == Callable(
+			main_instance, "_on_application_intent_requested"
+		):
+			bootstrap_submission_edges += 1
+		elif target_callable == menu_presentation_callable:
+			menu_presentation_edges += 1
 	_expect(
-		screen.get_signal_connection_list(
-			&"application_intent_requested"
-		).size() == 1,
-		"the production screen has one bootstrap submission connection"
+		intent_connections.size() == 2
+		and bootstrap_submission_edges == 1
+		and menu_presentation_edges == 1,
+		"screen has one bootstrap submission and one menu presentation edge"
 	)
 
 	var observed := {

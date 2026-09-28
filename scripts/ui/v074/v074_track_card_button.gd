@@ -33,16 +33,16 @@ func configure(
 	var claimable := bool(payload.get("claimable", false))
 	var claimability_state := str(payload.get("claimability_state", ""))
 	var affordance := (
-		"点击后在固定行动区确认；手牌满也可取得并进入弃牌"
+		"单击购买；满手也可取得并进入弃牌堆"
 		if kind == "normal_card"
-		else "点击后在固定行动区确认并进入商品库存"
+		else "单击取得并进入商品库存"
 	)
 	# Claimability is a player-facing decision, not a tooltip-only diagnostic.
 	# Keep the owner/segment identity private while making the legal opportunity
 	# legible on the card face itself.
 	if kind == "commodity_card":
 		_meta.text = (
-			"可取得 · 点击后确认 · 商品库存"
+			"可取得 · 单击取得 · 商品库存"
 			if claimable
 			else "交接后解锁 · 商品库存"
 		)
@@ -54,6 +54,7 @@ func configure(
 		set_meta("human_claimability_label", "可取得" if claimable else "交接后解锁")
 		set_meta("claimability_state", claimability_state)
 	else:
+		_meta.text = "单击购买 · 满手可入弃牌堆" if claimable else "当前不可购买"
 		set_meta("human_claimability_label", "可取得" if claimable else "不可取得")
 		set_meta("claimability_state", claimability_state)
 	if not claimable:

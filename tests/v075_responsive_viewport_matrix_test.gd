@@ -320,6 +320,12 @@ func _run_case(case: Dictionary) -> void:
 	screen.call("_resolve_combat_layout")
 	await _settle_frames(4)
 	var audit := screen.call("v075_responsive_geometry_audit") as Dictionary
+	if int(audit.get("panel_viewport_overflow_count", 0)) > 0:
+		var measured := {}
+		for target_path in ["RootMargin", "RootMargin/Shell", "RootMargin/Shell/TableArea", "RootMargin/Shell/TableArea/PlanetBoard", "RootMargin/Shell/TableArea/PlanetBoard/PlanetRows/PlanetStageViewport", "RootMargin/Shell/TableArea/V075RightSidebar", "RootMargin/Shell/TableArea/V075RightSidebar/V075CombatStackHost"]:
+			var target := screen.get_node(target_path) as Control
+			measured[target_path] = {"minimum": str(target.get_combined_minimum_size()), "custom": str(target.custom_minimum_size), "size": str(target.size)}
+		print("VIEWPORT_SIZE_DIAGNOSTIC|" + JSON.stringify(measured))
 	var runtime_size := Vector2i(screen.get_viewport_rect().size)
 	var expected_mode := _expected_mode(requested_size.x)
 	var case_green := (

@@ -1,0 +1,71 @@
+{
+  "kind": "CURRENT_IMPLEMENTATION_SUCCESSOR_NOT_TASK_RECOMPLETION",
+  "completion_anchor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_task_projection_completion_004.json",
+    "sha256": "61e0af58f95f7a92a882cc3e0ee86825d67a60d6e4af3764e0ebb4a7444f5e81"
+  },
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_007.json",
+    "sha256": "808a10fb2cb85ff7401425833dc954a8d4e679c64e91ea69cfa46cf2152e6a35"
+  },
+  "current_sources": {
+    "tools/v076/v076_full_code_mcp_provenance.py": "c57948d3f3f4397ded97f7ec260d3e813f59085f6100166ef156124405f5205c",
+    "tools/v076/v076_full_code_mcp_provenance_selftest.py": "531711158af85490390b519135c59dba432bd426ca5121a276183950527d1ad8",
+    "tools/product_continuity/current_work_baseline_successor.py": "e12d70127caecad4f6af11954bd3065c62744ecffa340375ee0779675446ea96",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py": "1d8dffe4ae68cd7bc96b10e54fb4def9e6cd5325c91a39fccf0f45beb3525283",
+    "tools/product_continuity/current_work_continuation.py": "d1e7c2476253767c848dd83d263c430b774d4bdf8f90f8cef8640e60a82bc8fe",
+    "tools/product_continuity/current_work_development_lane_selftest.py": "5050ea8f57bff9437845fffce18172cf44d514e9ed53664862033d5898bd359b"
+  },
+  "source_transitions": [
+    {
+      "path": "tools/product_continuity/current_work_continuation.py",
+      "chain": {
+        "path": "E:/SpaceSyndicateData/evidence/ordinary-one-click-20260908-001/e-root-tools-source-document-001.json",
+        "sha256": "ed51dda974a11edbedd0dffb04c7bac0d440af9dd26867e775ba1c3f4cbb454b"
+      }
+    },
+    {
+      "path": "tools/product_continuity/current_work_development_lane_selftest.py",
+      "chain": {
+        "path": "E:/SpaceSyndicateData/evidence/ordinary-one-click-20260908-001/e-root-tools-source-document-001.json",
+        "sha256": "ed51dda974a11edbedd0dffb04c7bac0d440af9dd26867e775ba1c3f4cbb454b"
+      }
+    },
+    {
+      "path": "tools/product_continuity/current_work_baseline_successor.py",
+      "chain": {
+        "path": "E:/SpaceSyndicateData/evidence/review-replacement-20260908-001/finite-review-admission-source-document-002.json",
+        "sha256": "ebfbb1c2bfddeb3d51968906d5f69e0196b9b87819cd54dd8001310deb6b8e7c"
+      }
+    },
+    {
+      "path": "tools/product_continuity/current_work_baseline_successor_selftest.py",
+      "chain": {
+        "path": "E:/SpaceSyndicateData/evidence/review-replacement-20260908-001/finite-review-admission-source-document-002.json",
+        "sha256": "ebfbb1c2bfddeb3d51968906d5f69e0196b9b87819cd54dd8001310deb6b8e7c"
+      }
+    }
+  ],
+  "direct_checks": [
+    {
+      "path": "E:/SpaceSyndicateData/evidence/ordinary-one-click-20260908-001/e-root-provenance156-actual-001.json",
+      "sha256": "4c63a4e4a446dfd1aa5fd9bc02fd5f209faa0389c5731682e5e28182a735189a"
+    },
+    {
+      "path": "E:/SpaceSyndicateData/evidence/review-replacement-20260908-001/successor464-actual-direct-check-002.json",
+      "sha256": "662c1375403a680c664cd8d7237b9c3bde7b865b705776cbf7e088f7b5f1b35b"
+    }
+  ],
+  "independent_direct_review": {
+    "path": "E:/SpaceSyndicateData/evidence/review-replacement-20260908-001/independent-final-six-source-review-002.json",
+    "sha256": "e12f6e70797c5bfd594c840344da4c970003d65c1d9a7e8752d192959b733b20"
+  },
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "required_gate_complete": false,
+  "human_green": false,
+  "production_green": false
+}

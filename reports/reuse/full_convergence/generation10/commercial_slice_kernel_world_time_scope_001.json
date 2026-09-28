@@ -1,0 +1,34 @@
+{
+  "scope": "NON_RELEASE_DEVELOPMENT_ONLY",
+  "task_id": "DECK_LIFECYCLE_PRESENTATION_SLICE_V1",
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "new_owner_count": 0,
+  "new_asset_count": 0,
+  "product_reimplementation_count": 0,
+  "files": [
+    "scenes/bench/V076KernelWorldTimeBench.tscn",
+    "scripts/bench/v076_kernel_world_time_bench.gd",
+    "scripts/v075_runtime/v075_application_flow.gd",
+    "scripts/v075_runtime/v075_runtime_owner.gd",
+    "scripts/v076/direct_action/v076_private_direct_action_input_owner_v1.gd",
+    "scripts/v076/direct_action/v076_v075_production_adapter_v1.gd",
+    "scripts/v076/simulation/v076_deterministic_kernel.gd",
+    "scripts/v076/simulation/v076_replay_runner.gd",
+    "scripts/v07_semantic/v07_dbg_deck_core.gd",
+    "tests/v076_dbg_maintenance_expiry_test.gd",
+    "tests/v076_failed_genesis_recovery_test.gd",
+    "tests/v076_kernel_world_time_test.gd",
+    "tests/v076_maintenance_kernel_composition_test.gd",
+    "tests/v076_military_mission_lifecycle_reducer_test.gd",
+    "tests/v076_monster_terminal_drain_observation_test.gd",
+    "tests/v076_production_military_composition_test.gd"
+  ],
+  "reason": "Implement inherited eight-second maintenance with the existing deterministic Kernel world-time projection; retain root bytes, physical movement ETA, exact-once terminal drain and safe unpublished genesis cleanup. Six generated UID additions are separately proved by exact source association.",
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "required_gate_complete": false,
+  "human_green": false,
+  "production_green": false
+}

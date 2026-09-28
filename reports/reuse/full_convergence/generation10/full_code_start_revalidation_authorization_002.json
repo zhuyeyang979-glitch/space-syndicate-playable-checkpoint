@@ -1,0 +1,77 @@
+{
+  "kind": "USER_AUTHORIZED_FINITE_FULL_CODE_START_REVALIDATION",
+  "task_id": "V076_FULL_CODE_MCP_PROVENANCE_CLOSURE",
+  "authority": "Explicit continuing user authorization for V076_FULL_CODE_MCP_PROVENANCE_CLOSURE and scoped review of necessary current tooling. Repair the independently diagnosed 17 masked negative checks without weakening production rejection.",
+  "reviewer": "/root/independent_successor_review",
+  "reviewer_thread_id": "01a07ff4-dc27-7191-9628-9add76828cbb",
+  "boundary_task_id": "V076_CONTINUITY_SOURCE_BOUNDARY_REPAIR",
+  "boundary_completion_anchor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_boundary_completion_001.json",
+    "sha256": "b7a6f3cb0287dfad55e8035688738f244aa2b4b4b4f2f90c5cb800225c659f71"
+  },
+  "boundary_successor_path": "reports/reuse/full_convergence/generation10/continuity_source_boundary_successor_001.json",
+  "boundary_source_paths": [
+    "tools/product_continuity/product_surface_reachability_audit.py",
+    "tools/product_continuity/version_continuity_selftest.py"
+  ],
+  "source_predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_010.json",
+    "sha256": "f1863067c72c9df3bb5fc462ac0a224c1a08f4b265ddbcfa9b9fd8280d4be2e1"
+  },
+  "source_successor_path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_011.json",
+  "source_paths": [
+    "tools/product_continuity/current_work_baseline_successor.py",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py",
+    "tools/product_continuity/current_work_continuation.py",
+    "tools/product_continuity/current_work_development_lane_selftest.py",
+    "tools/v076/v076_full_code_mcp_provenance.py",
+    "tools/v076/v076_full_code_mcp_provenance_selftest.py"
+  ],
+  "preflight": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_development_preflight_015.json",
+    "sha256": "8830cf0aea87dbe0076193b743bacca3bd41a06d04e8ffb42c08029e370af7a3"
+  },
+  "baseline_tool_path": "tools/product_continuity/product_surface_reachability_audit.py",
+  "baseline_tool_before_sha256": "f4dbf4f2abc7442e725c8db798da1a41cf39b8687684e5906c279454c118bfac",
+  "main_scene": {
+    "path": "scenes/main.tscn",
+    "sha256": "b8c94e3ac341d6eac1fe02738187a1cc334307effbad6bf79027ec6b5235093e"
+  },
+  "native20_inputs": {
+    "path": "E:/SpaceSyndicateData/evidence/codex-current-catalog-20260908-001/native20-inputs-before-001.json",
+    "sha256": "061577a00dbf46ee48d7184097e3a5c64ee73bd5da9ec852233c078f0ba1bc81"
+  },
+  "required_game_input_change_count": 0,
+  "new_asset_count": 0,
+  "main_resource_roles": {
+    "bootstrap": "res://scripts/v075_runtime/v075_application_bootstrap.gd",
+    "runtime_composition": "res://scenes/runtime/V075RuntimeComposition.tscn",
+    "game_screen": "res://scenes/ui/v075/V075SampleGameScreen.tscn",
+    "loading_overlay": "res://scenes/ui/v075/V075NewGameLoadingOverlay.tscn",
+    "menu_lifecycle": "res://scenes/runtime/MenuLifecycleApplicationFlowController.tscn",
+    "compendium_flow": "res://scripts/runtime/compendium_application_flow_controller.gd",
+    "navigation_port": "res://scripts/runtime/compendium_navigation_port.gd",
+    "navigation_owner": "res://scripts/runtime/codex_navigation_runtime_controller.gd",
+    "readonly_query": "res://scripts/presentation/compendium_readonly_query_port.gd",
+    "public_source": "res://scripts/runtime/card_codex_public_source_service.gd",
+    "public_snapshot": "res://scripts/runtime/card_codex_public_snapshot_service.gd"
+  },
+  "scope": "Finite source010 to source011 delta: existing development-lane test layers, supporting exact successor consumer and its rejection tests only. Original boundary proof, preflight015, all game inputs, original source010 and previous authorizations remain immutable. No future grant or historical source promotion.",
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "required_gate_complete": false,
+  "asset_release_complete": false,
+  "production_green": false,
+  "human_green": false,
+  "predecessor_authorization": {
+    "path": "reports/reuse/full_convergence/generation10/full_code_start_revalidation_authorization_001.json",
+    "sha256": "f0641de64795d9fddd168183b17413a725c01632c65b3d6ed0f2911d73d252f5"
+  },
+  "preflight_source_predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_009.json",
+    "sha256": "cfa97320108916e7f02db2a818fa0534ea0ee5e50507596af8d82db569ccd64c"
+  },
+  "diagnosis": {
+    "path": "E:/SpaceSyndicateData/evidence/commercial-long-goal-20260908-001/independent-development203-failure-diagnosis-001.json",
+    "sha256": "491bde0ede7ad6d88715f68b84e57e9502e66733002776aea923a25a1b47e5ee"
+  }
+}

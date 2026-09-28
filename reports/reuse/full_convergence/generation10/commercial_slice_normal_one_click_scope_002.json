@@ -1,0 +1,46 @@
+{
+  "scope": "NON_RELEASE_DEVELOPMENT_ONLY",
+  "task_id": "DECK_LIFECYCLE_PRESENTATION_SLICE_V1",
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "files": [
+    "scripts/ui/v075/v075_sample_game_screen.gd",
+    "scripts/ui/v074/v074_track_card_button.gd",
+    "tests/v076_alpha07_human_playability_readiness_test.gd"
+  ],
+  "tooling_files": [
+    "tools/product_continuity/current_work_baseline_successor.py",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py",
+    "tools/product_continuity/current_work_continuation.py",
+    "tools/product_continuity/current_work_development_lane_selftest.py"
+  ],
+  "new_owner_count": 0,
+  "new_asset_count": 0,
+  "product_reimplementation_count": 0,
+  "reason": "Restore ordinary one-click acquisition through existing live own-segment purchase validation and receipt chain; preserve commodity direct claim and hand-play target Confirm. Register the unchanged completed one-click product delta together with the independently reviewed E evidence-reader and explicitly user-authorized finite source-review identity repair. No new product implementation in this admission.",
+  "forbidden": [
+    "starting-cash change",
+    "price/credit reinterpretation",
+    "new cash owner",
+    "instant purchase-to-hand",
+    "forced deck order",
+    "military/monster/kernel changes"
+  ],
+  "proof_requirements": [
+    "real pointer normal source once",
+    "exact intent/application/private intake IDs",
+    "exact personal discard placement",
+    "pending duplicate/stale/foreign reject",
+    "rejection UI-context cleanup",
+    "no colored-asset payment claim"
+  ],
+  "current_preflight": "commercial_slice_development_preflight_012.json",
+  "human_green": false,
+  "production_green": false,
+  "predecessor_scope": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_normal_one_click_scope_001.json",
+    "sha256": "6f9030f868da9dc650ea16d8972d1720f9ba5c4f4701f077b258b963a5386ded"
+  }
+}

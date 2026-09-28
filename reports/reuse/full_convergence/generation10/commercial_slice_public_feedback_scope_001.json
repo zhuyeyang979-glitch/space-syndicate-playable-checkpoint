@@ -1,0 +1,79 @@
+{
+  "scope": "NON_RELEASE_DEVELOPMENT_ONLY",
+  "task_id": "DECK_LIFECYCLE_PRESENTATION_SLICE_V1",
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "product_reimplementation_count": 0,
+  "files": [
+    "scripts/ui/v075/v075_sample_game_screen.gd",
+    "scripts/ui/v075/v075_public_action_arrangement.gd",
+    "tests/v076_alpha07_human_playability_readiness_test.gd"
+  ],
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "required_gate_complete": false,
+  "human_green": false,
+  "production_green": false,
+  "schema": "V076CommercialSlicePublicFeedbackScopeV1",
+  "created_utc": "2026-09-05T08:03:22.543Z",
+  "development_task": "DECK_LIFECYCLE_PRESENTATION_SLICE_V1",
+  "parent_checkpoint": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_continuity_checkpoint_005.md",
+    "sha256": "5a2b51b4eba9b9778bf1187fdef8a3112ddd66143a5a7b06fafec386aed2a457"
+  },
+  "validated_dispatch": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-checkpoint005-final-document-rebind-resume-001.json",
+    "sha256": "c173c17e666c5192ff0ffe4bae4883189b27117fff9a60ed660da99048c17e7a"
+  },
+  "evidence": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-player-surface-public-feedback-audit-001.json",
+    "sha256": "baf1d96b0ecee9717d7105a4007017345d0ccdddd152411c864ea8e6237dd146"
+  },
+  "classification": "DISPLAY_ONLY_EXISTING_OWNER_CONSUMERS",
+  "sources": [
+    {
+      "path": "scripts/ui/v075/v075_sample_game_screen.gd",
+      "before_sha256": "3838711bd792972daa668b7ac33b11c5349d1aefb8a8020242428ccd52b6d4b8"
+    },
+    {
+      "path": "scripts/ui/v075/v075_public_action_arrangement.gd",
+      "before_sha256": "76d114bbe26a382ed5f246151a3d3813242e7c66e7297f850d770df63f14828b"
+    },
+    {
+      "path": "tests/v076_alpha07_human_playability_readiness_test.gd",
+      "before_sha256": "fd5fd8fcea5b200c4a64cce837694366bce1b41c196aa8fb7d3183463180e944"
+    }
+  ],
+  "production_scene": "scenes/main.tscn",
+  "authority": "Existing public outcome_id/reason contracts and Runtime public combat outcome projection; never accepted=true alone as effect success.",
+  "repair": [
+    "Exact finite public action outcome display with neutral unknown/conflict; shared pure display helper in existing Arrangement",
+    "Public target_region_id preferred in history text only; safe finite known reason/state translation",
+    "Copy existing public combat outcome enum into display whitelist and honor fizzled/conflict without changing map anchors",
+    "Pure derived-display cases in existing production human-readiness; no receipt/state injection"
+  ],
+  "unchanged": [
+    "Kernel/sequence/RNG",
+    "all authority Owners",
+    "receipts/identity/fingerprint/exact-once queues and stage enums",
+    "card definitions/assets/licenses",
+    "MCP provenance standard and historical failures"
+  ],
+  "new_owner_count": 0,
+  "new_asset_count": 0,
+  "reimplementation_count": 0,
+  "required_validation": [
+    "focused human-readiness plus existing arrangement/privacy regressions",
+    "current affected20+inherited5,139/50/173 and independent source review",
+    "actual main public-fizzle observation, screenshot/error logs/normal stop",
+    "current source/asset/preflight bindings and actual continuation"
+  ],
+  "remaining_separate": [
+    "mini-card text overlap",
+    "initial hand-dock offscreen diagnostic",
+    "historical full provenance/assets/Batch013/Required",
+    "human/commercial acceptance"
+  ],
+  "commercial_complete": false
+}

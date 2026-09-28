@@ -6,6 +6,12 @@ const SurfaceScene := preload(
 const DirectorScript := preload(
 	"res://scripts/presentation/v076_presentation_animation_director.gd"
 )
+const PublicCardProjection := preload(
+	"res://scripts/presentation/v075_card_codex_projection.gd"
+)
+const Definitions := preload(
+	"res://scripts/v075/cards/v075_card_definition_registry.gd"
+)
 
 var _checks := 0
 var _failures: Array[String] = []
@@ -25,7 +31,7 @@ func _run() -> void:
 		_finish()
 		return
 	surface.position = Vector2(320.0, 620.0)
-	surface.size = Vector2(330.0, 38.0)
+	surface.size = Vector2(460.0, 38.0)
 	root.add_child(surface)
 	_director = DirectorScript.new()
 	_director.name = "DeckTestPresentationAnimationDirector"
@@ -75,6 +81,35 @@ func _run() -> void:
 	var after_acquire := surface.call("debug_snapshot") as Dictionary
 	_expect(int(after_acquire.get("acquire_animation_count", 0)) == 1, "purchase receipt animates exactly once")
 	_expect(int(after_acquire.get("target_zone_parity_count", 0)) == 1, "purchase target Rect matches authority zone")
+	var feedback := surface.find_child("RecentDeckEvent", true, false) as Label
+	_expect(feedback != null and feedback.text == "购入 工业·工厂 I → 弃牌堆",
+		"purchased definition identity renders its current public name and destination")
+	var definition_ids := Definitions.all_definition_ids()
+	var max_feedback_width := 0.0
+	var projected_count := 0
+	if feedback != null:
+		var font := feedback.get_theme_font("font")
+		var font_size := feedback.get_theme_font_size("font_size")
+		for definition_id in definition_ids:
+			var public_card := PublicCardProjection.project(definition_id)
+			if not bool(public_card.get("valid", false)):
+				continue
+			projected_count += 1
+			var card_name := "%s·%s %s" % [
+				str(public_card.get("industry_label", "")),
+				str(public_card.get("family_name", "")),
+				str(public_card.get("rank_label", "")),
+			]
+			max_feedback_width = maxf(max_feedback_width, font.get_string_size(
+				"购入 %s → 弃牌堆" % card_name,
+				HORIZONTAL_ALIGNMENT_LEFT,
+				-1,
+				font_size
+			).x)
+		_expect(max_feedback_width <= feedback.size.x,
+			"every current standard and starter card name fits the visible feedback row")
+	_expect(projected_count == definition_ids.size() and not definition_ids.is_empty(),
+		"feedback width audit covers every current stable definition")
 	var replay := surface.call(
 		"consume_acquisition_receipt",
 		acquisition,
@@ -124,6 +159,25 @@ func _run() -> void:
 	var director_terminal := _director.call("animation_debug_snapshot") as Dictionary
 	_expect(int(director_terminal.get("queued_cue_count", -1)) == 0 and int(director_terminal.get("finished_cue_count", -1)) == 1, "parent draw completion drains the unique Director queue")
 	_expect(not bool(terminal.get("instant_test_mode_production_ui_reachable", true)), "instant mode is not production UI reachable")
+
+	surface.call("reset_for_new_game")
+	var unnamed := _card("dbg.local.unnamed")
+	unnamed.erase("name")
+	var unnamed_acquisition := acquisition.duplicate(true)
+	unnamed_acquisition["intent_id"] = "intent.deck.acquire.unnamed"
+	_expect(bool((surface.call(
+		"consume_acquisition_receipt",
+		unnamed_acquisition,
+		unnamed,
+		Rect2(Vector2(120.0, 100.0), Vector2(150.0, 111.0)),
+		Rect2()
+	) as Dictionary).get("accepted", false)),
+		"missing optional name still accepts a known stable definition")
+	_expect(feedback != null and feedback.text == "购入 工业·工厂 I → 弃牌堆"
+		and not feedback.text.contains("facility.factory.industry.rank_1"),
+		"stable definition recovers readable feedback without exposing the machine ID")
+
+	await _assert_reset_lifecycle(surface)
 
 	surface.queue_free()
 	_director.queue_free()
@@ -183,3 +237,83 @@ func _finish() -> void:
 		JSON.stringify(_failures),
 	])
 	quit(0 if _failures.is_empty() else 1)
+
+
+func _reset_receipt(receipt_id: String, event_kind: String, empty_draw := false) -> Dictionary:
+	var receipt := _deck_receipt(receipt_id, event_kind)
+	receipt["card_projection"] = _card("reset.card")
+	receipt["drawn_card_projections"] = [] if empty_draw else [_card("reset.draw.0"), _card("reset.draw.1")]
+	receipt["source_global_rect"] = Rect2(120.0, 100.0, 74.0, 96.0)
+	receipt["hand_target_global_rect"] = Rect2(680.0, 600.0, 260.0, 100.0)
+	return receipt
+
+
+func _queue_reset_receipt(surface: Control, receipt: Dictionary) -> Dictionary:
+	if str(receipt.get("event_kind", "")) == "CARD_ACQUIRE":
+		var acquisition := receipt.duplicate(true)
+		acquisition["intent_kind"] = "track.acquire"
+		acquisition["destination_zone"] = "discard"
+		return surface.call("consume_acquisition_receipt", acquisition, _card("reset.card"), Rect2(120.0, 100.0, 74.0, 96.0), Rect2()) as Dictionary
+	return surface.call("consume_deck_lifecycle_receipt", receipt) as Dictionary
+
+
+func _assert_reset_lifecycle(surface: Control) -> void:
+	for kind in ["CARD_ACQUIRE", "CARD_DISCARD", "DECK_SHUFFLE", "CARD_DRAW", "EMPTY_DRAW"]:
+		surface.call("reset_for_new_game")
+		surface.call("set_motion_policy", false, true)
+		var receipt_id := "reset.reused.%s" % kind
+		var receipt := _reset_receipt(receipt_id, "CARD_DRAW" if kind == "EMPTY_DRAW" else kind, kind == "EMPTY_DRAW")
+		var count_before := _finished_receipt_ids.count(receipt_id)
+		_expect(bool(_queue_reset_receipt(surface, receipt).get("accepted", false)), "%s old motion queues" % kind)
+		_director.call("clear_presentation_queue")
+		surface.call("reset_for_new_game")
+		surface.call("reset_for_new_game")
+		await process_frame
+		await process_frame
+		var state := surface.call("debug_snapshot") as Dictionary
+		_expect(_finished_receipt_ids.count(receipt_id) == count_before, "%s reset suppresses old completion" % kind)
+		_expect((state.get("evidence", []) as Array).is_empty(), "%s reset keeps old evidence empty" % kind)
+		_expect(int(state.get("active_animation_count", -1)) == 0 and int(state.get("active_draw_batch_count", -1)) == 0 and int(state.get("active_draw_child_count", -1)) == 0, "%s reset clears all motion ledgers" % kind)
+		_expect(bool(_queue_reset_receipt(surface, receipt).get("accepted", false)), "%s new run accepts reused identity" % kind)
+		await process_frame
+		await process_frame
+		_expect(_finished_receipt_ids.count(receipt_id) == count_before + 1, "%s reused identity completes only in new run" % kind)
+	# A stale empty-draw callback must not finish a newly registered batch with the same ID.
+	surface.call("reset_for_new_game")
+	var shared := "reset.empty.reused"
+	var shared_before := _finished_receipt_ids.count(shared)
+	_queue_reset_receipt(surface, _reset_receipt(shared, "CARD_DRAW", true))
+	surface.call("reset_for_new_game")
+	surface.call("set_motion_policy", false, false)
+	_queue_reset_receipt(surface, _reset_receipt(shared, "CARD_DRAW", false))
+	await process_frame
+	_expect(_finished_receipt_ids.count(shared) == shared_before, "old empty callback cannot finish new nonempty draw")
+	await create_timer(0.8).timeout
+	_expect(_finished_receipt_ids.count(shared) == shared_before + 1, "new nonempty draw finishes exactly once")
+	# Cancel real in-flight tweens, not only instant test callbacks.
+	surface.call("reset_for_new_game")
+	var finished_before := _finished_receipt_ids.size()
+	for kind in ["CARD_ACQUIRE", "CARD_DISCARD", "DECK_SHUFFLE", "CARD_DRAW"]:
+		_queue_reset_receipt(surface, _reset_receipt("reset.running.%s" % kind, kind))
+	await process_frame
+	await create_timer(0.08).timeout
+	var active := surface.call("debug_snapshot") as Dictionary
+	_expect(int(active.get("active_animation_count", 0)) >= 4, "real motion started before reset")
+	surface.call("reset_for_new_game")
+	await create_timer(0.8).timeout
+	var after := surface.call("debug_snapshot") as Dictionary
+	_expect(_finished_receipt_ids.size() == finished_before, "killed real tweens emit no old completion")
+	_expect((after.get("evidence", []) as Array).is_empty(), "killed real tweens append no old evidence")
+	_expect(int(after.get("active_animation_count", -1)) == 0, "real animation ledger drains on reset")
+	_queue_reset_receipt(surface, _reset_receipt("reset.fresh.discard", "CARD_DISCARD"))
+	await create_timer(0.8).timeout
+	_expect(_finished_receipt_ids.count("reset.fresh.discard") == 1, "fresh real animation after reset completes once")
+	var disposable := SurfaceScene.instantiate() as Control
+	root.add_child(disposable)
+	disposable.animation_finished.connect(_on_animation_finished)
+	await process_frame
+	_queue_reset_receipt(disposable, _reset_receipt("reset.exit.shuffle", "DECK_SHUFFLE"))
+	await process_frame
+	disposable.queue_free()
+	await create_timer(0.8).timeout
+	_expect(not _finished_receipt_ids.has("reset.exit.shuffle"), "exit tree cancels owned motion without completion")

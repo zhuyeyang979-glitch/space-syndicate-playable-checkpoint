@@ -1,0 +1,60 @@
+{
+  "scope": "NON_RELEASE_DEVELOPMENT_ONLY",
+  "task_id": "DECK_LIFECYCLE_PRESENTATION_SLICE_V1",
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "continuity_admission": {
+    "path": "reports/reuse/full_convergence/generation10/current_codex_continuity_admission_authorization_001.json",
+    "sha256": "00d0e9d42a7db890d1586d57b8b1a071e2680ec750a3d1a3ee1a7e4b7952b04e"
+  },
+  "new_owner_count": 0,
+  "new_asset_count": 3,
+  "product_reimplementation_count": 0,
+  "files": [
+    "scripts/presentation/v075_card_codex_projection.gd",
+    "scripts/runtime/card_codex_public_source_adapter.gd",
+    "scripts/runtime/card_codex_public_source_service.gd",
+    "scripts/ui/card_illustration_layer.gd",
+    "scripts/presentation/compendium_readonly_query_port.gd",
+    "scripts/runtime/card_codex_public_snapshot_service.gd",
+    "scripts/runtime/codex_navigation_runtime_controller.gd",
+    "scripts/ui/codex_compendium_surface.gd",
+    "scripts/runtime/compendium_application_flow_controller.gd",
+    "scripts/runtime/menu_lifecycle_application_flow_controller.gd",
+    "scenes/main.tscn",
+    "scripts/viewmodels/card_codex_detail_snapshot.gd",
+    "tests/current_card_codex_production_test.gd",
+    "scripts/ui/codex/card_codex_thumbnail_card.gd",
+    "scripts/ui/card_codex_browser.gd",
+    "assets/presentation/current_codex/model.facility.factory.base.png",
+    "assets/presentation/current_codex/model.facility.market.base.png",
+    "assets/presentation/current_codex/model.facility.warehouse.base.png",
+    "assets/presentation/current_codex/README.md"
+  ],
+  "tooling_files": [
+    "tools/product_continuity/current_work_baseline_successor.py",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py",
+    "tools/product_continuity/current_work_continuation.py",
+    "tools/product_continuity/current_work_development_lane_selftest.py"
+  ],
+  "generated_metadata": [
+    {
+      "path": "assets/presentation/current_codex/model.facility.factory.base.png.import",
+      "sha256": "d228a4b949c867006642a0f0dda1d989a752a6bad17a37ed2dec413d84b36ac9",
+      "read_id": 4251
+    },
+    {
+      "path": "assets/presentation/current_codex/model.facility.market.base.png.import",
+      "sha256": "bda0b369503a7f6766dee6bbe7f6bc9bb072c59f506aee04e896943ed3fe5055",
+      "read_id": 4252
+    },
+    {
+      "path": "assets/presentation/current_codex/model.facility.warehouse.base.png.import",
+      "sha256": "7ed28f861cdee6946fa71e25940848ed6cbc34a0bfd678f1bf953cddf024dd7c",
+      "read_id": 4253
+    }
+  ],
+  "scope_note": "Accept the completed current Codex product bytes and three production PNG derivatives. Two generated GDScript UIDs and three generated texture imports remain in the exact complete input delta. Four existing tools implement this bounded admission; no game source is changed by this repair."
+}

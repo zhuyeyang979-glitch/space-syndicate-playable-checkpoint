@@ -30,18 +30,31 @@ func verify(recipe: Dictionary, expected_recipe_sha256: String, domain_handlers:
 		if not bool(registered.get("accepted", false)):
 			kernel.free()
 			return _failure(str(registered.get("reason", "replay_domain_register_failed")))
-	for command_variant in recipe.get("root_commands", []) as Array:
-		var submitted := kernel.submit_command(command_variant as Dictionary)
-		if not bool(submitted.get("accepted", false)):
+	var advanced: Dictionary
+	if int(recipe.get("schema_version", 0)) == Kernel.WORLD_TIME_SCHEMA_VERSION:
+		var clock := recipe.get("world_time", {}) as Dictionary
+		var enabled := kernel.enable_world_time(str(clock.get("match_id", "")), clock.get("domain_ids", []) as Array)
+		if not bool(enabled.get("accepted", false)):
 			kernel.free()
-			return _failure(str(submitted.get("reason", "replay_command_rejected")))
-	var advanced := kernel.advance_ticks(int(recipe.get("final_tick", -1)))
+			return _failure("replay_world_time_config_rejected")
+		advanced = kernel.replay_world_inputs(clock.get("input_history", []) as Array, recipe.get("root_commands", []) as Array, int(recipe.get("final_tick", -1)))
+	else:
+		for command_variant in recipe.get("root_commands", []) as Array:
+			var submitted := kernel.submit_command(command_variant as Dictionary)
+			if not bool(submitted.get("accepted", false)):
+				kernel.free()
+				return _failure(str(submitted.get("reason", "replay_command_rejected")))
+		advanced = kernel.advance_ticks(int(recipe.get("final_tick", -1)))
 	if not bool(advanced.get("accepted", false)):
 		kernel.free()
 		return _failure(str(advanced.get("reason", "replay_advance_failed")))
 	var actual_log := kernel.execution_log()
 	var expected_log := recipe.get("expected_execution_log", []) as Array
 	var mismatch_count := 0
+	if int(recipe.get("schema_version", 0)) == Kernel.WORLD_TIME_SCHEMA_VERSION:
+		var captured := kernel.capture_snapshot()
+		if not bool(captured.get("accepted", false)) or (captured.get("snapshot", {}) as Dictionary).get("world_time") != recipe.get("world_time"):
+			mismatch_count += 1
 	if kernel.derived_commands() != recipe.get("expected_derived_commands", []):
 		mismatch_count += 1
 	if kernel.derived_outbox() != recipe.get("expected_derived_outbox", []):
@@ -121,13 +134,15 @@ func _validate_recipe(recipe: Dictionary, domain_handlers: Dictionary) -> Dictio
 		"expected_execution_log_sha256": TYPE_STRING,
 		"expected_terminal_state_sha256": TYPE_STRING,
 	}
+	if int(recipe.get("schema_version", 0)) == Kernel.WORLD_TIME_SCHEMA_VERSION:
+		expected_types["world_time"] = TYPE_DICTIONARY
 	if recipe.size() != expected_types.size():
 		return {"valid": false, "reason": "replay_recipe_field_count_mismatch"}
 	for field_name_variant in expected_types.keys():
 		var field_name := str(field_name_variant)
 		if not recipe.has(field_name) or typeof(recipe.get(field_name)) != int(expected_types[field_name]):
 			return {"valid": false, "reason": "replay_recipe_field_type_mismatch:%s" % field_name}
-	if int(recipe.get("schema_version", 0)) != Kernel.SCHEMA_VERSION:
+	if int(recipe.get("schema_version", 0)) not in [Kernel.SCHEMA_VERSION, Kernel.WORLD_TIME_SCHEMA_VERSION]:
 		return {"valid": false, "reason": "replay_recipe_schema_mismatch"}
 	var closed_validation := StateCodec.validate(recipe)
 	if not bool(closed_validation.get("valid", false)):
@@ -138,6 +153,18 @@ func _validate_recipe(recipe: Dictionary, domain_handlers: Dictionary) -> Dictio
 	for domain_id_variant in initial_states.keys():
 		if typeof(domain_id_variant) != TYPE_STRING or not (initial_states[domain_id_variant] is Dictionary) or not domain_handlers.has(str(domain_id_variant)):
 			return {"valid": false, "reason": "replay_recipe_domain_binding_invalid"}
+	if int(recipe.get("schema_version", 0)) == Kernel.WORLD_TIME_SCHEMA_VERSION:
+		var clock := recipe.get("world_time", {}) as Dictionary
+		var clock_fields := {"match_id": TYPE_STRING, "domain_ids": TYPE_ARRAY, "world_tick": TYPE_INT, "frozen_tick_total": TYPE_INT, "phase": TYPE_DICTIONARY, "completed_phases": TYPE_DICTIONARY, "input_history": TYPE_ARRAY}
+		if clock.size() != clock_fields.size():
+			return {"valid": false, "reason": "replay_world_time_shape"}
+		for key in clock_fields:
+			if typeof(clock.get(key)) != int(clock_fields[key]):
+				return {"valid": false, "reason": "replay_world_time_shape"}
+		var ids: Array = initial_states.keys()
+		ids.sort()
+		if clock["domain_ids"] != ids or str(clock["match_id"]).is_empty() or int(clock["world_tick"]) < 0 or int(clock["frozen_tick_total"]) < 0 or int(clock["world_tick"]) + int(clock["frozen_tick_total"]) != int(recipe.get("final_tick", -1)):
+			return {"valid": false, "reason": "replay_world_time_identity"}
 	var root_commands := recipe.get("root_commands", []) as Array
 	var derived_commands := recipe.get("expected_derived_commands", []) as Array
 	var command_ids := {}

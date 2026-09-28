@@ -1,0 +1,45 @@
+{
+  "schema": "SpaceSyndicateLocalStorageIncrementV1",
+  "authorization": "User 2026-09-08: store local development files on E, persist preference in gates, remove redundant/expired local backups after cloud/recoverability checks.",
+  "scope": "LOCAL_DEVELOPMENT_STORAGE_ONLY_NOT_PRODUCT_REIMPLEMENTATION",
+  "files": [
+    "tools/local_storage_policy.psm1",
+    "tools/local_storage_policy_selftest.ps1",
+    "tools/invoke_local_development.ps1",
+    "tools/launch_role_godot_mcp.ps1",
+    "AGENTS.md"
+  ],
+  "product_input_count": 4725,
+  "product_inputs_unchanged": true,
+  "new_owner_count": 0,
+  "new_asset_count": 0,
+  "old_worktree_and_absolute_evidence_paths_retained": true,
+  "evidence_root": "E:/SpaceSyndicateData/evidence/storage-policy-20260908-001",
+  "mcp": {
+    "path": "E:/SpaceSyndicateData/evidence/storage-policy-20260908-001/storage-mcp-write-readback-verification-001.json",
+    "sha256": "e87f6469357a53aa0ae6cb8257e22425543902c9db1f0fcc4578f68f7944ea05"
+  },
+  "storage_tests": {
+    "path": "E:/SpaceSyndicateData/evidence/storage-policy-20260908-001/storage-selftest-actual-001.json",
+    "sha256": "bdce4110a00b9aab9179bef92ec424bdfbcc63f1b489246334b1cc94111cefd6"
+  },
+  "guarded_editor": {
+    "path": "E:/SpaceSyndicateData/evidence/storage-policy-20260908-001/guarded-editor-e-drive-actual-001.json",
+    "sha256": "0e37a60203b2f10b538e9cbe97526820af1ceef318ecde683c7b3a0ace05fbca"
+  },
+  "cleanup": {
+    "path": "E:/SpaceSyndicateData/evidence/storage-policy-20260908-001/cleanup-policy-refusal-001.json",
+    "sha256": "e6628e5d43880361cec66117d22d136f090c7fe025e0fdcfbb3393d48aeb0c06"
+  },
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "asset_release_complete": false,
+  "required_gate_complete": false,
+  "human_green": false,
+  "production_green": false,
+  "limitations": [
+    "Actual local wrapper/role-launcher storage checks, not a global Windows/Codex storage migration or every direct command enforcement.",
+    "Current D absolute-evidence consumer root remains unchanged. E records must be explicitly admitted before future formal provenance consumers use them.",
+    "Deletion blocked by policy; reclaimed0.",
+    "No full gameplay smoke or new human playtest in this storage increment."
+  ]
+}

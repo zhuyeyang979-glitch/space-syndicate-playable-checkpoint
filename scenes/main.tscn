@@ -1,10 +1,17 @@
-[gd_scene load_steps=6 format=3 uid="uid://eu6ukbvy68o3"]
+[gd_scene load_steps=12 format=3 uid="uid://eu6ukbvy68o3"]
 
 [ext_resource type="Script" path="res://scripts/v075_runtime/v075_application_bootstrap.gd" id="1_bootstrap"]
 [ext_resource type="PackedScene" path="res://scenes/runtime/V075RuntimeComposition.tscn" id="2_runtime"]
 [ext_resource type="PackedScene" path="res://scenes/ui/v075/V075SampleGameScreen.tscn" id="3_screen"]
 [ext_resource type="PackedScene" path="res://scenes/ui/v075/V075NewGameLoadingOverlay.tscn" id="4_loading"]
 [ext_resource type="PackedScene" path="res://scenes/runtime/MenuLifecycleApplicationFlowController.tscn" id="5_menu_lifecycle"]
+
+[ext_resource type="Script" path="res://scripts/runtime/compendium_application_flow_controller.gd" id="6_codex_flow"]
+[ext_resource type="Script" path="res://scripts/runtime/compendium_navigation_port.gd" id="7_codex_port"]
+[ext_resource type="Script" path="res://scripts/runtime/codex_navigation_runtime_controller.gd" id="8_codex_navigation"]
+[ext_resource type="Script" path="res://scripts/presentation/compendium_readonly_query_port.gd" id="9_codex_query"]
+[ext_resource type="Script" path="res://scripts/runtime/card_codex_public_source_service.gd" id="10_codex_source"]
+[ext_resource type="Script" path="res://scripts/runtime/card_codex_public_snapshot_service.gd" id="11_codex_snapshot"]
 
 [node name="Main" type="Control" unique_id=649603181]
 layout_mode = 3
@@ -32,11 +39,44 @@ menu_overlay_path = NodePath("../V075GameScreen/OverlayLayer/CommercialShellSurf
 game_screen_path = NodePath("../V075GameScreen")
 v075_application_flow_path = NodePath("../V075RuntimeComposition")
 open_root_on_ready = true
+codex_navigation_owner_path = NodePath("../CodexNavigationRuntimeController")
+compendium_flow_path = NodePath("../CompendiumApplicationFlowController")
+
+[node name="CardCodexPublicSnapshotService" type="Node" parent="."]
+script = ExtResource("11_codex_snapshot")
+
+[node name="CardCodexPublicSourceService" type="Node" parent="."]
+script = ExtResource("10_codex_source")
+use_current_definitions = true
+current_snapshot_path = NodePath("../CardCodexPublicSnapshotService")
+
+[node name="CompendiumReadOnlyQueryPort" type="Node" parent="."]
+script = ExtResource("9_codex_query")
+card_source_path = NodePath("../CardCodexPublicSourceService")
+card_snapshot_path = NodePath("../CardCodexPublicSnapshotService")
+
+[node name="CodexNavigationRuntimeController" type="Node" parent="."]
+script = ExtResource("8_codex_navigation")
+
+[node name="CompendiumNavigationPort" type="Node" parent="."]
+script = ExtResource("7_codex_port")
+
+[node name="CompendiumApplicationFlowController" type="Node" parent="."]
+script = ExtResource("6_codex_flow")
+menu_overlay_path = NodePath("../V075GameScreen/OverlayLayer/CommercialShellSurfaceLayer/MenuModalOverlay")
+navigation_port_path = NodePath("../CompendiumNavigationPort")
+navigation_owner_path = NodePath("../CodexNavigationRuntimeController")
+query_port_path = NodePath("../CompendiumReadOnlyQueryPort")
+current_card_catalog_only = true
 
 [connection signal="continue_requested" from="V075GameScreen/OverlayLayer/CommercialShellSurfaceLayer/MenuModalOverlay" to="CommercialMenuLifecycleApplicationFlowController" method="close_to_table"]
 [connection signal="main_menu_requested" from="V075GameScreen/OverlayLayer/CommercialShellSurfaceLayer/MenuModalOverlay" to="CommercialMenuLifecycleApplicationFlowController" method="open_root_menu"]
-[connection signal="catalog_back_requested" from="V075GameScreen/OverlayLayer/CommercialShellSurfaceLayer/MenuModalOverlay" to="CommercialMenuLifecycleApplicationFlowController" method="open_root_menu"]
+[connection signal="catalog_back_requested" from="V075GameScreen/OverlayLayer/CommercialShellSurfaceLayer/MenuModalOverlay" to="CompendiumApplicationFlowController" method="back_from_catalog"]
 [connection signal="quick_nav_action_requested" from="V075GameScreen/OverlayLayer/CommercialShellSurfaceLayer/MenuModalOverlay" to="CommercialMenuLifecycleApplicationFlowController" method="_on_root_lobby_action_requested"]
 [connection signal="new_game_requested" from="CommercialMenuLifecycleApplicationFlowController" to="V075GameScreen" method="show_new_game_setup"]
 [connection signal="application_intent_requested" from="V075GameScreen" to="CommercialMenuLifecycleApplicationFlowController" method="handle_application_intent"]
-[connection signal="pressed" from="V075GameScreen/CommercialMenuButton" to="CommercialMenuLifecycleApplicationFlowController" method="open_pause_menu"]
+[connection signal="pressed" from="V075GameScreen/RootMargin/Shell/Header/HeaderMargin/HeaderRows/HeaderPrimaryRow/CommercialMenuButton" to="CommercialMenuLifecycleApplicationFlowController" method="open_pause_menu"]
+
+[connection signal="catalog_step_requested" from="V075GameScreen/OverlayLayer/CommercialShellSurfaceLayer/MenuModalOverlay" to="CompendiumApplicationFlowController" method="step_current_catalog"]
+[connection signal="codex_action_requested" from="V075GameScreen/OverlayLayer/CommercialShellSurfaceLayer/MenuModalOverlay" to="CompendiumApplicationFlowController" method="handle_surface_action"]
+[connection signal="navigation_requested" from="CompendiumNavigationPort" to="CompendiumApplicationFlowController" method="handle_navigation_request"]

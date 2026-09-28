@@ -1,0 +1,98 @@
+{
+  "schema": "V076CommercialSliceMiniCardReadabilityScopeV1",
+  "created_utc": "2026-09-05T09:18:49.202Z",
+  "scope": "NON_RELEASE_DEVELOPMENT_ONLY",
+  "task_id": "DECK_LIFECYCLE_PRESENTATION_SLICE_V1",
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "parent_checkpoint": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_continuity_checkpoint_007.md",
+    "sha256": "1f73badfd1322b65897b70bd01ed61fd31585da90e482c08d320613ddcf5ea3a"
+  },
+  "parent_preflight": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_development_preflight_007.json",
+    "sha256": "a3de2ed45f69bc8c30b5407cfef8e78339a67ef965083d8dbb5e44796b60aac5"
+  },
+  "validated_dispatch": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-checkpoint007-final-document-rebind-resume-001.json",
+    "sha256": "e93647074c73386d40fe9f39af1a78367c5542d0a7855816b3863c1aa71e8614"
+  },
+  "pre_repair_observation": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-before-main-observation-001.json",
+    "sha256": "4447cde1eaf4c69816b709e84eed087fce7ff83ab8ff49de89b77aa39f707899"
+  },
+  "observation_clarification": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-before-main-observation-clarification-001.json",
+    "sha256": "fd9419ece1ab0c3cc0edee2d442ba0f09acf6a91c874d319956145a42a67ffe5"
+  },
+  "independent_pre_repair_review": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-mini-card-pre-repair-independent-review-001.json",
+    "sha256": "328c89549bbee1759d78327e7b9fbedac4579cb962d87440ddcb88ca02381234"
+  },
+  "files": [
+    "scripts/ui/v075/v075_sample_game_screen.gd",
+    "scripts/CardUI.gd",
+    "scripts/card_art_view.gd",
+    "scenes/CardUI.tscn",
+    "tests/v076_commodity_loaded_viewport_test.gd"
+  ],
+  "sources": [
+    {
+      "path": "scripts/ui/v075/v075_sample_game_screen.gd",
+      "before_sha256": "e24a5937a7c3f209d243a31bccfc4a1112ad1d0c322ef9e4d52fccb44da35d17"
+    },
+    {
+      "path": "scripts/CardUI.gd",
+      "before_sha256": "fb21f2d9cceb977f8d5df8ee6108fade15440bc3d479cc11acda691e2ced0fd1"
+    },
+    {
+      "path": "scripts/card_art_view.gd",
+      "before_sha256": "529ec78292eedb25ebe80745d48bc9fef338589435340e027e6fc02df60e24e4"
+    },
+    {
+      "path": "scenes/CardUI.tscn",
+      "before_sha256": "afab9c84219abad7a2a1ce800cfb75a2e51783fd83a13c8c5123f1e36874a4d3"
+    },
+    {
+      "path": "tests/v076_commodity_loaded_viewport_test.gd",
+      "before_sha256": "154d22e338306a43f5eee3b458b8abc296f4946311584ae8f5d284a28a5774b6"
+    }
+  ],
+  "production_scene": "scenes/main.tscn",
+  "existing_card_scene": "scenes/ui/v075/V075InteractiveCardFace.tscn",
+  "classification": "EXISTING_MINIATURE_PRESENTATION_LAYOUT_AND_SAME_SCENE_GEOMETRY_TEST",
+  "repair": [
+    "Ordinary hand uses available width with non-overlapping desktop spacing and one consistent hand-height budget; keep inherited strict root and188px planet boundary",
+    "Existing CardUI dock_mini budgets semantic rows/art and short effect, no font-size reduction; preserve generic mini_hand and full/inspector/codex density contracts",
+    "Existing CardArtView default full/mini art unchanged; only dedicated dock_mini omits duplicate rank/glyph/caption and ArtLabel state overlay",
+    "Existing CardUI.tscn decoration strip regains4px height through proper container size flags; no texture change",
+    "Existing production commodity presentation selects dock_mini with explicit commodity-inventory target and inspect-only legal chip; no new actions or authority",
+    "Extend existing loaded test: real card child rect/minimum containment, ordinary/commodity/legal/disabled/hover/selected, target/rank/state visibility and density round-trip/full art restoration"
+  ],
+  "unchanged": [
+    "all authority Owners, Kernel clocks/RNG, receipts, queues, card definitions, map topology and military missions",
+    "commodity inspect-only behavior, identity/quantity and existing claim/play/drag mechanisms",
+    "all prior strict viewport assertions, public privacy and original generic mini/full contracts",
+    "historical evidence,303UID inventory and pending full-code/assets/Batch013/Required"
+  ],
+  "new_owner_count": 0,
+  "new_asset_count": 0,
+  "product_reimplementation_count": 0,
+  "reimplementation_count": 0,
+  "required_validation": [
+    "current actual MCP writes and full byte-equal readbacks with complete source transition coverage",
+    "focused existing loaded/human/responsive and inherited UI text/visual/smoke check-only; current20 affected baseline",
+    "existing illustration path regression and same-card full/dock/full presentation recovery",
+    "current scoped assets without licence/source promotion;139/50/173 and independent source/proof review",
+    "real Main normal pointer flow, miniature internal geometry/screenshot/errors/normal stop; independent review",
+    "validated current continuation; then separate natural-window/end-to-end and human verification"
+  ],
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "asset_release_complete": false,
+  "required_gate_complete": false,
+  "human_green": false,
+  "production_green": false,
+  "commercial_complete": false
+}

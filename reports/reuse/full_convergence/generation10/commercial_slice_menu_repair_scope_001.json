@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "kind": "DERIVED_IMPLEMENTATION_SCOPE_NOT_NEW_USER_AUTHORIZATION",
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "scope": "NON_RELEASE_EXISTING_COMMERCIAL_SLICE_REACHABILITY_REPAIR",
+  "reason": "Normal production header pointer click left MenuModalOverlay invisible and pause_open_count at zero. Preserve the failure; restore the existing menu Owner connection and its existing return button. No new UI or Owner.",
+  "initial_authorization_path_list": "The two allowed_product_paths in authorization_001 described the initial Deck reset delta, not a new user restriction on the approved existing slice. This append-only record makes the subsequent affected set explicit.",
+  "affected_paths": [
+    "scenes/main.tscn",
+    "scripts/runtime/menu_lifecycle_application_flow_controller.gd",
+    "tests/v076_commercial_shell_reachability_test.gd"
+  ],
+  "before_hashes": {
+    "scenes/main.tscn": "aabe4e7f5dce63af558d22c2b77b0cffcfad03a763a7c6d11c4003e90e8e79f3",
+    "scripts/runtime/menu_lifecycle_application_flow_controller.gd": "cbdf60e251e3224afb333276603564b7d157993f4e7eb70493f44c055c20b1a1",
+    "tests/v076_commercial_shell_reachability_test.gd": "fc6a8d3687281f25a3b7648d60ae31f077f67225024576fb942f47ff08625d71"
+  },
+  "constraints": [
+    "No gameplay, clock, seed, AI or maintenance behavior change",
+    "All writes through real MCP and complete readback",
+    "Fresh affected-source preflight before lane selection",
+    "Historical provenance and all release gates remain pending"
+  ],
+  "runtime_query_ids": [
+    97,
+    99,
+    100
+  ],
+  "candidate_complete": false
+}

@@ -1,0 +1,516 @@
+{
+  "kind": "USER_AUTHORIZED_FINITE_CODEX_CONTINUITY_ADMISSION",
+  "scope": "NON_RELEASE_DEVELOPMENT_ONLY",
+  "authorization_basis": "Current user instruction: resolve the two Codex continuity HOLD causes, reuse real write/read and source evidence, minimally extend existing producers/consumers with independent review and rejection regressions; let the unchanged dependency selector select the registered eligible task. This record transcribes that instruction, not a server signature.",
+  "preflight_path": "reports/reuse/full_convergence/generation10/commercial_slice_development_preflight_015.json",
+  "preflight_predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_development_preflight_014.json",
+    "sha256": "c2b4a48c650198fc2ebbaf9f29fa4d1d62b4d3bbf808cda5c828d094b23eaabd"
+  },
+  "source_successor_path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_009.json",
+  "source_predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_008.json",
+    "sha256": "4031931f0fac17d258e607fb9ea22c670321e09dcc9d1da90081afd272ea83d6"
+  },
+  "source_paths": [
+    "tools/product_continuity/current_work_baseline_successor.py",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py",
+    "tools/product_continuity/current_work_continuation.py",
+    "tools/product_continuity/current_work_development_lane_selftest.py",
+    "tools/v076/v076_full_code_mcp_provenance.py",
+    "tools/v076/v076_full_code_mcp_provenance_selftest.py"
+  ],
+  "tooling_paths": [
+    "tools/product_continuity/current_work_baseline_successor.py",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py",
+    "tools/product_continuity/current_work_continuation.py",
+    "tools/product_continuity/current_work_development_lane_selftest.py"
+  ],
+  "reviewer": "/root/independent_successor_review",
+  "reviewer_thread_id": "01a07ff4-dc27-7191-9628-9add76828cbb",
+  "product_index": {
+    "path": "E:/SpaceSyndicateData/evidence/codex-current-catalog-20260908-001/actual-codex-product-mcp-index-001.json",
+    "sha256": "ca9813534b0ed9563f5510ef04f89d08052bff08bd0f398abc0766b41731a800"
+  },
+  "product_sources": [
+    {
+      "path": "scripts/presentation/v075_card_codex_projection.gd",
+      "before_sha256": null,
+      "sha256": "04c2978a5bfca27fe7723f73b5a0f637f800aafe14b6d7c3ec60dd94f60a1e36"
+    },
+    {
+      "path": "scripts/runtime/card_codex_public_source_adapter.gd",
+      "before_sha256": "db93a206196f11c3868a53d2ee6d121cea5c9670296d66fe7e020becefdeb90a",
+      "sha256": "e57ca67c1ed04b3951f00c1cf0ee11d966faa86465fbe22b1a6c802076451134"
+    },
+    {
+      "path": "scripts/runtime/card_codex_public_source_service.gd",
+      "before_sha256": "135f3676c7cba05b83e0a2b85956520819e8ffb4e2b608cb8a73332a4971a6a8",
+      "sha256": "1beb62d48f11cc9ca3cd2597e3d2659c1b339e10d9a14994eaf5a5b58b93ca73"
+    },
+    {
+      "path": "scripts/ui/card_illustration_layer.gd",
+      "before_sha256": "2728ee806fb09ee00b2d64f0047e78678564949231661ac6f04e2b1c2ceb28ac",
+      "sha256": "b7a88ee5fef3b8af9e2b6de1825c09d75dacf1de56e533a14216078753ca5d51"
+    },
+    {
+      "path": "scripts/presentation/compendium_readonly_query_port.gd",
+      "before_sha256": "0829cc4577bc66d5411cc2644d24fff6625674d5cbd970fabf4900ece9029b95",
+      "sha256": "1f9f0d0ee7d168154defdd82c7bd002da8b8257ff658a42976213bf5ee86d49f"
+    },
+    {
+      "path": "scripts/runtime/card_codex_public_snapshot_service.gd",
+      "before_sha256": "246f5be2335866e0f630b3ee4c0f00bc2afe62aa286b22e970a21c3e703d8111",
+      "sha256": "f1a32bbb5790033a165ab59801eb8199d9b18803de4b861cca5d953587ebe1c6"
+    },
+    {
+      "path": "scripts/runtime/codex_navigation_runtime_controller.gd",
+      "before_sha256": "87df99c458c54f0533af06312bbe4353a9fefb808545759f69534eb0626ba04a",
+      "sha256": "1333d4b8a1bd667f271346befb5c07d376534f83813388fecdef2359bde09941"
+    },
+    {
+      "path": "scripts/ui/codex_compendium_surface.gd",
+      "before_sha256": "33c12b38c0a7277a6ecce47a5453148508a9ad1ce7aeb3c8a90e691b2262d33a",
+      "sha256": "3b0930952d45a2bd6afaa860c338e072d895b046afeaecf7944f74f65808ed54"
+    },
+    {
+      "path": "scripts/runtime/compendium_application_flow_controller.gd",
+      "before_sha256": "bb7644dc3d55670ad8c3f6fe6e1535b9b4e3afefd01d5104ae09a03b0e2e63b4",
+      "sha256": "1ff6c18e3832dfe190f11129457b17954bd92caacacce8a318aae814cf985904"
+    },
+    {
+      "path": "scripts/runtime/menu_lifecycle_application_flow_controller.gd",
+      "before_sha256": "f4b48d509cb67e8ab8a319c537c861ae36528fd798cc98205e487f417942d126",
+      "sha256": "877cbc130ca2b0f72ffc9b3eb0282f51b1c1bdc389dd20ac210f8f29594822c3"
+    },
+    {
+      "path": "scenes/main.tscn",
+      "before_sha256": "d99b7ae769172b1a7d2d7860223fcf397c8526182b9e2983e8411663401a5c94",
+      "sha256": "b8c94e3ac341d6eac1fe02738187a1cc334307effbad6bf79027ec6b5235093e"
+    },
+    {
+      "path": "scripts/viewmodels/card_codex_detail_snapshot.gd",
+      "before_sha256": "6d8ee2313319f1bd0d726de36db7b667c9b94b61d0e1ace1c58338ada8860304",
+      "sha256": "8d07694506713e8ab2b06b1f69b836dcb3c856819878474dd9e81e7c78a9f074"
+    },
+    {
+      "path": "tests/current_card_codex_production_test.gd",
+      "before_sha256": null,
+      "sha256": "bd371d5b2a07c39040a14c164748a755024b0222d09c26641a48207b6efa671c"
+    },
+    {
+      "path": "scripts/ui/codex/card_codex_thumbnail_card.gd",
+      "before_sha256": "3dc71c3ee6186aa5af6097c3bed33a26ba7f0dcb51af976ecf6bf780c0902f48",
+      "sha256": "f082f7ae17653c62f3d6e081c3900f4d79eb7e0e2634d8f60e578b68ea0ef01c"
+    },
+    {
+      "path": "scripts/ui/card_codex_browser.gd",
+      "before_sha256": "dec7a7d384b74448f764e60d9480db81040a2e934cab85df6fccbfc5eb65f3e7",
+      "sha256": "326fca1a000d323a0de406162a19a823a1a45411dad11b5ced3f07b78aed2aa3"
+    },
+    {
+      "path": "assets/presentation/current_codex/model.facility.factory.base.png",
+      "before_sha256": null,
+      "sha256": "a4d7eea8b739eb4d488ec17d041634844074467d4777d5ec9fe68aaff52b2ca2"
+    },
+    {
+      "path": "assets/presentation/current_codex/model.facility.market.base.png",
+      "before_sha256": null,
+      "sha256": "ad448be4857b8c30d281e4d288e01753786e275c80aa282d84e2768c12c7c4e8"
+    },
+    {
+      "path": "assets/presentation/current_codex/model.facility.warehouse.base.png",
+      "before_sha256": null,
+      "sha256": "a88e05cd388656f4122537d59e247bccf921cab49d4091b05ca2d73b88e50d56"
+    },
+    {
+      "path": "assets/presentation/current_codex/README.md",
+      "before_sha256": null,
+      "sha256": "9c5c3bb25b20e16b06c01ecca9e3303b0337f3a0a1deff7e09d064a5a0a1165b"
+    }
+  ],
+  "product_review": {
+    "path": "E:/SpaceSyndicateData/evidence/codex-current-catalog-20260908-001/independent-current-codex-scoped-final-review-001.json",
+    "sha256": "00b84d7ea458cfdd7b4b55380d3eb2c38687a26ac82d416b0f8c2c553236a847"
+  },
+  "derived_assets": {
+    "path": "E:/SpaceSyndicateData/evidence/codex-continuity-admission-20260908-001/derived-png-consumer-manifest-001.json",
+    "sha256": "c7da57f8adf5af79a18ec726dc70031da7c6dd50623031d0323bdc26aca23294"
+  },
+  "assets": [
+    {
+      "path": "assets/presentation/current_codex/model.facility.factory.base.png",
+      "sha256": "a4d7eea8b739eb4d488ec17d041634844074467d4777d5ec9fe68aaff52b2ca2",
+      "resource_identity": "model.facility.factory.base",
+      "facility_type": "factory",
+      "model_path": "scenes/tools/commercial_art/components/models/FacilityFactoryBase.tscn",
+      "write_history": [
+        {
+          "write_id": 4158,
+          "read_id": 4159,
+          "sha256": "7e2db2f96c22274c1f839ee3a5ee7581717177461ff773773bd65c5d7a4bf70f",
+          "size_bytes": 986
+        },
+        {
+          "write_id": 4167,
+          "read_id": 4168,
+          "sha256": "51b2d5dcd7aceb61140b0066cacb2385198d0c830f0ba48b634cc895e833a197",
+          "size_bytes": 39822
+        },
+        {
+          "write_id": 4193,
+          "read_id": 4194,
+          "sha256": "a4d7eea8b739eb4d488ec17d041634844074467d4777d5ec9fe68aaff52b2ca2",
+          "size_bytes": 50932
+        }
+      ]
+    },
+    {
+      "path": "assets/presentation/current_codex/model.facility.market.base.png",
+      "sha256": "ad448be4857b8c30d281e4d288e01753786e275c80aa282d84e2768c12c7c4e8",
+      "resource_identity": "model.facility.market.base",
+      "facility_type": "market",
+      "model_path": "scenes/tools/commercial_art/components/models/FacilityMarketBase.tscn",
+      "write_history": [
+        {
+          "write_id": 4158,
+          "read_id": 4159,
+          "sha256": "7e2db2f96c22274c1f839ee3a5ee7581717177461ff773773bd65c5d7a4bf70f",
+          "size_bytes": 986
+        },
+        {
+          "write_id": 4167,
+          "read_id": 4168,
+          "sha256": "80a46aab08f1f4271b3106e2596662bd4059d4bbdb53e710230b88f88f312199",
+          "size_bytes": 34032
+        },
+        {
+          "write_id": 4193,
+          "read_id": 4194,
+          "sha256": "ad448be4857b8c30d281e4d288e01753786e275c80aa282d84e2768c12c7c4e8",
+          "size_bytes": 40931
+        }
+      ]
+    },
+    {
+      "path": "assets/presentation/current_codex/model.facility.warehouse.base.png",
+      "sha256": "a88e05cd388656f4122537d59e247bccf921cab49d4091b05ca2d73b88e50d56",
+      "resource_identity": "model.facility.warehouse.base",
+      "facility_type": "warehouse",
+      "model_path": "scenes/tools/commercial_art/components/models/FacilityWarehouseBase.tscn",
+      "write_history": [
+        {
+          "write_id": 4158,
+          "read_id": 4159,
+          "sha256": "7e2db2f96c22274c1f839ee3a5ee7581717177461ff773773bd65c5d7a4bf70f",
+          "size_bytes": 986
+        },
+        {
+          "write_id": 4167,
+          "read_id": 4168,
+          "sha256": "2071696d3a0dbfc1e3df9fa845ee575c7bc7eb93b79e13840ff2dadf585ed597",
+          "size_bytes": 36468
+        },
+        {
+          "write_id": 4193,
+          "read_id": 4194,
+          "sha256": "a88e05cd388656f4122537d59e247bccf921cab49d4091b05ca2d73b88e50d56",
+          "size_bytes": 43362
+        }
+      ]
+    }
+  ],
+  "source_inputs": [
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/Column_MetalSupport.bin",
+      "sha256": "e7d613d9ce8c5c035a7e219eceeecd17d90f79cb8f5ee0b62fe0c6b809aa2865"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/Column_MetalSupport.gltf",
+      "sha256": "749f009007a20928a0f2596e19e79d4dcdd79f9545bcfd48b7dfaf602521c405"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/Column_Pipes.bin",
+      "sha256": "e44dc8fc69a124e983dcb6c9b11a4d7e27300ae699fd6584224c2e00a450dd2d"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/Column_Pipes.gltf",
+      "sha256": "7b5a852e82ae98fdb717a878372b1fa70a4efedc354ad9ac8cc106171d7e97b5"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/Platform_DarkPlates.bin",
+      "sha256": "699fed9cc818a93f110a5a201e01ba18e40a9703e9afdfffb9f9c2fa1c7ce7b2"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/Platform_DarkPlates.gltf",
+      "sha256": "1fb445848b118fcda47b9c8c4ecd5c25d0120c4633877a0204564b285d3b262b"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/Platform_Ramp_2Short.bin",
+      "sha256": "10f9bb2e6b5584437477cfa7faa72902a321b5967f0559519b6d5559a51140aa"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/Platform_Ramp_2Short.gltf",
+      "sha256": "6a4c3fc917397bc2601b6d72493b7b83fe4906a0d6e6b966b34e3f7fb3b30129"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/Platform_Round1.bin",
+      "sha256": "24bb2aade7794beff95d67730f4c95407f9c99908f0676f30389e0906e1b8382"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/Platform_Round1.gltf",
+      "sha256": "9a1a7765e7ce79c892ad6bc3e000991aa719d271d077c56cdb798150fb54f152"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/Platform_Simple2.bin",
+      "sha256": "46cb6d4ae41f2a6b3bb8c20a59b387c0c320fc04f802b95a365f5ce8c60319bf"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/Platform_Simple2.gltf",
+      "sha256": "102721b83b15234872a0f7aef6e4d5e4139b0a9bba76a041440e475c00e34db6"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/Prop_AccessPoint.bin",
+      "sha256": "b490a23edf6226c5c699376d8368bb4a86d30381ca95a1950264bc922143b5e8"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/Prop_AccessPoint.gltf",
+      "sha256": "23281aebdf5904403c71217c5ca45c4e901b978b452ddfba9e968fd01b0aac77"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/Prop_Barrel_Large.bin",
+      "sha256": "adca6b70127025b0ac32aeb86a807a33f821b8b54db12a44d26d0677d4227979"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/Prop_Barrel_Large.gltf",
+      "sha256": "b8655db69eef6db7718f2dcf0ab341d717f0306196449433958b055e87766093"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/Prop_Computer.bin",
+      "sha256": "4edcd2674633831714ae8aafe7174be52c2f3d21f24e009fd7e9417e27eb788d"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/Prop_Computer.gltf",
+      "sha256": "724525353d0c24a0596f77d5d461bd3cf58685e6e2c3abc1b5df3141759912f4"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/T_Decals.png",
+      "sha256": "cfd1dfe9d3c86a7f5f9bc2e516d935599a70854090f413a29aec0ced1d6c908a"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/T_PaddedWall_BaseColor.png",
+      "sha256": "7b431c76896c8d2de736e33271049fc869f2a8a5c0632678c9f030146e90c650"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/T_PaddedWall_Normal.png",
+      "sha256": "141c075ee32a4dda83c4b954076ea563b86e2a6329d5c536aa7ddccb6c1328bf"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/T_PaddedWall_ORM.png",
+      "sha256": "555039f51a71803be3d617ac03eac05e840ec5b36c269de2115a50e956bff3b2"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/T_Trim_01_BaseColor_Red.png",
+      "sha256": "15fc0e344ed35483bc771aaa95c1c2a0b0ec2349a893cf24af18b8742f0842ac"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/T_Trim_01_Normal.png",
+      "sha256": "1aec7ad47a642fc68216b5a3119341b7dca038c1fc9493df8a15ad4aa27ddbcf"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/T_Trim_01_ORM.png",
+      "sha256": "6ab7ad231df22867652048ebfd602684a9072d45c483ca57df0fcd4cb2cb4feb"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/T_Trim_02_BaseColor_Red.png",
+      "sha256": "4a08abf8dc0a5bf558a0ae38dc0d70eddc328eaa8060725d07b95d7c8a75663c"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/T_Trim_02_Normal.png",
+      "sha256": "7faaa7059192f43aded9cc2f93917dd54fd14545509c37318d4e6bf0a8104960"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/T_Trim_02_ORM.png",
+      "sha256": "2a433e6a7fbcec375b5c5e5c7aa57dbe1fd23ca6592f48c52d09dde2d622aab8"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/T_Trim_03_BaseColor.png",
+      "sha256": "2a15eadbedbc928d771ed8f2a7a8c1a16bce89b2836a0ecf34ece7e2fab96769"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/T_Trim_03_Normal.png",
+      "sha256": "b2c3238cbe2586e44df0b00179adf85e5b7ac7fed1713ec0b807482245a30738"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/gltf/T_Trim_03_ORM.png",
+      "sha256": "c57134b5d496b39b955a87765ea32b93567b1ab494fe6b890de24c75dcfd6fe4"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/modular_scifi_megakit/LICENSE_CC0.txt",
+      "sha256": "124510397e3320be1735ecc67a39e3d574dd759b9ba196a52d4a92be18eb27d2"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/Enemy_EyeDrone.bin",
+      "sha256": "3e2006cbb5836c0bdb9e4c0d74115c5301f34150b25d5a36cc2eb98daa4ce991"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/Enemy_EyeDrone.gltf",
+      "sha256": "ae39f7a2cc7698aaa774c9c84df3263d833023d69e7638e417d88e79cb3c7005"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/Prop_Crate_Large.bin",
+      "sha256": "5f79642b6a60ed000a86477444c0c7a26197fd0df32b24d2bc9985092945d268"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/Prop_Crate_Large.gltf",
+      "sha256": "2b54a8fd4da534507ff3bd976f97abfe2b8ee2106dd934a73890248e33f8014a"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/Prop_Crate_Tarp_Large.bin",
+      "sha256": "91e6ffcc4635b4964ecfc3ca073f85ea1c359212591b3866fd123620fc31ddc3"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/Prop_Crate_Tarp_Large.gltf",
+      "sha256": "617c76ecbff5c4d1e147f6af8e248f0f596a1118c56834365598833729662973"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/Prop_Desk_Medium.bin",
+      "sha256": "5eaf07f59c8cd58374c6da564210e95b17ee11fc71a86eaa53c5472abab62ed5"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/Prop_Desk_Medium.gltf",
+      "sha256": "6f26a2a78898ca79e2593fa4bae7bd95ef9e914ca56c0a0492a65ab0217f6a6a"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/Prop_Shelves_WideShort.bin",
+      "sha256": "721721fc19d6a9f93de487237f28e7f9539fff62ead8515afdd31d9f5411d73f"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/Prop_Shelves_WideShort.gltf",
+      "sha256": "96f68e5e43fc23f8f781d7d1eb9f96afa82b2988f04dd005e4f963ed2d21e242"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/T_Enemies_BaseColor_png.png",
+      "sha256": "65ab96c4ed89e64d84ed453fd67dfd37027860d81b93fb2a5d5bb2e9e0e35df8"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/T_Enemies_Normal.png",
+      "sha256": "3e1f78e93b93df32828ee9a9389665e9ccbe330065a36f365267bd9e094d2187"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/T_Enemies_ORM.png",
+      "sha256": "c9b85f821df22954ca63cbeb09bc392bba4e12a3776c413886ea86b8457fd08d"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/T_Props_Crates_BaseColor.png",
+      "sha256": "79d604644b8ef63731735cfb29a4a9ded81598d20ecffe75e2af3fd9e18d255c"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/T_Props_Crates_Normal.png",
+      "sha256": "9fe8aa4951198c0dd3e06a41cd7aca1e50e308c2629f620f4d5be53dfc835b21"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/T_Props_Crates_ORM.png",
+      "sha256": "a36b59d07082dde265f13689f0acaacfa0cfb22b4769a2dad1bad282a39bf795"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/T_Trim_01_BaseColor_Red.png",
+      "sha256": "15fc0e344ed35483bc771aaa95c1c2a0b0ec2349a893cf24af18b8742f0842ac"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/T_Trim_01_Normal.png",
+      "sha256": "1aec7ad47a642fc68216b5a3119341b7dca038c1fc9493df8a15ad4aa27ddbcf"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/T_Trim_01_ORM.png",
+      "sha256": "6ab7ad231df22867652048ebfd602684a9072d45c483ca57df0fcd4cb2cb4feb"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/T_Trim_03_BaseColor.png",
+      "sha256": "2a15eadbedbc928d771ed8f2a7a8c1a16bce89b2836a0ecf34ece7e2fab96769"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/T_Trim_03_Cables.png",
+      "sha256": "758a95beccdc9f0621d8b8a283ee2593e04b56f1cd32776165ec85e1568e8eb8"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/T_Trim_03_Normal.png",
+      "sha256": "b2c3238cbe2586e44df0b00179adf85e5b7ac7fed1713ec0b807482245a30738"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/gltf/T_Trim_03_ORM.png",
+      "sha256": "c57134b5d496b39b955a87765ea32b93567b1ab494fe6b890de24c75dcfd6fe4"
+    },
+    {
+      "path": "assets/third_party/commercial/models/quaternius/scifi_essentials/LICENSE_CC0.txt",
+      "sha256": "f32975c6deb73a1ae15c1e9d4357bba32a939de8c500a86701315696865ab99a"
+    },
+    {
+      "path": "docs/third_party/selected_commercial_asset_manifest.json",
+      "sha256": "ddef445c4b1a675c7db41a0b1a2fb343dc8fc2453f5aa05607894d0ad3a4e7e2"
+    },
+    {
+      "path": "resources/presentation/alpha01_card_illustration_catalog.tres",
+      "sha256": "ce3a11cc025d9b41b24ba4c65bb8de3daf58ced8b8aa10080ba10486f2467e02"
+    },
+    {
+      "path": "scenes/tools/commercial_art/components/models/FacilityFactoryBase.tscn",
+      "sha256": "9bcb16a19d08883f625c08259926b0c8914bbd4618269cd2b5b8cdc37678baef"
+    },
+    {
+      "path": "scenes/tools/commercial_art/components/models/FacilityMarketBase.tscn",
+      "sha256": "b783a80f197660299918b01e6e167e0026c878c8d7f4e20ae7d0103dc3dd327f"
+    },
+    {
+      "path": "scenes/tools/commercial_art/components/models/FacilityWarehouseBase.tscn",
+      "sha256": "75bdc65e2ee930d72e1e3c11b3955842021327508313f2aba6cbfdf90fd7bec0"
+    },
+    {
+      "path": "scenes/tools/commercial_art/components/models/ModelPedestal.tscn",
+      "sha256": "1ad5acbe696649370ef525c178bffa41f7c6eb9d469afa9437a7fd81d2304bd6"
+    },
+    {
+      "path": "scripts/presentation/card_illustration_catalog_resource.gd",
+      "sha256": "830692d1b38be1b9c5802e4f7b11e2c1145f5e7a9d0141ed4f2dc941dc931fe6"
+    },
+    {
+      "path": "scripts/tools/commercial_art_integration_review.gd",
+      "sha256": "ec461e656f547ad65774cc54967c9ac301301201709d0f2a7471e744d73bd20c"
+    },
+    {
+      "path": "scripts/v074/facility/v074_facility_type_registry.gd",
+      "sha256": "4801eb041311ecf8b5d7616e58cca49e7b1d98b14380d2f49ff1f966871250ff"
+    }
+  ],
+  "source_authority": [
+    {
+      "path": "E:/SpaceSyndicateData/evidence/codex-continuity-admission-20260908-001/independent-derived-png-source-audit-001.json",
+      "sha256": "b6537ae40fc04ce9f386e4735bbc9f16349259dc46d025bf145f901ad14a15fe"
+    }
+  ],
+  "generated_imports": [
+    {
+      "path": "assets/presentation/current_codex/model.facility.factory.base.png.import",
+      "sha256": "d228a4b949c867006642a0f0dda1d989a752a6bad17a37ed2dec413d84b36ac9",
+      "read_id": 4251
+    },
+    {
+      "path": "assets/presentation/current_codex/model.facility.market.base.png.import",
+      "sha256": "bda0b369503a7f6766dee6bbe7f6bc9bb072c59f506aee04e896943ed3fe5055",
+      "read_id": 4252
+    },
+    {
+      "path": "assets/presentation/current_codex/model.facility.warehouse.base.png.import",
+      "sha256": "7ed28f861cdee6946fa71e25940848ed6cbc34a0bfd678f1bf953cddf024dd7c",
+      "read_id": 4253
+    }
+  ],
+  "dispatch_mode": "EXISTING_ACCEPTANCE_CHAIN",
+  "future_assets_authorized": false,
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "required_gate_complete": false,
+  "asset_release_complete": false,
+  "production_green": false,
+  "human_green": false,
+  "commercial_complete": false
+}

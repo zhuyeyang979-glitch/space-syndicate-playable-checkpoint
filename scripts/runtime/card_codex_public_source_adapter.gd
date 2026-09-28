@@ -11,6 +11,8 @@ const TOKEN_MANIFEST := preload(
 	"res://scripts/presentation/card_player_face_public_token_manifest_v1.gd"
 )
 
+const CURRENT_PROJECTION := preload("res://scripts/presentation/v075_card_codex_projection.gd")
+
 const SCHEMA_VERSION := 3
 const RANK_LABEL_BY_RANK := TOKEN_MANIFEST.RANK_LABEL_BY_RANK
 
@@ -164,6 +166,28 @@ const TOKEN_RESOLUTION_RETIREMENT := {
 
 var _rejected_input_count := 0
 var _dto_compose_count := 0
+
+
+func compose_current_definition_upgrades(card_id: String) -> Array:
+	var definition := CURRENT_PROJECTION.Definitions.definition(card_id)
+	if definition.is_empty(): return []
+	var rows: Array = []
+	for level in range(CURRENT_PROJECTION.Definitions.MIN_LEVEL, CURRENT_PROJECTION.Definitions.MAX_LEVEL + 1):
+		var id := CURRENT_PROJECTION.Definitions.standard_definition_id(str(definition.card_type), str(definition.primary_color), level)
+		var facts := compose_current_definition_facts(id)
+		if facts.is_empty(): return []
+		var row := {"card_id": id}
+		for field in UPGRADE_FIELDS:
+			if field != "card_id": row[field] = facts[field]
+		rows.append(row)
+	return rows if _valid_upgrade_rows(rows) else []
+
+
+func compose_current_definition_facts(card_id: String) -> Dictionary:
+	var facts := CURRENT_PROJECTION.project(card_id)
+	if facts.is_empty(): return {}
+	facts["facts_fingerprint"] = _card_facts_fingerprint(facts)
+	return facts if _valid_card_facts(facts) else {}
 
 
 func compose_card_facts(

@@ -356,13 +356,13 @@ theme_override_styles/panel = SubResource("StyleCurrentAction")
 [node name="ActionMargin" type="MarginContainer" parent="RootMargin/Shell/DockPanel/DockMargin/DockRows/DockBody/QueuePanel/QueueRows/CurrentActionPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 7
-theme_override_constants/margin_top = 5
+theme_override_constants/margin_top = 2
 theme_override_constants/margin_right = 7
-theme_override_constants/margin_bottom = 5
+theme_override_constants/margin_bottom = 2
 
 [node name="ActionRows" type="VBoxContainer" parent="RootMargin/Shell/DockPanel/DockMargin/DockRows/DockBody/QueuePanel/QueueRows/CurrentActionPanel/ActionMargin"]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 
 [node name="CurrentActionTitle" type="Label" parent="RootMargin/Shell/DockPanel/DockMargin/DockRows/DockBody/QueuePanel/QueueRows/CurrentActionPanel/ActionMargin/ActionRows"]
 unique_name_in_owner = true
@@ -373,7 +373,9 @@ text_overrun_behavior = 3
 
 [node name="CurrentActionDetails" type="Label" parent="RootMargin/Shell/DockPanel/DockMargin/DockRows/DockBody/QueuePanel/QueueRows/CurrentActionPanel/ActionMargin/ActionRows"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.78, 0.86, 0.95, 1)
 theme_override_font_sizes/font_size = 10
 text = "点击牌轨查看价格，或点击手牌选择行动。"

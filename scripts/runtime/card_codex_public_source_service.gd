@@ -34,6 +34,9 @@ const PUBLIC_AUTHORIZATION_SCHEMA_VERSION := 1
 const PUBLIC_SOURCE_KIND := "codex_public_catalog"
 const PUBLIC_VISIBILITY_SCOPE_ID := "public"
 
+@export var use_current_definitions := false
+@export var current_snapshot_path: NodePath
+
 @export var public_catalog_v06: CardRuntimeCatalogV06Resource
 
 var _snapshot: CardCodexPublicSnapshotService
@@ -67,6 +70,43 @@ var _page_fact_build_count := 0
 var _stable_identity_rejection_count := 0
 var _monster_codex_compatibility_lookup_count := 0
 var _initialization_timings_usec: Dictionary = {}
+
+
+func _ready() -> void:
+	if use_current_definitions and not Engine.is_editor_hint():
+		configure_current_catalog()
+
+
+func configure_current_catalog() -> bool:
+	if _configured: return use_current_definitions
+	if not use_current_definitions or _dependencies_bound: return false
+	_snapshot = get_node_or_null(current_snapshot_path) as CardCodexPublicSnapshotService
+	if _snapshot == null: return false
+	_snapshot.configure()
+	var registry = SOURCE_ADAPTER_SCRIPT.CURRENT_PROJECTION.Definitions
+	var ids: Array[String] = registry.all_definition_ids()
+	var facts_cache := {}
+	var category_ids := {}
+	var meta := {}
+	for card_id in ids:
+		if facts_cache.has(card_id): return false
+		var facts: Dictionary = _adapter.call("compose_current_definition_facts", card_id)
+		if facts.is_empty() or str(facts.get("card_name", "")) != card_id:
+			_last_error = "current_definition_projection_failed:%s" % card_id
+			return false
+		facts_cache[card_id] = facts
+		var category := str(facts.category_id)
+		if not category_ids.has(category): category_ids[category] = []
+		category_ids[category].append(card_id)
+		meta[category] = SOURCE_ADAPTER_SCRIPT.TOKEN_MANIFEST.CATEGORY_PRESENTATION[category]
+	_ordered_ids = ids
+	_facts_by_card_id = facts_cache
+	_ids_by_category = category_ids
+	_filter_meta_by_category = meta
+	_dependencies_bound = true
+	_configured = true
+	_last_error = ""
+	return true
 
 
 func bind_dependencies(dependencies: Dictionary) -> Dictionary:
@@ -166,7 +206,7 @@ func resolve_card_id(card_identity: String) -> String:
 	if not _require_ready():
 		return ""
 	var card_id := card_identity.strip_edges()
-	if card_id == card_identity and _dto_by_card_id.has(card_id):
+	if card_id == card_identity and _facts_by_card_id.has(card_id):
 		return card_id
 	_stable_identity_rejection_count += 1
 	return ""
@@ -273,13 +313,17 @@ func compose_browser(request: Dictionary) -> Dictionary:
 	if source.is_empty():
 		return {}
 	_browser_compose_count += 1
-	return _snapshot.compose_browser(source)
+	var browser := _snapshot.compose_browser(source)
+	if use_current_definitions:
+		var composition := current_catalog_composition()
+		browser["summary_text"] = "%s\n标准牌 %d 张 · 起始牌 %d 张" % [str(browser.get("summary_text", "")), int(composition.get("standard", 0)), int(composition.get("starter_bootstrap", 0))]
+	return browser
 
 
 func compose_card_facts(card_id: String, card_index: int = -1) -> Dictionary:
 	if not _require_ready() or resolve_card_id(card_id) != card_id:
 		return {"valid": false, "card_name": "", "index": card_index}
-	if not _dto_by_card_id.has(card_id):
+	if not _facts_by_card_id.has(card_id):
 		return {"valid": false, "card_name": "", "index": card_index}
 	var facts := _dictionary(_facts_by_card_id.get(card_id, {})).duplicate(true)
 	if facts.is_empty():
@@ -296,6 +340,7 @@ func compose_card_facts(card_id: String, card_index: int = -1) -> Dictionary:
 func compose_upgrades(card_id: String) -> Array:
 	if not _require_ready() or resolve_card_id(card_id) != card_id:
 		return []
+	if use_current_definitions: return _adapter.call("compose_current_definition_upgrades", card_id)
 	var family_id := str(_family_id_by_card_id.get(card_id, ""))
 	var upgrades_value: Variant = _upgrade_facts_by_family_id.get(family_id, [])
 	if not (upgrades_value is Array):
@@ -324,6 +369,15 @@ func compose_detail(card_id: String, index: int, total: int) -> Dictionary:
 	return _snapshot.compose_detail(source)
 
 
+func current_catalog_composition() -> Dictionary:
+	var result := {}
+	if not use_current_definitions or not _require_ready(): return result
+	for id in _ordered_ids:
+		var origin := str(SOURCE_ADAPTER_SCRIPT.CURRENT_PROJECTION.Definitions.definition(id).get("origin_class", ""))
+		result[origin] = int(result.get(origin, 0)) + 1
+	return result
+
+
 func public_field_schema() -> Dictionary:
 	var value: Variant = _adapter.call("public_field_schema")
 	return (value as Dictionary).duplicate(true) \
@@ -331,6 +385,19 @@ func public_field_schema() -> Dictionary:
 
 
 func debug_snapshot() -> Dictionary:
+	if use_current_definitions:
+		var registry = SOURCE_ADAPTER_SCRIPT.CURRENT_PROJECTION.Definitions
+		return {
+			"service_ready": _configured, "service_authoritative": _configured,
+			"catalog_id": registry.REGISTRY_ID, "last_error": _last_error,
+			"public_catalog_card_count": _ordered_ids.size(),
+			"standard_count": registry.standard_definition_ids().size(),
+			"starter_count": registry.starter_definition_ids().size(),
+			"cached_card_facts_count": _facts_by_card_id.size(),
+			"uses_legacy_catalog": false, "uses_player_card_codex_dto_v1": false,
+			"reads_player_state": false, "owns_rules": false, "owns_save_state": false,
+			"stable_identity_rejection_count": _stable_identity_rejection_count,
+		}
 	var report := public_catalog_v06.validation_report() \
 		if public_catalog_v06 != null else {}
 	return {
@@ -700,6 +767,7 @@ func _dictionary(value: Variant) -> Dictionary:
 
 
 func _require_ready() -> bool:
+	if use_current_definitions: return _configured or configure_current_catalog()
 	if _configured:
 		return true
 	if not _dependencies_bound:

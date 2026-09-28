@@ -15,6 +15,7 @@ var bestiary_index := 0
 var bestiary_grid_page := 0
 var bestiary_show_detail := false
 var previewed_bestiary_index := 0
+var card_codex_browser_scroll := 0
 var card_codex_index := 0
 var card_codex_filter := "all"
 var card_codex_grid_page := 0
@@ -45,6 +46,7 @@ func configure(_config: Dictionary = {}) -> void:
 
 
 func reset_navigation() -> void:
+	card_codex_browser_scroll = 0
 	catalog_mode = ""
 	return_target = "main"
 	bestiary_index = 0
@@ -90,6 +92,7 @@ func domain_state(domain: String) -> Dictionary:
 			return {
 				"selected_index": card_codex_index,
 				"filter_id": card_codex_filter,
+				"scroll_value": card_codex_browser_scroll,
 				"page_index": card_codex_grid_page,
 				"show_detail": card_codex_show_detail,
 				"preview_id": previewed_card_codex_card,

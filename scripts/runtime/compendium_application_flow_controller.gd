@@ -15,6 +15,7 @@ const DOMAIN_TITLES := {
 @export var navigation_port_path: NodePath
 @export var navigation_owner_path: NodePath
 @export var query_port_path: NodePath
+@export var current_card_catalog_only := false
 
 var _input_count := 0
 var _navigation_count := 0
@@ -25,6 +26,12 @@ var _rejected_count := 0
 var _duplicate_apply_count := 0
 var _return_count := 0
 var _last_applied_revision := 0
+
+
+func open_cards() -> bool:
+	if _navigation_owner() == null or _navigation_port() == null: return false
+	_navigation_owner().reset_navigation()
+	return _navigation_port().request_open("card", "browser", "catalog", -1, "all", 0, "main", {"origin": "main"})
 
 
 func open_hub() -> bool:
@@ -49,6 +56,8 @@ func handle_navigation_request(request: CODEX_OPEN_REQUEST_SCRIPT) -> bool:
 	if resolved.is_empty():
 		_rejected_count += 1
 		return false
+	if request.domain == "card" and request.view == "detail" and navigation.catalog_mode == "card" and not navigation.card_codex_show_detail:
+		navigation.card_codex_browser_scroll = overlay.content_scroll_value()
 	var transition := navigation.apply_request(request, resolved)
 	if not bool(transition.get("accepted", false)):
 		_rejected_count += 1
@@ -59,6 +68,13 @@ func handle_navigation_request(request: CODEX_OPEN_REQUEST_SCRIPT) -> bool:
 		_rejected_count += 1
 		return false
 	_query_count += 1
+	if request.domain == "card" and request.view == "preview":
+		var surface := overlay.get_codex_surface()
+		if surface == null or not bool(surface.call("apply_card_preview", (result.page as Dictionary).get("browser", {}))):
+			_rejected_count += 1
+			return false
+		_last_applied_revision = request.request_revision
+		return true
 	if request.domain == "monster" and request.view == "preview":
 		if not _apply_monster_preview(overlay, result):
 			_rejected_count += 1
@@ -72,6 +88,9 @@ func handle_navigation_request(request: CODEX_OPEN_REQUEST_SCRIPT) -> bool:
 		return false
 	if request.view == "preview":
 		overlay.set_content_scroll_value(scroll_value)
+	if request.domain == "card" and request.view == "browser":
+		var restore_scroll := navigation.card_codex_browser_scroll if bool(request.public_source_context.get("pop_stack", false)) else 0
+		overlay.set_content_scroll_value.call_deferred(restore_scroll)
 	_last_applied_revision = request.request_revision
 	_page_apply_count += 1
 	return true
@@ -122,6 +141,8 @@ func handle_surface_action(action_id: String, payload: Dictionary) -> bool:
 	if port == null or navigation == null:
 		return false
 	var current := navigation.navigation_snapshot()
+	if action_id == "card_preview" and (str(current.get("catalog_mode", "")) != "card" or str(current.get("current_view", "")) != "browser"):
+		return false
 	var return_target := str(current.get("return_target", "compendium"))
 	match action_id:
 		"hub_action":
@@ -184,9 +205,9 @@ func _present_result(overlay: SpaceSyndicateMenuOverlay, result: Dictionary, pre
 	overlay.present_menu_shell({
 		"title": title, "body": body, "context": "公开资料库｜浏览不会改变牌桌", "context_visible": true,
 		"hint": "对手现金、手牌、隐藏归属和内部权重保持隐藏。", "hint_visible": true,
-		"continue_disabled": true, "continue_visible": false, "back_visible": true, "nav_visible": true,
+		"continue_disabled": true, "continue_visible": false, "back_visible": not current_card_catalog_only, "nav_visible": not current_card_catalog_only,
 		"run_save_visible": false, "root_table_menu": false, "compact_page": false,
-		"quick_nav": _quick_nav_entries(), "quick_nav_active_id": "compendium", "quick_nav_visible": true,
+		"quick_nav": _quick_nav_entries(), "quick_nav_active_id": "compendium", "quick_nav_visible": not current_card_catalog_only,
 		"reset_scroll": not preserve_scroll,
 	})
 	return overlay.present_codex_page((result.get("page", {}) as Dictionary).duplicate(true)) if result.get("page", {}) is Dictionary else false
@@ -195,12 +216,12 @@ func _present_result(overlay: SpaceSyndicateMenuOverlay, result: Dictionary, pre
 func _route_return(target: String) -> bool:
 	var app_port := _application_flow_port()
 	var overlay := _menu_overlay()
-	if app_port == null or overlay == null:
+	if overlay == null:
 		return false
 	_return_count += 1
 	match target:
 		"compendium": return open_hub()
-		"economy", "standings", "intel": return app_port.submit_action(target)
+		"economy", "standings", "intel": return app_port != null and app_port.submit_action(target)
 		"game": overlay.continue_requested.emit(); return true
 		"main": overlay.main_menu_requested.emit(); return true
 	return false

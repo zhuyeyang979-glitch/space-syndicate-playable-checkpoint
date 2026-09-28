@@ -1,0 +1,57 @@
+{
+  "kind": "CURRENT_IMPLEMENTATION_SUCCESSOR_NOT_TASK_RECOMPLETION",
+  "completion_anchor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_task_projection_completion_004.json",
+    "sha256": "61e0af58f95f7a92a882cc3e0ee86825d67a60d6e4af3764e0ebb4a7444f5e81"
+  },
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "required_gate_complete": false,
+  "human_green": false,
+  "production_green": false,
+  "current_sources": {
+    "tools/v076/v076_full_code_mcp_provenance.py": "c57948d3f3f4397ded97f7ec260d3e813f59085f6100166ef156124405f5205c",
+    "tools/v076/v076_full_code_mcp_provenance_selftest.py": "531711158af85490390b519135c59dba432bd426ca5121a276183950527d1ad8",
+    "tools/product_continuity/current_work_baseline_successor.py": "6faa021f20693baa8b9a2e5be0b6797d1950072cec4518337733d91af72959bf",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py": "5ca8184dbbd5fd97c436e52cf431a6f5b8e5227d979e7ab3a4cb864b36efc587",
+    "tools/product_continuity/current_work_continuation.py": "fc40b019383b34a278b28cf69d2eb920d35614d7551b739917025b47841b0aaa",
+    "tools/product_continuity/current_work_development_lane_selftest.py": "12e87f73872c07c9b2267f70f3b7927349f22c39cd2f0bb399723efc8530c00e"
+  },
+  "source_transitions": [
+    {
+      "path": "tools/product_continuity/current_work_baseline_successor.py",
+      "chain": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-deck-mixed-repair-tools-source-document-001.json",
+        "sha256": "7a4dd78c388778d7dd664ce85bd4a8c263ab0713d68b42e8a5ac02e2cd812e40"
+      }
+    },
+    {
+      "path": "tools/product_continuity/current_work_baseline_successor_selftest.py",
+      "chain": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-deck-mixed-repair-tools-source-document-001.json",
+        "sha256": "7a4dd78c388778d7dd664ce85bd4a8c263ab0713d68b42e8a5ac02e2cd812e40"
+      }
+    }
+  ],
+  "direct_checks": [
+    {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-deck-mixed-source-provenance-156-actual-direct-check-001.json",
+      "sha256": "91a1dbae9772098fdf4df0aa9a39087f744a03b43b4576e566bdd6664ea8a0ba"
+    },
+    {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-deck-mixed-source-447-actual-direct-check-001.json",
+      "sha256": "396f7547c059e36af4ec1836ab16b6c0690833f8d0dd1e463f5cae77dac42266"
+    }
+  ],
+  "predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_006.json",
+    "sha256": "9722f1df2173ff1fa3fd7135af67c95f751ad3919ab93998c5f3905035bbd570"
+  },
+  "independent_direct_review": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-deck-mixed-repair-six-source-independent-review-001.json",
+    "sha256": "e044dcfa33a41413d3a65627f435fbb47afa0315f640c12edb8c72303ec8a2f0"
+  }
+}

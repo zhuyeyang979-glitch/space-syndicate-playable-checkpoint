@@ -749,11 +749,16 @@ const PRIVATE_PROJECTION_KEYS := [
 
 var _state: Dictionary = {}
 var _track_receipt_authority: RefCounted = null
+# Bound production Kernel is a verifier, never a DBG-owned clock.
+var _maintenance_clock: WeakRef = null
+var _maintenance_match_id := ""
 var _commodity_slot_reservations: Dictionary = {}
 var _commodity_slot_commit_receipts: Dictionary = {}
 
 
 func initialize(owner_player_id: String, fixed_seed: int) -> Dictionary:
+	_maintenance_clock = null
+	_maintenance_match_id = ""
 	_track_receipt_authority = null
 	_commodity_slot_reservations = {}
 	_commodity_slot_commit_receipts = {}
@@ -3081,6 +3086,9 @@ func _apply_complete_batch(intent: Dictionary) -> Dictionary:
 func _apply_merge(intent: Dictionary) -> Dictionary:
 	if str(_state.get("phase", "")) != PHASE_MAINTENANCE:
 		return _result(false, "merge_outside_maintenance")
+	var clock_reason := _maintenance_manual_clock_reason()
+	if not clock_reason.is_empty():
+		return _result(false, clock_reason)
 	if str(intent.get("decision_mode", "")) != DECISION_PLAYER_EXPLICIT:
 		return _result(false, "automatic_merge_forbidden")
 	var arguments := intent.get("arguments", {}) as Dictionary
@@ -3165,6 +3173,10 @@ func _apply_merge(intent: Dictionary) -> Dictionary:
 
 
 func _apply_commodity_merge(intent: Dictionary) -> Dictionary:
+	if str(_state.get("phase", "")) == PHASE_MAINTENANCE:
+		var clock_reason := _maintenance_manual_clock_reason()
+		if not clock_reason.is_empty():
+			return _result(false, clock_reason)
 	if str(intent.get("decision_mode", "")) != DECISION_PLAYER_EXPLICIT:
 		return _result(false, "automatic_commodity_merge_forbidden")
 	var arguments := intent.get("arguments", {}) as Dictionary
@@ -3263,13 +3275,61 @@ func _apply_lock_local_queue(intent: Dictionary) -> Dictionary:
 	return _result(true, "local_queue_locked", [], "", "local_queue")
 
 
+func bind_maintenance_clock_v1(authority: Node, match_id: String) -> Dictionary:
+	if _maintenance_clock != null or not is_ready() or int(_state.get("batch_index", 0)) != 1 or str(_state.get("phase", "")) != PHASE_BATCH:
+		return {"bound": false, "reason_code": "maintenance_clock_binding_not_initial"}
+	if not is_instance_valid(authority) or authority.get_script() != preload("res://scripts/v076/simulation/v076_deterministic_kernel.gd"):
+		return {"bound": false, "reason_code": "maintenance_clock_requires_real_kernel"}
+	var observed := authority.call("world_phase_snapshot") as Dictionary
+	if not bool(observed.get("valid", false)) or match_id.is_empty() or str(observed.get("match_id", "")) != match_id:
+		return {"bound": false, "reason_code": "maintenance_clock_match_invalid"}
+	_maintenance_clock = weakref(authority)
+	_maintenance_match_id = match_id
+	return {"bound": true, "reason_code": "maintenance_clock_bound"}
+
+
+func _maintenance_manual_clock_reason() -> String:
+	if _maintenance_clock == null:
+		return ""
+	var authority := _maintenance_clock.get_ref() as Node
+	if not is_instance_valid(authority):
+		return "maintenance_clock_lost"
+	var observed := authority.call("world_phase_snapshot") as Dictionary
+	var phase := observed.get("phase", {}) as Dictionary
+	if not bool(observed.get("valid", false)) or str(observed.get("match_id", "")) != _maintenance_match_id or str(phase.get("kind", "")) != "maintenance" or str(phase.get("batch_id", "")) != "batch.%s.%04d" % [_maintenance_match_id, int(_state.get("batch_index", 0))]:
+		return "maintenance_clock_phase_not_current"
+	if bool(phase.get("expired", false)):
+		return "maintenance_deadline_elapsed"
+	return ""
+
+
+func _maintenance_expiry_current(boundary_id: String) -> bool:
+	if _maintenance_clock == null:
+		return false
+	var authority := _maintenance_clock.get_ref() as Node
+	if not is_instance_valid(authority):
+		return false
+	var observed := authority.call("world_phase_snapshot") as Dictionary
+	var phase := observed.get("phase", {}) as Dictionary
+	return bool(observed.get("valid", false)) and str(observed.get("match_id", "")) == _maintenance_match_id and str(phase.get("boundary_id", "")) == boundary_id and str(phase.get("kind", "")) == "maintenance" and str(phase.get("batch_id", "")) == "batch.%s.%04d" % [_maintenance_match_id, int(_state.get("batch_index", 0))] and bool(phase.get("expired", false)) and int(observed.get("current_tick", -1)) == int(phase.get("deadline_tick", -2))
+
+
 func _apply_end_maintenance(intent: Dictionary) -> Dictionary:
 	if str(_state.get("phase", "")) != PHASE_MAINTENANCE:
 		return _result(false, "maintenance_not_active")
-	if str(intent.get("decision_mode", "")) != DECISION_PLAYER_EXPLICIT:
+	var mode := str(intent.get("decision_mode", ""))
+	var arguments := intent.get("arguments", {}) as Dictionary
+	if mode == DECISION_AUTHORITY:
+		if not _exact_fields(arguments, ["boundary_id"]) or typeof(arguments.get("boundary_id")) != TYPE_STRING or not _maintenance_expiry_current(str(arguments["boundary_id"])):
+			return _result(false, "maintenance_system_expiry_not_verified")
+	elif mode == DECISION_PLAYER_EXPLICIT:
+		if not arguments.is_empty():
+			return _result(false, "maintenance_end_arguments_invalid")
+		var clock_reason := _maintenance_manual_clock_reason()
+		if not clock_reason.is_empty():
+			return _result(false, clock_reason)
+	else:
 		return _result(false, "maintenance_end_requires_player_intent")
-	if not (intent.get("arguments", {}) as Dictionary).is_empty():
-		return _result(false, "maintenance_end_arguments_invalid")
 	_state["phase"] = PHASE_BATCH
 	var next_batch_id := int(_state.get("batch_index", 0)) + 1
 	_state["batch_index"] = next_batch_id

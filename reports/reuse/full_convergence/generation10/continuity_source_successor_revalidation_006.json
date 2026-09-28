@@ -1,0 +1,57 @@
+{
+  "kind": "CURRENT_IMPLEMENTATION_SUCCESSOR_NOT_TASK_RECOMPLETION",
+  "completion_anchor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_task_projection_completion_004.json",
+    "sha256": "61e0af58f95f7a92a882cc3e0ee86825d67a60d6e4af3764e0ebb4a7444f5e81"
+  },
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "required_gate_complete": false,
+  "human_green": false,
+  "production_green": false,
+  "current_sources": {
+    "tools/v076/v076_full_code_mcp_provenance.py": "c57948d3f3f4397ded97f7ec260d3e813f59085f6100166ef156124405f5205c",
+    "tools/v076/v076_full_code_mcp_provenance_selftest.py": "531711158af85490390b519135c59dba432bd426ca5121a276183950527d1ad8",
+    "tools/product_continuity/current_work_baseline_successor.py": "b1a5b0b501b10851c972d1f012407a791fd86384f3342f4b0109fbeb81e452bd",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py": "4ae324d86164360907b4f5f95d6eaf801b46b50084f8bfb9c546aadf0de8e000",
+    "tools/product_continuity/current_work_continuation.py": "fc40b019383b34a278b28cf69d2eb920d35614d7551b739917025b47841b0aaa",
+    "tools/product_continuity/current_work_development_lane_selftest.py": "12e87f73872c07c9b2267f70f3b7927349f22c39cd2f0bb399723efc8530c00e"
+  },
+  "source_transitions": [
+    {
+      "path": "tools/product_continuity/current_work_baseline_successor.py",
+      "chain": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-deck-mouse-drag-tools-source-document-001.json",
+        "sha256": "a5e3b32ae903fe27d1441bdfe664db55081da947afcac0402a47c16f45ce0338"
+      }
+    },
+    {
+      "path": "tools/product_continuity/current_work_baseline_successor_selftest.py",
+      "chain": {
+        "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-deck-mouse-drag-tools-source-document-001.json",
+        "sha256": "a5e3b32ae903fe27d1441bdfe664db55081da947afcac0402a47c16f45ce0338"
+      }
+    }
+  ],
+  "direct_checks": [
+    {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-deck-mouse-drag-provenance-156-direct-check-001.json",
+      "sha256": "950b8c859de8103eba01f54aaff4f0e873fada5690d54f49402a4e7aa75b430a"
+    },
+    {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-deck-mouse-drag-successor-418-direct-check-001.json",
+      "sha256": "e37abe2fefe7db8ec1bbeed7bb00a3f409c8a96befd3b78db586014cff53159c"
+    }
+  ],
+  "predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_005.json",
+    "sha256": "bccd578b9f5beb34b40fbf34a0acfbd372c7e4e61efd1ea1c3078679ba25b26e"
+  },
+  "independent_direct_review": {
+    "path": "D:/ss-v076-commercial-slice-goal-001-20260905/current-deck-mouse-drag-six-source-independent-review-001.json",
+    "sha256": "9a7902ff32db02f5b5d834fda73685a7b2c3f1214a76d594098d9c94b4777a5c"
+  }
+}

@@ -70,6 +70,9 @@ var _v076_production_seed := 0
 var _v076_production_configuration_failure_count := 0
 var _v076_private_military_receipt_count := 0
 var _v076_monster_production_ready := false
+var _v076_failed_genesis_hold_reason := ""
+var _v076_failed_genesis_recovery: Dictionary = {}
+var _v076_new_game_ruleset_checkpoint: Dictionary = {}
 var _v076_monster_production_drain_failure_count := 0
 var _playtest_pace_multiplier := DEFAULT_PLAYTEST_PACE_MULTIPLIER
 var _effective_playtest_pace_multiplier := DEFAULT_PLAYTEST_PACE_MULTIPLIER
@@ -177,6 +180,8 @@ func submit_intent(intent: Dictionary) -> Dictionary:
 			parameters,
 			"typed_intent_identity_invalid"
 		)
+	if not _v076_failed_genesis_hold_reason.is_empty() or (_new_game_transaction_in_progress and intent_kind != "new_game.start"):
+		return _publish_intent_rejection(intent_id, intent_kind, parameters, "v076_failed_genesis_requires_review" if not _v076_failed_genesis_hold_reason.is_empty() else "v075_new_game_transaction_in_progress")
 	if not _composition_ready:
 		return _publish_intent_rejection(
 			intent_id,
@@ -609,6 +614,14 @@ func terminal_drain_snapshot() -> Dictionary:
 	var kernel_pending := _v076_kernel.call(
 		"pending_command_observation", direct_domain_id
 	) as Dictionary
+	var monster_drain := _v076_production_adapter.call("monster_terminal_drain_snapshot") as Dictionary
+	var monster_shape_valid: bool = typeof(monster_drain.get("valid")) == TYPE_BOOL and monster_drain.get("valid") == true and typeof(monster_drain.get("drained")) == TYPE_BOOL and typeof(monster_drain.get("domain_id")) == TYPE_STRING and monster_drain.get("domain_id") == "monster.l1.move" and typeof(monster_drain.get("current_tick")) == TYPE_INT
+	for key in ["pending_command_count", "moving_count", "unconsumed_terminal_receipt_count"]:
+		monster_shape_valid = monster_shape_valid and typeof(monster_drain.get(key)) == TYPE_INT and int(monster_drain.get(key, -1)) >= 0
+	if monster_shape_valid:
+		monster_shape_valid = monster_drain["drained"] == (monster_drain["pending_command_count"] == 0 and monster_drain["moving_count"] == 0 and monster_drain["unconsumed_terminal_receipt_count"] == 0)
+	if not monster_shape_valid:
+		return {"valid": false, "reason_code": "terminal_monster_observation_invalid"}
 	var pending_direct_command_count := int(
 		kernel_pending.get("pending_command_count", -1)
 	)
@@ -624,6 +637,8 @@ func terminal_drain_snapshot() -> Dictionary:
 		and str(kernel_pending.get("domain_id", "")) == direct_domain_id
 		and int(kernel_pending.get("current_tick", -1)) == int(kernel_debug.get("current_tick", -2))
 		and pending_direct_command_count >= 0
+		and monster_shape_valid
+		and int(monster_drain.get("current_tick", -1)) == int(kernel_debug.get("current_tick", -2))
 		and not direct_domain_id.is_empty()
 	)
 	return {
@@ -632,10 +647,13 @@ func terminal_drain_snapshot() -> Dictionary:
 		"drained": (
 			valid
 			and pending_direct_command_count == 0
+			and bool(monster_drain.get("drained", false))
 			and unresolved_action_ids.is_empty()
 		),
 		"current_tick": int(kernel_debug.get("current_tick", -1)),
-		"pending_command_count": pending_direct_command_count,
+		"pending_command_count": pending_direct_command_count + int(monster_drain.get("pending_command_count", 0)),
+		"direct_pending_command_count": pending_direct_command_count,
+		"monster_drain": monster_drain.duplicate(true),
 		"unresolved_action_count": unresolved_action_ids.size(),
 		"unresolved_action_ids": unresolved_action_ids.duplicate(),
 		"public_batch_complete": str(_runtime_owner.call("phase")) in [
@@ -652,7 +670,7 @@ func _process(delta: float) -> void:
 		and bool(_human_decision_snapshot().get("decision_required", false))
 	):
 		_stop_fast_forward_for_human_decision()
-	if not _v076_production_ready or not _v076_monster_production_ready:
+	if not _v076_production_ready or not _v076_monster_production_ready or str(_runtime_owner.call("phase")) in ["settled", "failed"]:
 		return
 	var elapsed_us := maxi(
 		0,
@@ -660,22 +678,29 @@ func _process(delta: float) -> void:
 			delta * float(_effective_playtest_pace_multiplier) * 1_000_000.0
 		))
 	)
-	if elapsed_us <= 0:
-		return
-	var advanced := _v076_kernel.call(
-		"advance_elapsed_us",
-		elapsed_us
-	) as Dictionary
-	if not bool(advanced.get("accepted", false)):
-		push_error("V076 production kernel advance failed")
-		return
-	if int(advanced.get("advanced_tick_count", 0)) <= 0:
-		return
+	# Feed at most one committed tick at a time so a terminal callback ends
+	# the current frame too. Unsubmitted frame time is not simulation debt.
+	while elapsed_us > 0 and str(_runtime_owner.call("phase")) not in ["settled", "failed"]:
+		var budget := int(_v076_kernel.call("next_tick_elapsed_input_us"))
+		if budget <= 0:
+			push_error("V076 production kernel input budget unavailable")
+			return
+		var chunk := mini(elapsed_us, budget)
+		var advanced := _v076_kernel.call("advance_elapsed_us", chunk) as Dictionary
+		if not bool(advanced.get("accepted", false)):
+			push_error("V076 production kernel advance failed")
+			return
+		elapsed_us -= chunk
+
+
+func _on_v076_tick_committed(tick: int) -> void:
+	# Drain committed authority receipts before this exact tick advances Runtime.
 	var monster_drain := _v076_production_adapter.call(
 		"drain_monster_production_receipts"
 	) as Dictionary
 	if not bool(monster_drain.get("accepted", false)):
 		_v076_monster_production_drain_failure_count += 1
+		_v076_kernel.call("halt_failed_tick_consumer", "monster_receipt_drain_failed")
 		push_error(
 			"V076 Monster production receipt settlement failed: %s" % str(
 				monster_drain.get("reason", "unknown")
@@ -686,6 +711,7 @@ func _process(delta: float) -> void:
 		"settle_ready_private_actions"
 	) as Dictionary
 	if not bool(intake.get("accepted", false)):
+		_v076_kernel.call("halt_failed_tick_consumer", "private_intake_settlement_failed")
 		push_error("V076 private intake settlement failed")
 		return
 	for receipt_variant in intake.get("receipts", []) as Array:
@@ -702,13 +728,28 @@ func _process(delta: float) -> void:
 			str(submission_id)
 		) as Dictionary
 		if not bool(settled.get("accepted", false)):
+			_v076_kernel.call("halt_failed_tick_consumer", "private_military_completion_failed")
 			push_error("V076 private military completion settlement failed")
-			continue
+			return
 		_publish_owner_private_military_receipt(
 			str(submission_id),
 			str(_runtime_owner.call("local_player_id")),
 			settled
 		)
+	var consumed := _runtime_owner.call("consume_v076_committed_tick", tick) as Dictionary
+	if not bool(consumed.get("accepted", false)):
+		_v076_kernel.call("halt_failed_tick_consumer", str(consumed.get("reason_code", "runtime_tick_failed")))
+		push_error("V076 committed Runtime tick rejected: %s" % str(consumed.get("reason_code", "unknown")))
+		return
+	var acknowledged := _v076_kernel.call("acknowledge_committed_tick", Callable(self, "_on_v076_tick_committed"), tick) as Dictionary
+	if not bool(acknowledged.get("accepted", false)):
+		_v076_kernel.call("halt_failed_tick_consumer", "runtime_tick_ack_failed")
+
+
+func runtime_phase() -> String:
+	## A read-only terminal/idle phase for application navigation, even when
+	## no local player projection exists yet.
+	return str(_runtime_owner.call("phase"))
 
 
 func local_snapshot() -> Dictionary:
@@ -1056,6 +1097,8 @@ func debug_snapshot() -> Dictionary:
 		"new_game_publication_count": _new_game_publication_count,
 		"last_published_session_id": _last_published_session_id,
 		"new_game_rollback_count": _new_game_rollback_count,
+		"failed_genesis_hold_reason": _v076_failed_genesis_hold_reason,
+		"failed_genesis_recovery": _v076_failed_genesis_recovery.duplicate(true),
 	}
 
 
@@ -1082,6 +1125,8 @@ func _preview_map(parameters: Dictionary) -> Dictionary:
 
 
 func _start_new_game(parameters: Dictionary) -> Dictionary:
+	if not _v076_failed_genesis_hold_reason.is_empty():
+		return {"accepted": false, "reason_code": "v076_failed_genesis_requires_review"}
 	if _new_game_transaction_in_progress:
 		_new_game_reentry_rejection_count += 1
 		return {
@@ -1120,6 +1165,7 @@ func _new_game_publication_stage_authorized(required_stage: String) -> bool:
 	)
 
 func _execute_new_game_transaction(parameters: Dictionary) -> Dictionary:
+	_v076_new_game_ruleset_checkpoint = _ruleset_owner.call("identity_snapshot") as Dictionary
 	var player_count := int(parameters.get("player_count", 4))
 	var seed_value := int(parameters.get("seed", DEFAULT_SEED))
 	var v076_configuration := _ensure_v076_production_configuration(seed_value)
@@ -1231,6 +1277,14 @@ func _execute_new_game_transaction(parameters: Dictionary) -> Dictionary:
 					)),
 				}
 			)
+		var world_time_binding := _runtime_owner.call("enable_v076_world_time", _v076_kernel) as Dictionary
+		if not bool(world_time_binding.get("accepted", false)):
+			return _rollback_prepared_new_game(runtime_transaction_id, ruleset_transaction_id, previous_session_sequence, world_time_binding)
+		if not _v076_kernel.is_connected("tick_committed", _on_v076_tick_committed):
+			_v076_kernel.connect("tick_committed", _on_v076_tick_committed)
+		var consumer_binding := _v076_kernel.call("require_tick_consumer_ack", Callable(self, "_on_v076_tick_committed")) as Dictionary
+		if not bool(consumer_binding.get("accepted", false)):
+			return _rollback_prepared_new_game(runtime_transaction_id, ruleset_transaction_id, previous_session_sequence, consumer_binding)
 		_v076_monster_production_ready = true
 	_new_game_transaction_stage = "pre_publication"
 	var runtime_sealed := _runtime_owner.call(
@@ -1342,11 +1396,28 @@ func _rollback_prepared_new_game(
 	primary_failure: Dictionary
 ) -> Dictionary:
 	_new_game_transaction_stage = "rollback"
+	if _v076_production_required:
+		_v076_production_ready = false
+		_v076_monster_production_ready = false
+		_v076_failed_genesis_hold_reason = "rollback_not_verified"
+		if is_instance_valid(_v076_kernel) and _v076_kernel.is_connected("tick_committed", _on_v076_tick_committed):
+			_v076_kernel.disconnect("tick_committed", _on_v076_tick_committed)
+		var zero_work := _v076_failed_genesis_zero_work()
+		var ruleset_before := _ruleset_owner.call("debug_snapshot") as Dictionary
+		var ruleset_identity := ruleset_before.get("identity", {}) as Dictionary
+		var ruleset_reversible: bool = ruleset_before.get("activation_publication_finalized") == false and ruleset_before.get("activation_publication_in_progress") == false and str(ruleset_before.get("activation_transaction_stage", "")) in ["prepared", "committed", "publication_sealed"] and ruleset_identity.has("published_activation_count") and ruleset_identity["published_activation_count"] == _v076_new_game_ruleset_checkpoint.get("published_activation_count", -1)
+		var runtime_before := _runtime_owner.call("debug_snapshot") as Dictionary
+		var runtime_reversible: bool = runtime_before.get("new_game_publication_count") == 0 and str(runtime_before.get("new_game_transaction_stage", "")) in ["owner_initialized", "owner_activated", "publication_sealed", "publication_finalized"]
+		if not bool(zero_work.get("accepted", false)) or not ruleset_reversible or not runtime_reversible or _new_game_publication_count != 0 or not _last_published_session_id.is_empty():
+			_v076_failed_genesis_hold_reason = str(zero_work.get("reason_code", "")) if not bool(zero_work.get("accepted", false)) else "v076_failed_genesis_publication_not_reversible"
+			return _application_transaction_rollback_failure(primary_failure, {"accepted": false, "reason_code": "rollback_not_attempted_preserve_authority"}, {"accepted": false, "reason_code": _v076_failed_genesis_hold_reason})
 	_session_sequence = previous_session_sequence
 	var ruleset_rollback := _ruleset_owner.call(
 		"rollback_new_game_activation",
 		ruleset_transaction_id
 	) as Dictionary
+	if not bool(ruleset_rollback.get("accepted", false)):
+		return _application_transaction_rollback_failure(primary_failure, ruleset_rollback, {"accepted": false, "reason_code": "runtime_abort_not_attempted_after_ruleset_failure"})
 	var runtime_rollback := _runtime_owner.call(
 		"abort_prepared_new_game",
 		runtime_transaction_id,
@@ -1378,7 +1449,115 @@ func _rollback_prepared_new_game(
 			ruleset_rollback,
 			runtime_rollback
 		)
+	if _v076_production_required:
+		var recovered := _recover_v076_failed_genesis()
+		if not bool(recovered.get("accepted", false)):
+			return _application_transaction_rollback_failure(primary_failure, ruleset_rollback, recovered)
 	return _public_failure_projection(runtime_rollback)
+
+
+func _v076_failed_genesis_zero_work() -> Dictionary:
+	var names := ["V076DeterministicKernel", "V076MilitaryPhysicalEtaOwnerV1", "V076V075ProductionAdapterV1", "V076PrivateDirectActionInputOwnerV1"]
+	var old_nodes := [_v076_kernel, _v076_eta_owner, _v076_production_adapter, _v076_private_direct_action_owner]
+	for i in range(names.size()):
+		if not is_instance_valid(old_nodes[i]) or (old_nodes[i] as Node).get_parent() != self or get_node_or_null(names[i]) != old_nodes[i]:
+			return {"accepted": false, "reason_code": "v076_failed_genesis_topology_invalid"}
+	var clock := _v076_kernel.call("debug_snapshot") as Dictionary
+	for key in ["current_tick", "elapsed_remainder_us", "pending_command_count", "accepted_command_count", "root_command_count", "derived_command_count", "derived_outbox_count", "executed_command_count"]:
+		if typeof(clock.get(key)) != TYPE_INT or int(clock[key]) != 0:
+			return {"accepted": false, "reason_code": "v076_failed_genesis_has_accepted_work"}
+	if int(clock.get("next_authority_sequence", -1)) != 1:
+		return {"accepted": false, "reason_code": "v076_failed_genesis_sequence_not_pristine"}
+	if str(clock.get("tick_consumer_failure", "")) != "":
+		return {"accepted": false, "reason_code": "v076_failed_genesis_consumer_failed"}
+	var captured := _v076_kernel.call("capture_snapshot") as Dictionary
+	if not bool(captured.get("accepted", false)):
+		return {"accepted": false, "reason_code": "v076_failed_genesis_capture_not_safe"}
+	var timing := (captured.get("snapshot", {}) as Dictionary).get("world_time", {}) as Dictionary
+	if not timing.is_empty():
+		if typeof(timing.get("world_tick")) != TYPE_INT or typeof(timing.get("frozen_tick_total")) != TYPE_INT or not (timing.get("phase") is Dictionary) or not (timing.get("completed_phases") is Dictionary) or not (timing.get("input_history") is Array):
+			return {"accepted": false, "reason_code": "v076_failed_genesis_timing_shape_invalid"}
+		if int(timing["world_tick"]) != 0 or int(timing["frozen_tick_total"]) != 0 or not (timing["phase"] as Dictionary).is_empty() or not (timing["completed_phases"] as Dictionary).is_empty() or not (timing["input_history"] as Array).is_empty():
+			return {"accepted": false, "reason_code": "v076_failed_genesis_has_timing_inputs"}
+	var input_state := _v076_private_direct_action_owner.call("debug_snapshot") as Dictionary
+	for key in ["submission_count", "settlement_count", "damage_settlement_count", "intake_settlement_count"]:
+		if typeof(input_state.get(key)) != TYPE_INT or int(input_state[key]) != 0:
+			return {"accepted": false, "reason_code": "v076_failed_genesis_has_input_work"}
+	if not (input_state.get("intake_settlement_order") is Array) or not (input_state["intake_settlement_order"] as Array).is_empty():
+		return {"accepted": false, "reason_code": "v076_failed_genesis_has_intake_order"}
+	var adapter_state := _v076_production_adapter.call("debug_snapshot") as Dictionary
+	for key in ["monster_plan_prepare_count", "monster_root_submission_count", "monster_terminal_receipt_attempt_count", "monster_terminal_receipt_commit_count"]:
+		if typeof(adapter_state.get(key)) != TYPE_INT or int(adapter_state[key]) != 0:
+			return {"accepted": false, "reason_code": "v076_failed_genesis_has_adapter_work"}
+	return {"accepted": true, "reason_code": "v076_failed_genesis_zero_work", "clock": clock, "input": input_state, "adapter": adapter_state}
+
+
+func _recover_v076_failed_genesis() -> Dictionary:
+	# Only unpublished, zero-work initialization may be replaced. Never a live run.
+	if not _new_game_transaction_in_progress or _new_game_transaction_stage != "rollback" or _new_game_publication_count != 0 or not _last_published_session_id.is_empty():
+		return {"accepted": false, "reason_code": "v076_failed_genesis_not_unpublished"}
+	var idle := _runtime_owner.call("validate_new_game_initialization_idle") as Dictionary
+	if not bool(idle.get("accepted", false)):
+		return {"accepted": false, "reason_code": "v076_failed_genesis_runtime_not_idle"}
+	var ruleset := _ruleset_owner.call("identity_snapshot") as Dictionary
+	if str(ruleset.get("activation_transaction_stage", "")) != "idle" or ruleset.get("pending_initialization_rollback") != false:
+		return {"accepted": false, "reason_code": "v076_failed_genesis_ruleset_not_idle"}
+	for key in ["activation_count", "last_session_id", "published_activation_count"]:
+		if not ruleset.has(key) or not _v076_new_game_ruleset_checkpoint.has(key) or ruleset[key] != _v076_new_game_ruleset_checkpoint[key]:
+			return {"accepted": false, "reason_code": "v076_failed_genesis_ruleset_checkpoint_mismatch"}
+	var zero_work := _v076_failed_genesis_zero_work()
+	if not bool(zero_work.get("accepted", false)):
+		return zero_work
+	var clock := zero_work["clock"] as Dictionary
+	var input_state := zero_work["input"] as Dictionary
+	var adapter_state := zero_work["adapter"] as Dictionary
+	var names := ["V076DeterministicKernel", "V076MilitaryPhysicalEtaOwnerV1", "V076V075ProductionAdapterV1", "V076PrivateDirectActionInputOwnerV1"]
+	var old_nodes := [_v076_kernel, _v076_eta_owner, _v076_production_adapter, _v076_private_direct_action_owner]
+	# Load the existing authored composition at runtime to avoid a preload cycle.
+	var packed := load("res://scenes/runtime/V075RuntimeComposition.tscn") as PackedScene
+	if packed == null:
+		return {"accepted": false, "reason_code": "v076_failed_genesis_scene_missing"}
+	var template := packed.instantiate()
+	var replacements: Array[Node] = []
+	var indices: Array[int] = []
+	var old_ids: Array[int] = []
+	for i in range(names.size()):
+		var fresh := template.get_node_or_null(names[i])
+		var old := old_nodes[i] as Node
+		if fresh == null or fresh.get_script() != old.get_script() or not old.unique_name_in_owner or old.owner != self:
+			template.free()
+			return {"accepted": false, "reason_code": "v076_failed_genesis_scene_binding_mismatch"}
+		replacements.append(fresh)
+		indices.append(old.get_index())
+		old_ids.append(old.get_instance_id())
+	for fresh in replacements:
+		fresh.owner = null
+		template.remove_child(fresh)
+	for i in range(old_nodes.size() - 1, -1, -1):
+		var old := old_nodes[i] as Node
+		remove_child(old)
+		old.free()
+	var new_ids: Array[int] = []
+	for i in range(replacements.size()):
+		var fresh := replacements[i]
+		add_child(fresh)
+		move_child(fresh, indices[i])
+		fresh.owner = self
+		fresh.unique_name_in_owner = true
+		new_ids.append(fresh.get_instance_id())
+	template.free()
+	_v076_kernel = replacements[0]
+	_v076_eta_owner = replacements[1]
+	_v076_production_adapter = replacements[2]
+	_v076_private_direct_action_owner = replacements[3]
+	var adapter_binding := _v076_production_adapter.call("bind_runtime_owner", _runtime_owner) as Dictionary
+	var runtime_binding := _runtime_owner.call("bind_v076_monster_production_adapter", _v076_production_adapter) as Dictionary
+	_v076_failed_genesis_recovery = {"replacement_count": 4, "old_instance_ids": old_ids, "new_instance_ids": new_ids, "accepted_business_work_discarded": false, "old_kernel_debug": clock.duplicate(true), "old_input_debug": input_state.duplicate(true), "old_adapter_debug": adapter_state.duplicate(true)}
+	if not bool(adapter_binding.get("accepted", false)) or not bool(runtime_binding.get("accepted", false)):
+		return {"accepted": false, "reason_code": "v076_failed_genesis_rebinding_failed"}
+	_v076_production_seed = 0
+	_v076_failed_genesis_hold_reason = ""
+	return {"accepted": true, "reason_code": "v076_failed_genesis_recovered"}
 
 
 func _application_transaction_rollback_failure(

@@ -48,7 +48,6 @@ func set_browser(data: Dictionary) -> void:
 
 
 func set_preview(data_variant: Variant) -> void:
-	_clear_children(preview_host)
 	if not (data_variant is Dictionary):
 		return
 	var data := data_variant as Dictionary
@@ -57,6 +56,14 @@ func set_preview(data_variant: Variant) -> void:
 	if title_text.strip_edges() == "" and body_text.strip_edges() == "":
 		return
 	var accent := _dictionary_color(data, "accent", Color("#38bdf8"))
+	var existing_title := preview_host.find_child("CardCodexHoverPreviewTitle", true, false) as Label
+	var existing_body := preview_host.find_child("CardCodexHoverPreviewBody", true, false) as Label
+	if existing_title != null and existing_body != null:
+		existing_title.text = title_text
+		existing_title.add_theme_color_override("font_color", accent.lightened(0.2))
+		existing_body.text = body_text
+		return
+	_clear_children(preview_host)
 	var preview_panel := PanelContainer.new()
 	preview_panel.name = "CardCodexHoverPreview"
 	preview_panel.add_theme_stylebox_override("panel", _card_style(accent, Color("#020617").lerp(accent, 0.13), 1, 8))

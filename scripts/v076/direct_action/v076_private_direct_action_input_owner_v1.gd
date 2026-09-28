@@ -335,7 +335,7 @@ func submit_private_military_direct_action(
 		)))
 	var eta_ticks := int(eta_result.get("eta_ticks", -1))
 	var dispatch_delay_ticks := maxi(1, eta_ticks)
-	var submission_tick := int(_kernel.current_tick())
+	var submission_tick := int(_kernel.command_tick(DOMAIN_ID))
 	var source_claimed := false
 	if _military_unit_state_owner.has_method("claim_submission"):
 		var source_claim := _military_unit_state_owner.call(
@@ -567,7 +567,7 @@ func submit_private_monster_skill_direct_action(
 			as Dictionary).duplicate(true)
 		replay["duplicate"] = true
 		return replay
-	var submission_tick := int(_kernel.current_tick())
+	var submission_tick := int(_kernel.command_tick(DOMAIN_ID))
 	var action_payload := {
 		"authorized_bundle": bundle.duplicate(true),
 		"authorization_fingerprint": str(bundle.get(

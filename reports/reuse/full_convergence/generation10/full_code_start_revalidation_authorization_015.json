@@ -1,0 +1,77 @@
+{
+  "asset_release_complete": false,
+  "authority": "Finite auth015 candidate for one preflight019-pinned source019-to-source020 tool-only repair of the Development173 zero-success fixture. This pin is not source020 review or admission. Historical full-code FAIL_UNPROVEN and release gates remain unchanged.",
+  "baseline_tool_before_sha256": "f4dbf4f2abc7442e725c8db798da1a41cf39b8687684e5906c279454c118bfac",
+  "baseline_tool_path": "tools/product_continuity/product_surface_reachability_audit.py",
+  "boundary_completion_anchor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_boundary_completion_001.json",
+    "sha256": "b7a6f3cb0287dfad55e8035688738f244aa2b4b4b4f2f90c5cb800225c659f71"
+  },
+  "boundary_source_paths": [
+    "tools/product_continuity/product_surface_reachability_audit.py",
+    "tools/product_continuity/version_continuity_selftest.py"
+  ],
+  "boundary_successor_path": "reports/reuse/full_convergence/generation10/continuity_source_boundary_successor_001.json",
+  "boundary_task_id": "V076_CONTINUITY_SOURCE_BOUNDARY_REPAIR",
+  "changed_source_paths": [
+    "tools/product_continuity/current_work_baseline_successor.py",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py",
+    "tools/product_continuity/current_work_development_lane_selftest.py"
+  ],
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "human_green": false,
+  "kind": "USER_AUTHORIZED_FINITE_FULL_CODE_START_REVALIDATION",
+  "main_resource_roles": {
+    "bootstrap": "res://scripts/v075_runtime/v075_application_bootstrap.gd",
+    "compendium_flow": "res://scripts/runtime/compendium_application_flow_controller.gd",
+    "game_screen": "res://scenes/ui/v075/V075SampleGameScreen.tscn",
+    "loading_overlay": "res://scenes/ui/v075/V075NewGameLoadingOverlay.tscn",
+    "menu_lifecycle": "res://scenes/runtime/MenuLifecycleApplicationFlowController.tscn",
+    "navigation_owner": "res://scripts/runtime/codex_navigation_runtime_controller.gd",
+    "navigation_port": "res://scripts/runtime/compendium_navigation_port.gd",
+    "public_snapshot": "res://scripts/runtime/card_codex_public_snapshot_service.gd",
+    "public_source": "res://scripts/runtime/card_codex_public_source_service.gd",
+    "readonly_query": "res://scripts/presentation/compendium_readonly_query_port.gd",
+    "runtime_composition": "res://scenes/runtime/V075RuntimeComposition.tscn"
+  },
+  "main_scene": {
+    "path": "scenes/main.tscn",
+    "sha256": "b8c94e3ac341d6eac1fe02738187a1cc334307effbad6bf79027ec6b5235093e"
+  },
+  "native20_inputs": {
+    "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/native20-deck-feedback-20260927-001/inputs-before.json",
+    "sha256": "292a8e06c8c403d8c82ac4c8b149f9f057565b5b249c9c2b4cef2b78423d7ba1"
+  },
+  "predecessor_authorization": {
+    "path": "reports/reuse/full_convergence/generation10/full_code_start_revalidation_authorization_014.json",
+    "sha256": "6929344de6496695db4736345f6f2d81a71d778abc0b222f59492fb81687f45c"
+  },
+  "preflight": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_development_preflight_019.json",
+    "sha256": "e5e521c76a0c85da26240ae4782e4278673eeddef7cf097eeed377b78f22879a"
+  },
+  "preflight_source_predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_009.json",
+    "sha256": "cfa97320108916e7f02db2a818fa0534ea0ee5e50507596af8d82db569ccd64c"
+  },
+  "production_green": false,
+  "required_gate_complete": false,
+  "reviewer": "/root/continuity_readonly",
+  "reviewer_identity_session_path": "C:/Users/Administrator/.codex/sessions/2026/09/28/rollout-2026-09-28T00-14-16-01a0e36e-60c2-79f2-8de0-09130bcb0c0c.jsonl",
+  "reviewer_thread_id": "01a0e36e-60c2-79f2-8de0-09130bcb0c0c",
+  "scope": "One exact source019-to-source020 current-content successor for three named changed continuity tools within the inherited six-source set. The existing preflight019 game input is unchanged. No full-code or release-gate status is promoted.",
+  "source_paths": [
+    "tools/product_continuity/current_work_baseline_successor.py",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py",
+    "tools/product_continuity/current_work_continuation.py",
+    "tools/product_continuity/current_work_development_lane_selftest.py",
+    "tools/v076/v076_full_code_mcp_provenance.py",
+    "tools/v076/v076_full_code_mcp_provenance_selftest.py"
+  ],
+  "source_predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_019.json",
+    "sha256": "87a8d0643802d865281ef7c4960f621f9b1dd5da6129dad80cf25433543896f1"
+  },
+  "source_successor_path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_020.json",
+  "task_id": "V076_FULL_CODE_MCP_PROVENANCE_CLOSURE"
+}

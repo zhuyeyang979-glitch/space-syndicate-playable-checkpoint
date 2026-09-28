@@ -1,0 +1,55 @@
+{
+  "task_id": "V076_CURRENT_NEXT_CONTINUATION_VALIDATION_REPAIR",
+  "status": "PASS",
+  "evidence_kind": "LOCAL_TOOLING_ONLY",
+  "predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_task_projection_completion_003.json",
+    "sha256": "bca7ffbd36eab3429052b27c5363dffe10522ac99b8bdbf4d64ddec93f98326a"
+  },
+  "reason": "Current successor revalidation after menu five-test binding and actual asset-output checks. Historical completion003 preserved; true unmocked 139/50 executed with explicit current-source PENDING state, no synthetic completion bootstrap.",
+  "source_sha256": {
+    "tools/product_continuity/current_work_continuation.py": "c9c032b3c52bc05edc38e9a3ae3417e059c98e4af769d74b0735bb6b611e150a",
+    "tools/product_continuity/current_work_continuation_selftest.py": "4b17e2cf1ac314903add778e004fb21da56d687dd0eb7ec82a40f0441ca6c0ed",
+    "tools/product_continuity/version_continuity_gate.py": "bcb94d53eb90469d2020515bace45400cb545d3cda6a3c6dd30f6113ed73c652",
+    "docs/product/generate_product_continuity_views.py": "57318b4a86918cbee420a72a418cf511549dfce03d136d9a527cdf13a51d40b8",
+    ".github/workflows/space-syndicate-version-continuity-gate.yml": "a6544edf70906e1fabfcfed463435ca1233d1689c583ae0b60c884c36926ab64"
+  },
+  "checks": [
+    {
+      "args": [
+        "tools/product_continuity/version_continuity_selftest.py"
+      ],
+      "start_utc": "2026-09-05T03:09:00.378Z",
+      "end_utc": "2026-09-05T03:09:47.734Z",
+      "exit_code": 0,
+      "stdout": "{\r\n  \"case_count\": 139,\r\n  \"check_name\": \"Space Syndicate Version Continuity Gate\",\r\n  \"failure_count\": 0,\r\n  \"failures\": [],\r\n  \"source_boundary_case_count\": 34,\r\n  \"status\": \"PASS\"\r\n}\r\nVERSION_CONTINUITY_SELFTEST|status=PASS|case_count=139|pass_count=139\r\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "tools/product_continuity/current_work_continuation_selftest.py"
+      ],
+      "start_utc": "2026-09-05T03:09:00.379Z",
+      "end_utc": "2026-09-05T03:09:24.111Z",
+      "exit_code": 0,
+      "stdout": "{\r\n  \"status\": \"PASS\",\r\n  \"case_count\": 50,\r\n  \"failure_count\": 0,\r\n  \"failures\": [],\r\n  \"cases\": [\r\n    {\r\n      \"case\": \"actual_default_gate_passes\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"actual_legal_pending_selected\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"actual_repeated_resume_no_completed_dispatch\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"completed_old_current_advances_to_legal_pending\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"repeat_old_current_does_not_redispatch_done\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"unknown_next\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"invalidated_next\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"unknown_current\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"next_dependency_not_completed\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"legacy_next_conflicts\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"history_claimed_active\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"historical_source_changed\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"mtime_policy_rejected\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"missing_projection\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"effective_request_replaced\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"action_prose_conflict\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"wrong_owner\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"stale_authorization\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"wrong_branch\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"wrong_anchor_tree\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"missing_untracked_bound_file\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"wrong_live_file_hash\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"uid_inventory_changed\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"same_head_new_uncommitted_path\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"duplicate_task\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"removed_task\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"dependency_removed\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"dependency_cycle\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"done_without_evidence\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"done_evidence_drift\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"done_marked_pending_but_completion_present\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"blocked_selected\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"stale_generated_view_even_with_marker\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"stale_view_of_current_status\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"completion_receipt_failed_check\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"next_self_reference\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"next_skips_required_steps\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"early_complete_with_unfinished_steps\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"historical_source_removed\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"historical_projection_removed\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"historical_projection_rewritten\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"historical_milestone_rewritten\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"clean_detached_ci_does_not_require_local_uid_files\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"dirty_detached_uid_loss_rejected\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"completion_trailing_fail_rejected\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"completion_nonempty_failures_rejected\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"completion_boolean_failure_count_rejected\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"explicit_historical_rows_not_dispatchable\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"actual_invalid_anchor_rejected\",\r\n      \"pass\": true\r\n    },\r\n    {\r\n      \"case\": \"no_game_or_task_executed\",\r\n      \"pass\": true\r\n    }\r\n  ],\r\n  \"fixture_scope\": \"actual Gate CLI with isolated historical validation; plus unmocked live default selection\"\r\n}\r\n",
+      "stderr": ""
+    }
+  ],
+  "limitations": [
+    "Legacy 139 and 50 checks only; development-lane negatives and production candidate have separate current evidence",
+    "No full-code provenance, asset release, Required Gate or human completion"
+  ],
+  "independent_review": {
+    "classification": "ACTUAL_READ_ONLY_REVIEW_OUTPUT_NOT_SIGNED_RECEIPT",
+    "reviewer": "governance_history_audit",
+    "case_count": 41,
+    "status": "PASS_FOR_DEVELOPMENT_LANE_VALIDATOR",
+    "source_sha256": "c9c032b3c52bc05edc38e9a3ae3417e059c98e4af769d74b0735bb6b611e150a",
+    "raw_evidence": {
+      "path": "D:/ss-v076-commercial-slice-goal-001-20260905/governance-independent-c9c032b3-direct-041cases-001.exec.json",
+      "sha256": "c097dc4ab04bfe76bc70daac0c35620a0655e849bd8c560d3c07c64eb1f15308"
+    },
+    "scope": "Direct apply positives/negatives; actual Registry continuation still separately pending recheck"
+  }
+}

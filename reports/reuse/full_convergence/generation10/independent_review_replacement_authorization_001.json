@@ -1,0 +1,44 @@
+{
+  "kind": "USER_AUTHORIZED_FINITE_INDEPENDENT_REVIEW_REPLACEMENT",
+  "work_item_id": "SPACE-SYNDICATE-WORK-COMMERCIAL-PRESENTATION-M1",
+  "task_id": "V076_CURRENT_NEXT_CONTINUATION_VALIDATION_REPAIR",
+  "review_kind": "CURRENT_SOURCE_SUCCESSOR",
+  "predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_007.json",
+    "sha256": "808a10fb2cb85ff7401425833dc954a8d4e679c64e91ea69cfa46cf2152e6a35"
+  },
+  "successor_path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_008.json",
+  "replacement": {
+    "reviewer": "/root/independent_successor_review",
+    "thread_id": "01a07ff4-dc27-7191-9628-9add76828cbb",
+    "parent_thread_id": "01a07fd8-02bf-7ba3-94a6-434aab6972af"
+  },
+  "original_reviewers": [
+    {
+      "reviewer": "/root/batch013_dynamic_audit",
+      "thread_id": "01a06ebe-58b2-7e60-9b39-bbc77c90088a"
+    },
+    {
+      "reviewer": "/root/governance_history_audit",
+      "thread_id": "01a06ed1-2d2e-74d1-a637-d8a2901bf23e"
+    }
+  ],
+  "reason": "Both original review sessions were identified and failed encrypted function-output decoding before review. New identity is distinct and explicitly authorized.",
+  "user_authorization": {
+    "path": "E:/SpaceSyndicateData/evidence/review-replacement-20260908-001/user-review-replacement-authorization-transcript-001.json",
+    "sha256": "b8cac8e4f791cb6b13489bacc7b26d2d110ab6261972a4c79891c88732f5d25b"
+  },
+  "source_paths": [
+    "tools/product_continuity/current_work_baseline_successor.py",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py",
+    "tools/product_continuity/current_work_continuation.py",
+    "tools/product_continuity/current_work_development_lane_selftest.py",
+    "tools/v076/v076_full_code_mcp_provenance.py",
+    "tools/v076/v076_full_code_mcp_provenance_selftest.py"
+  ],
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "required_gate_complete": false,
+  "human_green": false,
+  "production_green": false,
+  "legacy_operation_review_unchanged": true
+}

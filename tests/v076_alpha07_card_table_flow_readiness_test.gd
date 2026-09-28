@@ -3,6 +3,7 @@ extends SceneTree
 const MAIN_SCENE := "res://scenes/main.tscn"
 const FIXED_SEED := 900626424
 const TEST_VIEWPORT := Vector2i(1600, 960)
+const MapTargetBinding := preload("res://scripts/v074/player/v074_map_target_binding_v1.gd")
 const PresentationReceiptIdentity := preload(
 	"res://scripts/v075/presentation/v075_presentation_receipt_identity_v2.gd"
 )
@@ -16,6 +17,11 @@ var _runtime: Node
 var _director: Node
 var _arrangement: Control
 var _receipts: Array[Dictionary] = []
+var _card_queue_intents: Array[Dictionary] = []
+var _real_pointer_action_trace: Array[Dictionary] = []
+var _last_human_queue_evidence: Dictionary = {}
+var _successful_human_queue_evidence: Array[Dictionary] = []
+var _all_application_intents: Array[Dictionary] = []
 var _deck_lifecycle_receipts: Array[Dictionary] = []
 var _public_resolution_receipts: Array[Dictionary] = []
 var _natural_tail_refill_edge_count := 0
@@ -59,6 +65,9 @@ func _init() -> void:
 
 func _run() -> void:
 	root.size = TEST_VIEWPORT
+	await _assert_action_button_pointer_guards()
+	_assert_exact_card_queue_matcher()
+	_assert_hand_card_width_contract()
 	var packed := load(MAIN_SCENE) as PackedScene
 	_expect(packed != null, "production main.tscn loads")
 	if packed == null:
@@ -263,6 +272,9 @@ func _run() -> void:
 
 
 func _bind_card_table_evidence_sources() -> void:
+	var intent_callback := Callable(self, "_observe_card_queue_intent")
+	if not _screen.is_connected("application_intent_requested", intent_callback):
+		_screen.connect("application_intent_requested", intent_callback)
 	# Initial AI visibility is a production latency measurement.  Bind the
 	# heavyweight whole-world guard witnesses only after that budget is sealed,
 	# so the test's own synchronous hashing cannot delay the fixed Action Feed.
@@ -639,23 +651,21 @@ func _assert_commodity_acquisition() -> Dictionary:
 		"ordinary cards remain visible after commodity acquisition"
 	)
 	commodity_tab.pressed.emit()
+	var commodity_expected_ids := _ids_from_rows(after_facts.get("commodity_inventory", []))
+	var commodity_tab_samples: Array[Dictionary] = [
+		_sample_hand_tab_geometry(hand_rail, "commodity", 0, commodity_expected_ids),
+	]
+	var commodity_tab_ready := false
 	for _frame in range(12):
-		var commodity_cards_ready := true
-		for candidate in _hand_rail_cards(hand_rail):
-			var candidate_width := candidate.get_global_rect().size.x
-			if candidate_width < 68.0 or candidate_width > 104.0:
-				commodity_cards_ready = false
-				break
-		if (
-			dock_title != null
-			and dock_title.text.contains("商品手牌")
-			and hand_rail != null
-			and hand_rail.get_child_count() == commodity_inventory.size()
-			and int(hand_rail.get_theme_constant("separation")) >= 0
-			and commodity_cards_ready
-		):
-			break
+		# Observe an actual process frame before accepting deferred Container geometry.
 		await process_frame
+		var sample := _sample_hand_tab_geometry(hand_rail, "commodity", _frame + 1, commodity_expected_ids)
+		commodity_tab_samples.append(sample)
+		if bool(sample.get("ready", false)):
+			commodity_tab_ready = true
+			break
+	print("V076_HAND_TAB_LAYOUT|category=commodity|samples=" + JSON.stringify(commodity_tab_samples))
+	_expect(commodity_tab_ready, "commodity tab reaches exact authority and bounded geometry within twelve awaited frames")
 	_expect(
 		dock_title != null and dock_title.text.contains("商品手牌"),
 		"explicit commodity-tab input expands the commodity hand"
@@ -686,7 +696,7 @@ func _assert_commodity_acquisition() -> Dictionary:
 		)
 		var card_rect := card.get_global_rect()
 		_expect(
-			card_rect.size.x >= 68.0 and card_rect.size.x <= 104.0,
+			_hand_card_width_in_contract(card_rect.size.x, root.get_visible_rect().size),
 			"commodity card width stays bounded after acquisition (width=%.2f, rail=%s)"
 				% [card_rect.size.x, hand_rail.size]
 		)
@@ -703,24 +713,20 @@ func _assert_commodity_acquisition() -> Dictionary:
 	) as Button
 	general_tab.pressed.emit()
 	var reverted_title := _screen.find_child("DockTitle", true, false) as Label
+	var general_expected_ids := _ids_from_rows(after_facts.get("hand", []))
+	var general_tab_samples: Array[Dictionary] = [
+		_sample_hand_tab_geometry(hand_rail, "general", 0, general_expected_ids),
+	]
+	var general_tab_ready := false
 	for _frame in range(12):
-		var general_cards := _hand_rail_cards(hand_rail)
-		var general_cards_ready := not general_cards.is_empty()
-		if general_cards_ready:
-			for card in general_cards:
-				var card_rect := card.get_global_rect()
-				if card_rect.size.x < 68.0 or card_rect.size.x > 104.0:
-					general_cards_ready = false
-					break
-		if (
-			reverted_title != null
-			and reverted_title.text.begins_with("HAND ")
-			and not reverted_title.text.contains("商品手牌")
-			and hand_rail != null
-			and general_cards_ready
-		):
-			break
 		await process_frame
+		var sample := _sample_hand_tab_geometry(hand_rail, "general", _frame + 1, general_expected_ids)
+		general_tab_samples.append(sample)
+		if bool(sample.get("ready", false)):
+			general_tab_ready = true
+			break
+	print("V076_HAND_TAB_LAYOUT|category=general|samples=" + JSON.stringify(general_tab_samples))
+	_expect(general_tab_ready, "general tab reaches exact authority and bounded geometry within twelve awaited frames")
 	_expect(reverted_title != null, "dock title remains present after returning to general hand")
 	if reverted_title != null:
 		_expect(
@@ -745,7 +751,7 @@ func _assert_commodity_acquisition() -> Dictionary:
 	for card in general_cards:
 		var card_rect := card.get_global_rect()
 		_expect(
-			card_rect.size.x >= 68.0 and card_rect.size.x <= 104.0,
+			_hand_card_width_in_contract(card_rect.size.x, root.get_visible_rect().size),
 			"general hand card width stays bounded after the tab switch"
 		)
 		if previous_rect.has_area():
@@ -859,13 +865,9 @@ func _assert_human_card_zone_transition() -> String:
 	)
 	var after_queue := _flow.call("local_snapshot") as Dictionary
 	var queued_facts := _dbg_facts(after_queue)
-	_facility_trace["pending_action_id"] = str(
-		(after_queue.get("queued_actions", []) as Array)[0].get("action_id", "")
-		if not (after_queue.get("queued_actions", []) as Array).is_empty()
-		and (after_queue.get("queued_actions", []) as Array)[0] is Dictionary
-		else ""
-	)
-	_facility_trace["queue_accepted"] = true
+	var exact_receipt := _latest_accepted_card_queue_receipt(card_id, first_receipt_start)
+	_facility_trace["pending_action_id"] = str((exact_receipt.get("binding", {}) as Dictionary).get("action_id", ""))
+	_facility_trace["queue_accepted"] = queued
 	_record_multi_window_state("S6_FACILITY_CARD_COMMIT_ACCEPTED", _facility_trace)
 	_expect(
 		_card_by_id(queued_facts.get("hand", []) as Array, card_id).is_empty(),
@@ -925,6 +927,7 @@ func _assert_human_card_zone_transition() -> String:
 		first_receipt_start,
 		first_bridge_before
 	)
+	_expect(_human_queue_evidence_still_exact_once(), "first pointer submission remains exact once after presentation drain")
 	if not first_transition_id.is_empty():
 		_human_public_transition_ids.append(first_transition_id)
 	var animation_after := int((
@@ -978,6 +981,7 @@ func _assert_human_card_zone_transition() -> String:
 			or second_transition_id != first_transition_id,
 			"remove and requeue receive a fresh public action correlation identity"
 		)
+		_expect(_human_queue_evidence_still_exact_once(), "requeue pointer submission remains exact once after presentation drain")
 		if not second_transition_id.is_empty():
 			_human_public_transition_ids.append(second_transition_id)
 		_expect(
@@ -996,7 +1000,15 @@ func _assert_human_card_zone_transition() -> String:
 
 
 func _queue_human_card_through_table(card_id: String) -> bool:
+	_last_human_queue_evidence = {}
+	var expected := _first_legal_option_for_card(card_id)
+	if expected.is_empty() or str(expected.get("action_domain", "facility")) != "facility":
+		return false
+	var intent_start := _card_queue_intents.size()
+	var receipt_start := _receipts.size()
 	var hand_rail := _screen.find_child("HandRail", true, false) as HBoxContainer
+	if hand_rail == null:
+		return false
 	var card_control: Control
 	var payload: Dictionary = {}
 	for child_variant in hand_rail.get_children():
@@ -1010,6 +1022,8 @@ func _queue_human_card_through_table(card_id: String) -> bool:
 			break
 	if card_control == null:
 		return false
+	expected["card_definition_id"] = str(payload.get("definition_id", ""))
+	expected["actor_id"] = str(_runtime.call("local_player_id"))
 	if card_control.has_method("presentation_data"):
 		var semantic := card_control.call("presentation_data") as Dictionary
 		_expect(
@@ -1041,6 +1055,8 @@ func _queue_human_card_through_table(card_id: String) -> bool:
 		if candidate_rect is Rect2:
 			drop_rect = candidate_rect
 	if not drop_rect.has_area():
+		_push_mouse_button(MOUSE_BUTTON_LEFT, drag_position, false)
+		await process_frame
 		return false
 	var finish_position := drop_rect.get_center()
 	_push_mouse_motion(finish_position, finish_position - drag_position)
@@ -1053,18 +1069,44 @@ func _queue_human_card_through_table(card_id: String) -> bool:
 		false
 	) as Control
 	if choices != null and choices.is_visible_in_tree():
-		for candidate_variant in choices.find_children("*", "Button", true, false):
-			var candidate := candidate_variant as Button
-			if candidate != null and candidate.visible and not candidate.disabled:
-				candidate.pressed.emit()
-				await process_frame
-				break
+		var current_options: Array[Dictionary] = []
+		for value in (_flow.call("local_snapshot") as Dictionary).get("legal_actions", []) as Array:
+			if value is Dictionary:
+				var option := value as Dictionary
+				if str(option.get("card_instance_id", "")) == card_id and str(option.get("action_domain", "facility")) == "facility":
+					current_options.append(option)
+		var option_index := -1
+		var option_matches := 0
+		for index in range(current_options.size()):
+			if _same_facility_target(expected, current_options[index]):
+				option_index = index
+				option_matches += 1
+		var live_choices := choices.get_children()
+		if option_matches != 1 or live_choices.size() != current_options.size():
+			return false
+		var target_click := await _click_action_button(
+			live_choices[option_index], "production.target.%s" % card_id,
+			_current_facility_lease.bind(expected, false)
+		)
+		_expect(bool(target_click.get("ok", false)), "legal target is selected by one native pointer click")
+		if not bool(target_click.get("ok", false)):
+			return false
+	var binding_ready := _current_facility_lease(expected, true)
+	_expect(binding_ready, "native target selection binds the exact current card and legal facility target")
+	if not binding_ready:
+		print("V076_REQUEUE_UI_DIAGNOSTIC|stage=target_identity_mismatch|expected=%s|pending=%s" % [
+			JSON.stringify(expected), JSON.stringify(_screen.get("_pending_confirm_binding"))
+		])
+		return false
+	_expect(_card_queue_intents.size() == intent_start, "target selection does not submit before Confirm")
+	if _card_queue_intents.size() != intent_start:
+		return false
 	var confirm := _screen.find_child(
 		"CurrentActionConfirmButton",
 		true,
 		false
 	) as Button
-	if confirm == null or confirm.disabled:
+	if confirm == null or not _action_button_live(confirm, confirm.get_instance_id()):
 		var choice_debug: Array[Dictionary] = []
 		if choices != null:
 			for choice_variant in choices.find_children("*", "Button", true, false):
@@ -1106,16 +1148,38 @@ func _queue_human_card_through_table(card_id: String) -> bool:
 			"action_reason": action_reason.text if action_reason != null else "",
 		}))
 		return false
-	var accepted_before := _receipt_count("card.queue", true)
-	confirm.pressed.emit()
+	var confirm_click := await _click_action_button(
+		confirm, "production.confirm.%s" % card_id,
+		_current_facility_lease.bind(expected, true)
+	)
+	_expect(bool(confirm_click.get("ok", false)), "fixed Confirm is activated by one native pointer release")
+	# Observe the whole interval: a first accepted row is not exact-once proof.
 	for _frame in range(12):
 		await process_frame
-		if _receipt_count("card.queue", true) > accepted_before:
-			return true
-	print("V076_REQUEUE_UI_DIAGNOSTIC|stage=no_accept|receipts=%s" % JSON.stringify(
-		_receipts.slice(maxi(0, _receipts.size() - 4), _receipts.size())
-	))
-	return false
+	var matched := _exact_card_queue_match(
+		_card_queue_intents.slice(intent_start), _receipts.slice(receipt_start), expected
+	)
+	print("V076_CARD_QUEUE_POINTER_EVIDENCE|expected=%s|confirm=%s|matched=%s" % [
+		JSON.stringify(expected), JSON.stringify(confirm_click), JSON.stringify(matched)
+	])
+	_expect(not matched.is_empty(), "one exact intent and accepted receipt bind this card and target")
+	if not bool(confirm_click.get("ok", false)) or matched.is_empty():
+		print("V076_REQUEUE_UI_DIAGNOSTIC|stage=no_exact_accept|receipts=%s" % JSON.stringify(
+			_receipts.slice(maxi(0, _receipts.size() - 4), _receipts.size())
+		))
+		return false
+	var accepted_binding := matched["binding"] as Dictionary
+	var current_queue: Array = (_flow.call("local_snapshot") as Dictionary).get("queued_actions", []) as Array
+	var exact_queue_row := _exact_authoritative_queue_row(current_queue, accepted_binding)
+	_expect(not exact_queue_row.is_empty(), "the accepted action_id selects exactly one matching authoritative queue row")
+	if exact_queue_row.is_empty():
+		return false
+	_last_human_queue_evidence = {
+		"expected": expected.duplicate(true), "intent_start": intent_start,
+		"receipt_start": receipt_start, "matched": matched.duplicate(true),
+	}
+	_successful_human_queue_evidence.append(_last_human_queue_evidence.duplicate(true))
+	return true
 
 
 func _assert_public_arrangement_interaction() -> void:
@@ -1263,6 +1327,46 @@ func _assert_three_authoritative_track_handoffs(
 	var target_vacancy_path_position := initial_vacancy_path_position
 	var initial_track := _track_state(_track_authority_state())
 	var capacity := int(initial_track.get("capacity", -1))
+	# Capture the existing production finish signal after its AFTER rect sample.
+	# x == 0 alone is also true before the deferred tween has even started.
+	var completed_handoff_samples: Array[Dictionary] = []
+	var finish_observer: Callable = func(evidence: Dictionary) -> void:
+		var after_sample: Dictionary = {}
+		var trace: Variant = _screen.get("_track_screen_rect_trace")
+		if trace is Array and not (trace as Array).is_empty():
+			var last_sample: Variant = (trace as Array).back()
+			if last_sample is Dictionary:
+				after_sample = (last_sample as Dictionary).duplicate(true)
+		completed_handoff_samples.append({
+			"finish": evidence.duplicate(true),
+			"after_sample": after_sample,
+			"completed_sample_count": int(_screen.get("_track_visible_handoff_sample_count")),
+			"captured_msec": Time.get_ticks_msec(),
+			"captured_frame": Engine.get_process_frames(),
+		})
+	var finish_signal := "track_handoff_animation_finished"
+	_expect(_screen.has_signal(finish_signal), "production track exposes its completed geometry witness")
+	if not _screen.has_signal(finish_signal):
+		return human_card_id
+	var authority_edge_samples: Array[Dictionary] = []
+	var authority_edge_observer: Callable = func(receipt: Dictionary) -> void:
+		# The existing hook emits after track commit and before _begin_batch.
+		# A later process_frame may already include next-window AI acquisitions.
+		authority_edge_samples.append({
+			"receipt": receipt.duplicate(true),
+			"authority": _track_authority_state(),
+			"timing": _track_advance_timing_snapshot(),
+			"phase": str(_runtime.call("phase")),
+			"batch_number": int(_runtime.get("_batch_number")),
+			"captured_msec": Time.get_ticks_msec(),
+			"captured_frame": Engine.get_process_frames(),
+		})
+	var authority_edge_signal := "track_presentation_receipt_ready"
+	_expect(_runtime.has_signal(authority_edge_signal), "production track exposes its committed authority edge")
+	if not _runtime.has_signal(authority_edge_signal):
+		return human_card_id
+	_runtime.connect(authority_edge_signal, authority_edge_observer)
+	_screen.connect(finish_signal, finish_observer)
 	# The natural production seed reaches a legitimate Victory/FinalSettlement
 	# after its fourth batch and therefore exposes exactly three pre-terminal
 	# track advances.  This production-main probe proves those three visible
@@ -1291,9 +1395,15 @@ func _assert_three_authoritative_track_handoffs(
 			_record_multi_window_state("S12_NEXT_ACTION_WINDOW_STARTED", {
 				"track_handoff_index": handoff_index + 1,
 			})
-		var authority_before := _track_authority_state()
+		var submission_authority_before := _track_authority_state()
+		var authority_before := submission_authority_before.duplicate(true)
+		var authority_edge_samples_before := authority_edge_samples.size()
+		var maintenance_boundary_captured := false
+		var maintenance_batch_number := -1
 		var track_before := _track_state(authority_before)
 		var sequence_before := int(track_before.get("scroll_sequence", -1))
+		var generation_before := int(_screen.get("_track_transition_generation"))
+		var completed_samples_before := int(_screen.get("_track_visible_handoff_sample_count"))
 		_expect(
 			str(snapshot.get("phase", "")) == "submission",
 			"handoff %d begins at a normal submission window"
@@ -1327,6 +1437,14 @@ func _assert_three_authoritative_track_handoffs(
 				) as Button
 				if finish != null and not finish.disabled:
 					maintenance_requested = true
+					# Freeze a real same-sequence pre-advance boundary; retain the
+					# earlier submission state separately instead of rewriting history.
+					authority_before = _track_authority_state()
+					maintenance_batch_number = int(_runtime.get("_batch_number"))
+					maintenance_boundary_captured = (
+						str(_runtime.call("phase")) == "maintenance"
+						and int(_track_state(authority_before).get("scroll_sequence", -2)) == sequence_before
+					)
 					handoff_started_msec = Time.get_ticks_msec()
 					finish.pressed.emit()
 					print("V076_HANDOFF_SIGNAL_TIMING|index=%d|emit_elapsed_seconds=%.3f" % [
@@ -1342,7 +1460,8 @@ func _assert_three_authoritative_track_handoffs(
 					"committed_msec",
 					-1
 				))
-				authority_after = _track_authority_state()
+				if authority_edge_samples.size() == authority_edge_samples_before + 1:
+					authority_after = (authority_edge_samples.back().get("authority", {}) as Dictionary).duplicate(true)
 				break
 		var presentation_probe := true
 		if authority_reached_msec >= 0 and presentation_probe:
@@ -1362,8 +1481,6 @@ func _assert_three_authoritative_track_handoffs(
 			# authority lineage probe.  Avoid polling a cloned full snapshot on every
 			# frame; the next iteration still uses the production UI Lock/Finish edge.
 			projection_reached_msec = authority_reached_msec
-		if authority_after.is_empty():
-			authority_after = _track_authority_state()
 		var track_after := _track_state(authority_after)
 		var authority_sequence := int(track_after.get("scroll_sequence", -1))
 		var current_sequence := int(track_after.get("scroll_sequence", -1))
@@ -1410,6 +1527,42 @@ func _assert_three_authoritative_track_handoffs(
 			"handoff %d reaches the next player within two wall seconds"
 				% (handoff_index + 1)
 		)
+		var authority_edge_sample: Dictionary = {}
+		if authority_edge_samples.size() == authority_edge_samples_before + 1:
+			authority_edge_sample = authority_edge_samples.back().duplicate(true)
+		var authority_edge_receipt := authority_edge_sample.get("receipt", {}) as Dictionary
+		var authority_edge_facts := authority_edge_receipt.get("public_facts", {}) as Dictionary
+		var authority_edge_timing := authority_edge_sample.get("timing", {}) as Dictionary
+		var expected_advance_request := "intent.track.advance.%d" % maintenance_batch_number
+		_expect(maintenance_boundary_captured, "handoff %d freezes a maintenance pre-advance boundary at the original sequence" % (handoff_index + 1))
+		_expect(authority_edge_samples.size() == authority_edge_samples_before + 1, "handoff %d observes exactly one synchronous committed track edge" % (handoff_index + 1))
+		_expect(
+			bool(authority_edge_receipt.get("accepted", false))
+			and str(authority_edge_receipt.get("action_id", "")) == "unified_track.advance"
+			and str(authority_edge_receipt.get("request_id", "")) == expected_advance_request
+			and not str(authority_edge_receipt.get("receipt_id", "")).is_empty()
+			and int(authority_edge_facts.get("advanced_steps", -1)) == 1
+			and int(authority_edge_facts.get("authoritative_scroll_sequence", -1)) == sequence_before + 1
+			and int(authority_edge_receipt.get("committed_core_revision", -1)) == int(authority_after.get("revision", -2)),
+			"handoff %d binds its frozen authority to the real accepted advance receipt" % (handoff_index + 1)
+		)
+		_expect(
+			str(authority_edge_sample.get("phase", "")) == "maintenance"
+			and int(authority_edge_sample.get("batch_number", -1)) == maintenance_batch_number
+			and int(authority_edge_timing.get("sequence", -1)) == sequence_before + 1
+			and int(authority_edge_timing.get("committed_msec", -1)) == authority_reached_msec
+			and int(authority_edge_sample.get("captured_msec", -1)) >= authority_reached_msec,
+			"handoff %d captures after commit before the next batch can acquire cards" % (handoff_index + 1)
+		)
+		# Private test-only raw lineage, including processed_requests and their
+		# vacated positions. Never publish these authority envelopes to player UI.
+		print("V076_TRACK_AUTHORITY_EDGE_TRACE|%s" % JSON.stringify({
+			"handoff_index": handoff_index + 1,
+			"submission_before": submission_authority_before,
+			"maintenance_before": authority_before,
+			"committed_edge": authority_edge_sample,
+			"observed_later_authority": _track_authority_state(),
+		}))
 		target_vacancy_path_position = _assert_authoritative_track_transition(
 			authority_before,
 			authority_after,
@@ -1420,15 +1573,64 @@ func _assert_three_authoritative_track_handoffs(
 			_natural_tail_exit_observed = true
 		if presentation_probe:
 			var settled := false
+			var completed_sample: Dictionary = {}
 			for _settle_frame in range(180):
 				await process_frame
-				if is_zero_approx((_screen.find_child(
-					"TrackRail",
-					true,
-					false
-				) as Control).position.x):
-					settled = true
+				for sample in completed_handoff_samples:
+					var finish := sample.get("finish", {}) as Dictionary
+					var after_sample := sample.get("after_sample", {}) as Dictionary
+					if int(finish.get("scroll_sequence", -1)) != current_sequence \
+						or int(finish.get("previous_scroll_sequence", -1)) != sequence_before \
+						or int(finish.get("sequence_delta", -1)) != 1 \
+						or int(finish.get("transition_generation", -1)) != generation_before + 1 \
+						or int(sample.get("completed_sample_count", -1)) != completed_samples_before + 1 \
+						or str(after_sample.get("phase", "")) != "AFTER" \
+						or int(after_sample.get("sequence_delta", -1)) != 1 \
+						or int(after_sample.get("captured_msec", -1)) < handoff_started_msec \
+						or int(after_sample.get("captured_msec", -1)) > int(sample.get("captured_msec", -1)):
+						continue
+					var rows: Variant = after_sample.get("rows", [])
+					var mid_rects: Variant = finish.get("mid_rects", {})
+					var end_rects: Variant = finish.get("end_rects", {})
+					if not (rows is Array) or (rows as Array).is_empty() \
+						or not (mid_rects is Dictionary) or not (end_rects is Dictionary):
+						continue
+					var unique_keys: Dictionary = {}
+					var rects_complete := (rows as Array).size() == (mid_rects as Dictionary).size() \
+						and (rows as Array).size() == (end_rects as Dictionary).size()
+					for row_variant in rows as Array:
+						if not (row_variant is Dictionary):
+							rects_complete = false
+							break
+						var row := row_variant as Dictionary
+						var key := str(row.get("key", ""))
+						var mid_rect: Variant = row.get("mid_rect")
+						var end_rect: Variant = row.get("after_rect")
+						if key.is_empty() or unique_keys.has(key) \
+							or not (mid_rects as Dictionary).has(key) or not (end_rects as Dictionary).has(key) \
+							or not (mid_rect is Rect2) or not (mid_rect as Rect2).has_area() \
+							or not (end_rect is Rect2) or not (end_rect as Rect2).has_area() \
+							or mid_rect != (mid_rects as Dictionary).get(key) \
+							or end_rect != (end_rects as Dictionary).get(key):
+							rects_complete = false
+							break
+						unique_keys[key] = true
+					if rects_complete and int(_screen.get("_track_transition_generation")) == generation_before + 1 \
+						and is_zero_approx((_screen.find_child("TrackRail", true, false) as Control).position.x):
+						completed_sample = sample.duplicate(true)
+						settled = true
+						break
+				if settled:
 					break
+			# Preserve the production two-frame post-finish layout parity window.
+			if settled:
+				await process_frame
+				await process_frame
+			print("V076_TRACK_HANDOFF_COMPLETED_SAMPLE|index=%d|expected_sequence=%d|expected_generation=%d|before_count=%d|sample=%s" % [
+				handoff_index + 1, current_sequence, generation_before + 1,
+				completed_samples_before, JSON.stringify(completed_sample),
+			])
+			_expect(settled, "handoff %d has its own generation-bound finish and complete AFTER geometry" % (handoff_index + 1))
 			var terminal_snapshot := _flow.call("local_snapshot") as Dictionary
 			var terminal_phase := str(terminal_snapshot.get("phase", ""))
 			var settle_classification := (
@@ -1493,6 +1695,10 @@ func _assert_three_authoritative_track_handoffs(
 				"track_handoff_index": handoff_index + 1,
 				"advance_sequence": current_sequence,
 			})
+	if _runtime.is_connected(authority_edge_signal, authority_edge_observer):
+		_runtime.disconnect(authority_edge_signal, authority_edge_observer)
+	if _screen.is_connected(finish_signal, finish_observer):
+		_screen.disconnect(finish_signal, finish_observer)
 	if not human_card_id.is_empty():
 		var final_facts := _dbg_facts(
 			_flow.call("local_snapshot") as Dictionary
@@ -2626,6 +2832,91 @@ func _card_zone_duplicate_count(facts: Dictionary) -> int:
 	return duplicate_count
 
 
+func _sample_hand_tab_geometry(hand_rail: HBoxContainer, category: String, awaited_frames: int, expected_ids: Array[String]) -> Dictionary:
+	# Test-private observation only: no refit, queue_sort, selection, or authority mutation.
+	var reasons: Array[String] = []
+	var viewport_rect := root.get_visible_rect()
+	var facts := _dbg_facts(_flow.call("local_snapshot") as Dictionary)
+	var authority_key := "commodity_inventory" if category == "commodity" else "hand"
+	var authority_rows: Array = facts.get(authority_key, []) as Array
+	var authority_ids := _ids_from_rows(authority_rows)
+	var expected_unique: Dictionary = {}
+	for instance_id in expected_ids:
+		if instance_id.is_empty() or expected_unique.has(instance_id):
+			reasons.append("invalid_or_duplicate_expected_id")
+		expected_unique[instance_id] = true
+	if expected_ids.is_empty() or authority_ids != expected_ids or authority_ids.size() != authority_rows.size():
+		reasons.append("authority_identity_or_count_drift")
+	var title := _screen.find_child("DockTitle", true, false) as Label
+	var title_text := title.text if title != null else ""
+	var title_ready := title != null and (
+		title_text.contains("商品手牌") if category == "commodity"
+		else title_text.begins_with("HAND ") and not title_text.contains("商品手牌")
+	)
+	if not title_ready:
+		reasons.append("category_title_not_ready")
+	var cards := _hand_rail_cards(hand_rail)
+	var separation := float(hand_rail.get_theme_constant("separation")) if hand_rail != null else 0.0
+	if hand_rail == null or not hand_rail.is_visible_in_tree() or hand_rail.get_child_count() != expected_ids.size():
+		reasons.append("rail_missing_hidden_or_child_count")
+	if category == "commodity" and separation < 0.0:
+		reasons.append("commodity_negative_separation")
+	var visible_ids: Array[String] = []
+	var rows: Array[Dictionary] = []
+	var previous_rect := Rect2()
+	for card in cards:
+		var payload: Dictionary = card.call("payload") as Dictionary if card.has_method("payload") else {}
+		var instance_id := str(payload.get("instance_id", ""))
+		visible_ids.append(instance_id)
+		var rect := card.get_global_rect()
+		var rect_finite := is_finite(rect.position.x) and is_finite(rect.position.y) and is_finite(rect.size.x) and is_finite(rect.size.y)
+		var width_ok := _hand_card_width_in_contract(rect.size.x, viewport_rect.size)
+		var live := card.is_inside_tree() and card.is_visible_in_tree() and not card.is_queued_for_deletion()
+		var bounds_ok := rect_finite and rect.has_area() and viewport_rect.encloses(rect)
+		var spacing_ok := true
+		if previous_rect.has_area():
+			if category == "commodity":
+				spacing_ok = rect.position.x >= previous_rect.end.x - 1.0
+			else:
+				spacing_ok = (
+					rect.position.x >= previous_rect.position.x - 1.0
+					and previous_rect.end.x - rect.position.x <= maxf(0.0, -separation) + 1.0
+				)
+		var clips: Array[Dictionary] = []
+		var ancestor := card.get_parent()
+		while ancestor != null:
+			if ancestor is Control and (ancestor as Control).clip_contents:
+				var clip_rect := (ancestor as Control).get_global_rect()
+				var enclosed := clip_rect.encloses(rect)
+				clips.append({"path": str(ancestor.get_path()), "rect": [clip_rect.position.x, clip_rect.position.y, clip_rect.size.x, clip_rect.size.y], "encloses": enclosed})
+				bounds_ok = bounds_ok and enclosed
+			ancestor = ancestor.get_parent()
+		var expected_zone := "commodity_hand" if category == "commodity" else "general_hand"
+		var identity_ok := not instance_id.is_empty() and str(payload.get("authority_zone", "")) == expected_zone
+		var unexpanded := card.size_flags_horizontal != Control.SIZE_EXPAND_FILL
+		if not (live and identity_ok and width_ok and spacing_ok and bounds_ok and unexpanded):
+			reasons.append("card_not_ready:" + instance_id)
+		rows.append({
+			"instance_id": instance_id, "node_instance_id": card.get_instance_id(),
+			"authority_zone": payload.get("authority_zone", ""), "live": live,
+			"rect": [rect.position.x, rect.position.y, rect.size.x, rect.size.y],
+			"minimum": [card.custom_minimum_size.x, card.custom_minimum_size.y],
+			"width_ok": width_ok, "spacing_ok": spacing_ok, "bounds_ok": bounds_ok,
+			"identity_ok": identity_ok, "unexpanded": unexpanded, "clip_ancestors": clips,
+		})
+		previous_rect = rect
+	if visible_ids != expected_ids:
+		reasons.append("visible_identity_order_or_count_mismatch")
+	return {
+		"category": category, "awaited_frames": awaited_frames,
+		"process_frame": Engine.get_process_frames(), "ticks_msec": Time.get_ticks_msec(),
+		"expected_ids": expected_ids.duplicate(), "authority_ids": authority_ids,
+		"visible_ids": visible_ids, "title": title_text, "separation": separation,
+		"viewport": [viewport_rect.position.x, viewport_rect.position.y, viewport_rect.size.x, viewport_rect.size.y],
+		"rows": rows, "ready": reasons.is_empty(), "reasons": reasons,
+	}
+
+
 func _hand_rail_cards(hand_rail: HBoxContainer) -> Array[Control]:
 	var cards: Array[Control] = []
 	if hand_rail == null:
@@ -2807,6 +3098,492 @@ func _push_mouse_motion(position: Vector2, relative: Vector2) -> void:
 	event.relative = relative
 	event.button_mask = MOUSE_BUTTON_MASK_LEFT if relative.length() > 0.0 else 0
 	Input.parse_input_event(event)
+
+
+func _observe_card_queue_intent(intent: Dictionary) -> void:
+	_all_application_intents.append(intent.duplicate(true))
+	if str(intent.get("intent_kind", "")) == "card.queue":
+		_card_queue_intents.append(intent.duplicate(true))
+
+
+func _same_facility_target(left: Dictionary, right: Dictionary) -> bool:
+	for key in [
+		"card_instance_id", "target_region_id", "target_slot_id",
+		"facility_type", "industry_id", "facility_action_mode",
+	]:
+		if not left.has(key) or not right.has(key):
+			return false
+		if str(left[key]).is_empty() or left[key] != right[key]:
+			return false
+	return true
+
+
+func _current_facility_lease(expected: Dictionary, require_binding: bool) -> bool:
+	if not is_instance_valid(_screen) or not is_instance_valid(_flow):
+		return false
+	var card_id := str(expected.get("card_instance_id", ""))
+	var snapshot := _flow.call("local_snapshot") as Dictionary
+	if str(snapshot.get("phase", "")) != "submission":
+		return false
+	if str(_screen.get("_selected_card_id")) != card_id:
+		return false
+	var hand_card := _card_by_id(_dbg_facts(snapshot).get("hand", []) as Array, card_id)
+	if hand_card.is_empty():
+		return false
+	var found := false
+	for value in snapshot.get("legal_actions", []) as Array:
+		if value is Dictionary and _same_facility_target(expected, value as Dictionary):
+			found = true
+			break
+	if not found or not require_binding:
+		return found
+	var pending: Variant = _screen.get("_pending_confirm_binding")
+	if not (pending is Dictionary) or str(_screen.get("_current_action_mode")) != "card_play":
+		return false
+	return (
+		bool(MapTargetBinding.validation_report(pending).get("valid", false))
+		and _same_facility_target(expected, pending as Dictionary)
+		and str((pending as Dictionary).get("card_definition_id", ""))
+			== str(hand_card.get("definition_id", ""))
+	)
+
+
+func _action_button_live(value: Variant, instance_id: int) -> bool:
+	# A freed Variant must never be cast or dereferenced first.
+	if not is_instance_valid(value) or not (value is Button):
+		return false
+	var button := value as Button
+	if (
+		button.get_instance_id() != instance_id or button.is_queued_for_deletion()
+		or not button.is_inside_tree() or not button.is_visible_in_tree()
+		or button.disabled or button.mouse_filter == Control.MOUSE_FILTER_IGNORE
+	):
+		return false
+	var rect := button.get_global_rect()
+	if not rect.has_area() or not root.get_visible_rect().encloses(rect):
+		return false
+	var ancestor := button.get_parent()
+	while ancestor != null:
+		if ancestor is Control and (ancestor as Control).clip_contents:
+			if not (ancestor as Control).get_global_rect().encloses(rect):
+				return false
+		ancestor = ancestor.get_parent()
+	return true
+
+
+func _action_button_hit(value: Variant) -> bool:
+	if not is_instance_valid(value):
+		return false
+	var hovered: Variant = root.gui_get_hovered_control()
+	return (
+		is_instance_valid(hovered)
+		and (hovered == value or (value as Button).is_ancestor_of(hovered as Node))
+	)
+
+
+func _click_action_button(value: Variant, context: String, lease: Callable = Callable()) -> Dictionary:
+	var trace := {
+		"context": context, "ok": false, "down_count": 0, "up_count": 0,
+		"pressed_count": 0, "gui_down_count": 0, "gui_up_count": 0,
+		"route": "Input.parse_input_event", "reason": "button_not_live",
+	}
+	if not is_instance_valid(value) or not (value is Button):
+		_real_pointer_action_trace.append(trace)
+		return trace
+	var button := value as Button
+	var instance_id := button.get_instance_id()
+	trace["instance_id"] = instance_id
+	if not _action_button_live(value, instance_id):
+		_real_pointer_action_trace.append(trace)
+		return trace
+	trace["path"] = str(button.get_path())
+	trace["rect"] = button.get_global_rect()
+	var position := button.get_global_rect().get_center()
+	var on_pressed := func() -> void:
+		trace["pressed_count"] = int(trace["pressed_count"]) + 1
+	var on_gui_input := func(event: InputEvent) -> void:
+		if event is InputEventMouseButton:
+			var mouse := event as InputEventMouseButton
+			if mouse.button_index == MOUSE_BUTTON_LEFT:
+				var key := "gui_down_count" if mouse.pressed else "gui_up_count"
+				trace[key] = int(trace[key]) + 1
+	button.pressed.connect(on_pressed)
+	button.gui_input.connect(on_gui_input)
+	_push_mouse_motion(position, Vector2.ZERO)
+	await process_frame
+	var down_ready := (
+		_action_button_live(value, instance_id) and _action_button_hit(value)
+		and (not lease.is_valid() or bool(lease.call()))
+	)
+	trace["down_hit"] = down_ready
+	if down_ready:
+		trace["down_count"] = 1
+		_push_mouse_button(MOUSE_BUTTON_LEFT, position, true)
+		await process_frame
+		var up_ready := (
+			_action_button_live(value, instance_id) and _action_button_hit(value)
+			and (value as Button).get_global_rect().has_point(position)
+			and (not lease.is_valid() or bool(lease.call()))
+		)
+		trace["up_hit"] = up_ready
+		var release_position := position
+		if not up_ready:
+			# Cancel away from all buttons, but always clear the injected down state.
+			release_position = root.get_visible_rect().position - Vector2(32.0, 32.0)
+			_push_mouse_motion(release_position, Vector2.ZERO)
+		trace["up_count"] = 1
+		_push_mouse_button(MOUSE_BUTTON_LEFT, release_position, false)
+		await process_frame
+		# A successful target hides its popup; Confirm becomes disabled. Neither
+		# condition is an error AFTER release. Event/receipt evidence owns success.
+		trace["ok"] = (
+			up_ready and int(trace["pressed_count"]) == 1
+			and int(trace["gui_down_count"]) == 1 and int(trace["gui_up_count"]) == 1
+		)
+		trace["reason"] = "native_release_observed" if bool(trace["ok"]) else "release_or_lease_rejected"
+	else:
+		trace["reason"] = "down_hit_or_lease_rejected"
+	if is_instance_valid(value):
+		if (value as Button).pressed.is_connected(on_pressed):
+			(value as Button).pressed.disconnect(on_pressed)
+		if (value as Button).gui_input.is_connected(on_gui_input):
+			(value as Button).gui_input.disconnect(on_gui_input)
+	_real_pointer_action_trace.append(trace)
+	return trace
+
+
+func _exact_card_queue_match(intents: Array, receipts: Array, expected: Dictionary) -> Dictionary:
+	if intents.size() != 1 or not (intents[0] is Dictionary):
+		return {}
+	var intent := intents[0] as Dictionary
+	var intent_id := str(intent.get("intent_id", ""))
+	if intent_id.is_empty() or str(intent.get("intent_kind", "")) != "card.queue":
+		return {}
+	var parameters: Variant = intent.get("parameters")
+	if not (parameters is Dictionary):
+		return {}
+	var target: Variant = (parameters as Dictionary).get("target_binding")
+	if not (target is Dictionary):
+		return {}
+	var typed := target as Dictionary
+	if (
+		not bool(MapTargetBinding.validation_report(typed).get("valid", false))
+		or not _same_facility_target(expected, typed)
+		or str(typed.get("card_definition_id", "")) != str(expected.get("card_definition_id", ""))
+		or str((parameters as Dictionary).get("card_instance_id", "")) != str(typed["card_instance_id"])
+		or str((parameters as Dictionary).get("target_slot_id", "")) != str(typed["target_slot_id"])
+	):
+		return {}
+	var queue_receipts: Array[Dictionary] = []
+	for value in receipts:
+		if value is Dictionary and str((value as Dictionary).get("intent_kind", "")) == "card.queue":
+			queue_receipts.append(value as Dictionary)
+	if queue_receipts.size() != 1:
+		return {}
+	var receipt := queue_receipts[0]
+	var binding_variant: Variant = receipt.get("binding")
+	if (
+		not bool(receipt.get("accepted", false)) or str(receipt.get("intent_id", "")) != intent_id
+		or not (binding_variant is Dictionary)
+	):
+		return {}
+	var binding := binding_variant as Dictionary
+	for key in [
+		"card_instance_id", "card_definition_id", "target_slot_id", "target_region_id",
+		"facility_action_mode", "target_revision", "target_slot_generation",
+	]:
+		if not binding.has(key) or binding[key] != typed[key]:
+			return {}
+	if (
+		str(binding.get("action_id", "")).is_empty()
+		or str(binding.get("actor_id", "")) != str(expected.get("actor_id", ""))
+		or str(expected.get("actor_id", "")).is_empty()
+		or str(binding.get("authority_zone", "")) != "committed_escrow"
+	):
+		return {}
+	return {"intent": intent.duplicate(true), "receipt": receipt.duplicate(true), "binding": binding.duplicate(true)}
+
+
+func _exact_authoritative_queue_row(rows: Array, accepted: Dictionary) -> Dictionary:
+	var action_id := str(accepted.get("action_id", ""))
+	if action_id.is_empty():
+		return {}
+	var same_action: Array[Dictionary] = []
+	for value in rows:
+		if value is Dictionary and str((value as Dictionary).get("action_id", "")) == action_id:
+			same_action.append(value as Dictionary)
+	# Count ALL rows with this action_id before comparing their other fields.
+	if same_action.size() != 1:
+		return {}
+	var row := same_action[0]
+	for key in [
+		"action_id", "actor_id", "card_instance_id", "card_definition_id",
+		"target_slot_id", "target_region_id", "facility_action_mode",
+		"target_revision", "target_slot_generation", "authority_zone",
+	]:
+		if not accepted.has(key) or not row.has(key) or row[key] != accepted[key]:
+			return {}
+	return row.duplicate(true)
+
+
+func _exact_gesture_lifetime_evidence(
+	evidence: Dictionary, intents: Array, receipts: Array
+) -> bool:
+	var original: Variant = evidence.get("matched")
+	var expected: Variant = evidence.get("expected")
+	if not (original is Dictionary) or not (expected is Dictionary):
+		return false
+	var prior_intent: Variant = (original as Dictionary).get("intent")
+	if not (prior_intent is Dictionary):
+		return false
+	var intent_id := str((prior_intent as Dictionary).get("intent_id", ""))
+	if intent_id.is_empty():
+		return false
+	var same_intents: Array[Dictionary] = []
+	var same_receipts: Array[Dictionary] = []
+	for value in intents:
+		if value is Dictionary and str((value as Dictionary).get("intent_id", "")) == intent_id:
+			same_intents.append(value as Dictionary)
+	for value in receipts:
+		if value is Dictionary and str((value as Dictionary).get("intent_id", "")) == intent_id:
+			same_receipts.append(value as Dictionary)
+	# Count this ID even when a malformed duplicate changes intent_kind.
+	# Unrelated legitimate later gestures do not count as this gesture's duplicates.
+	if same_intents.size() != 1 or same_receipts.size() != 1:
+		return false
+	var current := _exact_card_queue_match(same_intents, same_receipts, expected as Dictionary)
+	return not current.is_empty() and current == original
+
+
+func _hand_card_width_in_contract(width: float, viewport_size: Vector2) -> bool:
+	# Frozen checkpoint008 production contract; not measured-current-width inheritance.
+	var compact := viewport_size.x < 1500.0 or viewport_size.y < 880.0
+	var narrow := viewport_size.x < 720.0
+	var minimum := 48.0 if narrow else (68.0 if compact else 84.0)
+	var maximum := 76.0 if narrow else (116.0 if compact else 132.0)
+	return is_finite(width) and width >= minimum and width <= maximum
+
+
+func _assert_hand_card_width_contract() -> void:
+	for case in [
+		{"viewport": Vector2(1600.0, 960.0), "minimum": 84.0, "maximum": 132.0},
+		{"viewport": Vector2(1366.0, 768.0), "minimum": 68.0, "maximum": 116.0},
+		{"viewport": Vector2(640.0, 960.0), "minimum": 48.0, "maximum": 76.0},
+	]:
+		var viewport_size: Vector2 = case["viewport"]
+		var minimum := float(case["minimum"])
+		var maximum := float(case["maximum"])
+		_expect(_hand_card_width_in_contract(minimum, viewport_size), "frozen width lower bound is accepted for %s" % viewport_size)
+		_expect(_hand_card_width_in_contract(maximum, viewport_size), "frozen width upper bound is accepted for %s" % viewport_size)
+		_expect(not _hand_card_width_in_contract(minimum - 1.0, viewport_size), "one pixel below width minimum is rejected for %s" % viewport_size)
+		_expect(not _hand_card_width_in_contract(maximum + 1.0, viewport_size), "one pixel above width maximum is rejected for %s" % viewport_size)
+	_expect(_hand_card_width_in_contract(132.0, Vector2(1500.0, 880.0)), "both noncompact threshold coordinates are inclusive")
+	_expect(not _hand_card_width_in_contract(117.0, Vector2(1600.0, 879.0)), "short desktop viewport still uses compact cap")
+	_expect(not _hand_card_width_in_contract(INF, Vector2(1600.0, 960.0)), "nonfinite width cannot pass")
+
+
+func _human_queue_evidence_still_exact_once() -> bool:
+	if _last_human_queue_evidence.is_empty():
+		return false
+	return not _exact_card_queue_match(
+		_card_queue_intents.slice(int(_last_human_queue_evidence["intent_start"])),
+		_receipts.slice(int(_last_human_queue_evidence["receipt_start"])),
+		_last_human_queue_evidence["expected"] as Dictionary
+	).is_empty()
+
+
+func _assert_action_button_pointer_guards() -> void:
+	# Test-owned Button fixtures precede Main. No card/receipt is injected into gameplay.
+	var host := Control.new()
+	root.add_child(host)
+	var button := Button.new()
+	button.position = Vector2(32.0, 32.0)
+	button.size = Vector2(120.0, 40.0)
+	host.add_child(button)
+	await process_frame
+	var on_success := func() -> void:
+		button.disabled = true
+		host.hide()
+	button.pressed.connect(on_success)
+	var valid := await _click_action_button(button, "helper_fixture.release_hides_and_disables")
+	_expect(
+		bool(valid["ok"]) and button.disabled and not host.visible,
+		"native release succeeds even when its pressed callback hides and disables the button"
+	)
+	button.pressed.disconnect(on_success)
+	host.show()
+	button.disabled = true
+	var disabled := await _click_action_button(button, "helper_fixture.disabled")
+	_expect(not bool(disabled["ok"]) and int(disabled["pressed_count"]) == 0, "disabled button cannot pass")
+	button.disabled = false
+	host.hide()
+	var hidden := await _click_action_button(button, "helper_fixture.hidden_parent")
+	_expect(not bool(hidden["ok"]) and int(hidden["down_count"]) == 0, "hidden ancestor cannot pass")
+	host.show()
+	# A real one-pixel ancestor clip must fail before any native button down.
+	host.clip_contents = true
+	host.size = button.position + button.size - Vector2(1.0, 0.0)
+	await process_frame
+	var clipped := await _click_action_button(button, "helper_fixture.clipped_one_pixel")
+	_expect(
+		not host.get_global_rect().encloses(button.get_global_rect())
+		and not bool(clipped["ok"]) and int(clipped["down_count"]) == 0,
+		"one-pixel ancestor clipping cannot pass the live button guard"
+	)
+	host.clip_contents = false
+	host.size = Vector2.ZERO
+	button.position = root.get_visible_rect().end - Vector2(1.0, 1.0)
+	await process_frame
+	var off_viewport := await _click_action_button(button, "helper_fixture.off_viewport")
+	_expect(
+		not root.get_visible_rect().encloses(button.get_global_rect())
+		and not bool(off_viewport["ok"]) and int(off_viewport["down_count"]) == 0,
+		"partially off-viewport button cannot pass the live button guard"
+	)
+	button.position = Vector2(32.0, 32.0)
+	# Capture a real previous instance, not an invented ID or target string.
+	var previous_button := Button.new()
+	previous_button.hide()
+	host.add_child(previous_button)
+	var previous_instance_id := previous_button.get_instance_id()
+	previous_button.queue_free()
+	await process_frame
+	_expect(
+		_action_button_live(button, button.get_instance_id())
+		and not _action_button_live(button, previous_instance_id),
+		"a different live button cannot satisfy a captured old instance identity"
+	)
+	var blocker := Control.new()
+	blocker.position = button.position
+	blocker.size = button.size
+	blocker.mouse_filter = Control.MOUSE_FILTER_STOP
+	host.add_child(blocker)
+	await process_frame
+	var covered := await _click_action_button(button, "helper_fixture.occluded")
+	_expect(not bool(covered["ok"]) and int(covered["pressed_count"]) == 0, "actual occluder blocks exact button hit")
+	blocker.queue_free()
+	await process_frame
+	var lease_state := {"calls": 0}
+	var expiring_lease := func() -> bool:
+		lease_state["calls"] = int(lease_state["calls"]) + 1
+		return int(lease_state["calls"]) == 1
+	var expired := await _click_action_button(button, "helper_fixture.expired_before_up", expiring_lease)
+	_expect(
+		not bool(expired["ok"]) and int(expired["down_count"]) == 1
+		and int(expired["up_count"]) == 1 and int(expired["pressed_count"]) == 0,
+		"expired lease cancels outside the button and releases mouse without activation"
+	)
+	var retired: Variant = button
+	button.queue_free()
+	var queued_free := await _click_action_button(retired, "helper_fixture.queued_free")
+	_expect(not bool(queued_free["ok"]), "queued-for-deletion button cannot pass")
+	await process_frame
+	var freed := await _click_action_button(retired, "helper_fixture.freed")
+	_expect(not bool(freed["ok"]), "freed Variant is rejected before cast or dereference")
+	host.queue_free()
+	await process_frame
+
+
+func _assert_exact_card_queue_matcher() -> void:
+	var expected := {
+		"card_instance_id": "card.test.confirm.001", "card_definition_id": "card.test.factory",
+		"actor_id": "player.local", "target_region_id": "region.004",
+		"target_slot_id": "slot.region.004.factory.technology", "facility_type": "factory",
+		"industry_id": "technology", "facility_action_mode": "BUILD_NEW",
+		"target_revision": 2, "target_slot_generation": 3,
+	}
+	var typed := MapTargetBinding.from_legal_option(
+		str(expected["card_instance_id"]), str(expected["card_definition_id"]),
+		expected, "target_rail", 1
+	)
+	var intent := {
+		"intent_kind": "card.queue", "intent_id": "intent.test.confirm.001",
+		"parameters": {"card_instance_id": expected["card_instance_id"],
+			"target_slot_id": expected["target_slot_id"], "target_binding": typed},
+	}
+	var binding := {
+		"action_id": "action.test.confirm.001", "actor_id": expected["actor_id"],
+		"authority_zone": "committed_escrow",
+	}
+	for key in [
+		"card_instance_id", "card_definition_id", "target_slot_id", "target_region_id",
+		"facility_action_mode", "target_revision", "target_slot_generation",
+	]:
+		binding[key] = typed.get(key)
+	var receipt := {
+		"intent_kind": "card.queue", "intent_id": intent["intent_id"],
+		"accepted": true, "binding": binding,
+	}
+	_expect(not _exact_card_queue_match([intent], [receipt], expected).is_empty(), "exact matcher accepts complete causal card and target evidence")
+	var renewed_intent := intent.duplicate(true)
+	(renewed_intent["parameters"] as Dictionary)["target_binding"] = MapTargetBinding.from_legal_option(
+		str(expected["card_instance_id"]), str(expected["card_definition_id"]), expected, "target_rail", 2
+	)
+	_expect(
+		not _exact_card_queue_match([renewed_intent], [receipt], expected).is_empty(),
+		"legitimate typed binding reseal is accepted without whole-fingerprint equality"
+	)
+	var missing := receipt.duplicate(true)
+	(missing["binding"] as Dictionary).erase("card_instance_id")
+	_expect(_exact_card_queue_match([intent], [missing], expected).is_empty(), "missing card identity cannot default to expected card")
+	for key in ["card_instance_id", "target_slot_id", "target_region_id", "target_revision", "target_slot_generation"]:
+		var wrong := receipt.duplicate(true)
+		(wrong["binding"] as Dictionary)[key] = -1 if key in ["target_revision", "target_slot_generation"] else "wrong.identity"
+		_expect(_exact_card_queue_match([intent], [wrong], expected).is_empty(), "wrong %s is rejected by exact matcher" % key)
+	var old := receipt.duplicate(true)
+	old["intent_id"] = "intent.test.old"
+	_expect(_exact_card_queue_match([intent], [old], expected).is_empty(), "old intent receipt cannot satisfy a new gesture")
+	_expect(_exact_card_queue_match([intent], [], expected).is_empty(), "missing receipt cannot pass")
+	_expect(_exact_card_queue_match([intent], [receipt, receipt.duplicate(true)], expected).is_empty(), "duplicate accepted receipts cannot pass")
+	_expect(_exact_card_queue_match([intent, intent.duplicate(true)], [receipt], expected).is_empty(), "duplicate intents cannot pass")
+	var rejected := receipt.duplicate(true)
+	rejected["accepted"] = false
+	_expect(_exact_card_queue_match([intent], [rejected], expected).is_empty(), "rejected call cannot pass")
+	var queue_row := binding.duplicate(true)
+	_expect(not _exact_authoritative_queue_row([queue_row], binding).is_empty(), "one complete current authoritative queue row matches")
+	var unrelated_row := queue_row.duplicate(true)
+	unrelated_row["action_id"] = "action.test.other"
+	_expect(not _exact_authoritative_queue_row([unrelated_row, queue_row], binding).is_empty(), "correlation selects the exact action_id rather than queue row zero")
+	var colliding_row := queue_row.duplicate(true)
+	colliding_row["card_instance_id"] = "card.test.wrong"
+	_expect(_exact_authoritative_queue_row([queue_row, colliding_row], binding).is_empty(), "one good plus one wrong row sharing action_id is rejected")
+	_expect(_exact_authoritative_queue_row([colliding_row, queue_row], binding).is_empty(), "colliding action_id is rejected in either queue order")
+	_expect(_exact_authoritative_queue_row([queue_row, queue_row.duplicate(true)], binding).is_empty(), "duplicate identical action rows are rejected")
+	_expect(_exact_authoritative_queue_row([], binding).is_empty(), "missing authoritative queue row is rejected")
+	for key in ["actor_id", "card_definition_id"]:
+		var wrong_row := queue_row.duplicate(true)
+		wrong_row[key] = "wrong.identity"
+		_expect(_exact_authoritative_queue_row([wrong_row], binding).is_empty(), "wrong queue %s is rejected" % key)
+		var missing_row := queue_row.duplicate(true)
+		missing_row.erase(key)
+		_expect(_exact_authoritative_queue_row([missing_row], binding).is_empty(), "missing queue %s is rejected" % key)
+	var evidence := {
+		"expected": expected.duplicate(true),
+		"matched": _exact_card_queue_match([intent], [receipt], expected),
+	}
+	var later_intent := intent.duplicate(true)
+	later_intent["intent_id"] = "intent.test.confirm.002"
+	var later_receipt := receipt.duplicate(true)
+	later_receipt["intent_id"] = later_intent["intent_id"]
+	(later_receipt["binding"] as Dictionary)["action_id"] = "action.test.confirm.002"
+	var later_evidence := {
+		"expected": expected.duplicate(true),
+		"matched": _exact_card_queue_match([later_intent], [later_receipt], expected),
+	}
+	var lifetime_intents: Array = [intent, later_intent]
+	var lifetime_receipts: Array = [receipt, later_receipt]
+	_expect(_exact_gesture_lifetime_evidence(evidence, lifetime_intents, lifetime_receipts), "a different later successful gesture does not duplicate the first")
+	_expect(_exact_gesture_lifetime_evidence(later_evidence, lifetime_intents, lifetime_receipts), "each recorded gesture independently matches its lifetime ID")
+	_expect(not _exact_gesture_lifetime_evidence(evidence, lifetime_intents, [receipt, later_receipt, receipt.duplicate(true)]), "late first-gesture receipt duplicate remains rejected after a later gesture")
+	_expect(not _exact_gesture_lifetime_evidence(evidence, [intent, later_intent, intent.duplicate(true)], lifetime_receipts), "late first-gesture intent duplicate remains rejected")
+	var wrong_kind_duplicate := receipt.duplicate(true)
+	wrong_kind_duplicate["intent_kind"] = "other.kind"
+	_expect(not _exact_gesture_lifetime_evidence(evidence, lifetime_intents, [receipt, wrong_kind_duplicate]), "same-ID malformed receipt cannot disappear behind kind filtering")
+	_expect(not _exact_gesture_lifetime_evidence(evidence, lifetime_intents, [later_receipt]), "missing first-gesture receipt cannot be replaced by another gesture")
+	_expect(not _exact_gesture_lifetime_evidence(evidence, [later_intent], lifetime_receipts), "missing first-gesture intent cannot be replaced by another gesture")
+	var wrong_kind_intent := intent.duplicate(true)
+	wrong_kind_intent["intent_kind"] = "other.kind"
+	_expect(not _exact_gesture_lifetime_evidence(evidence, [intent, wrong_kind_intent], lifetime_receipts), "same-ID wrong-kind intent cannot disappear behind the Screen observer queue filter")
 
 
 func _receipt_count(intent_kind: String, accepted: bool) -> int:
@@ -3544,6 +4321,8 @@ func _latest_accepted_card_queue_receipt(
 	card_id: String,
 	start_index: int
 ) -> Dictionary:
+	if card_id.is_empty():
+		return {}
 	for index in range(_receipts.size() - 1, start_index - 1, -1):
 		var receipt := _receipts[index]
 		if (
@@ -3552,8 +4331,8 @@ func _latest_accepted_card_queue_receipt(
 		):
 			continue
 		var binding := receipt.get("binding", {}) as Dictionary
-		var bound_card_id := str(binding.get("card_instance_id", card_id))
-		if bound_card_id == card_id:
+		var bound_card_id := str(binding.get("card_instance_id", ""))
+		if binding.has("card_instance_id") and bound_card_id == card_id:
 			return receipt.duplicate(true)
 	return {}
 
@@ -3706,6 +4485,22 @@ func _expect(condition: bool, message: String) -> void:
 
 
 func _finish() -> void:
+	var completed_ids: Dictionary = {}
+	_expect(not _successful_human_queue_evidence.is_empty(), "at least one successful real-pointer card submission is retained to finish")
+	for evidence in _successful_human_queue_evidence:
+		var saved := evidence.get("matched", {}) as Dictionary
+		var saved_intent := saved.get("intent", {}) as Dictionary
+		var intent_id := str(saved_intent.get("intent_id", ""))
+		_expect(not intent_id.is_empty() and not completed_ids.has(intent_id), "successful gesture records keep distinct causal IDs")
+		completed_ids[intent_id] = true
+		_expect(
+			_exact_gesture_lifetime_evidence(evidence, _all_application_intents, _receipts),
+			"pointer submission %s stays exact once through the complete natural test lifetime" % intent_id
+		)
+	print("V076_REAL_ACTION_LIFETIME|gesture_count=%d|intent_ids=%s" % [
+		_successful_human_queue_evidence.size(), JSON.stringify(completed_ids.keys()),
+	])
+	print("V076_REAL_ACTION_POINTER_TRACE|samples=%s" % JSON.stringify(_real_pointer_action_trace))
 	if _application != null and is_instance_valid(_application):
 		_application.queue_free()
 		await process_frame

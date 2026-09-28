@@ -1,0 +1,95 @@
+{
+  "asset_release_complete": false,
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "authorization_source_document": {
+    "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/source018-admission-20260927-001/auth013-source-document-001.json",
+    "sha256": "307e723115ee91d6f5df27be67f83e688a492bbab1ac8ad4aa5b143be893823d"
+  },
+  "completion_anchor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_task_projection_completion_004.json",
+    "sha256": "61e0af58f95f7a92a882cc3e0ee86825d67a60d6e4af3764e0ebb4a7444f5e81"
+  },
+  "coverage_note": "Finite Source017-to-Source018 current-content successor for four changed continuity tools. The 9611-9623 MCP document binds complete pre-reads, writes and full readbacks; the separate 9609-9610 document binds auth013. Two unchanged v076 tools and their direct check are inherited only while exact bytes match. The new baseline direct check and independent review bind the six current sources. Historical full-code provenance and all release gates remain separate.",
+  "current_sources": {
+    "tools/product_continuity/current_work_baseline_successor.py": "f76f727c02bff20ee824b31a834ecec3d335a8599f40d4c51cdfb79c9b8a2dff",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py": "4201ccdc44aac34304121fee3ceca1d77e068bd39f724316b584eb46e977d5ce",
+    "tools/product_continuity/current_work_continuation.py": "4a5b50ce517b83aabea5a58ba74ee8f6381479fe49395779cf90cdcff40d35ee",
+    "tools/product_continuity/current_work_development_lane_selftest.py": "7ba9f070ac0a4ea09baa4a3afa33f0e9270753996c8d24363864fa159501c485",
+    "tools/v076/v076_full_code_mcp_provenance.py": "c57948d3f3f4397ded97f7ec260d3e813f59085f6100166ef156124405f5205c",
+    "tools/v076/v076_full_code_mcp_provenance_selftest.py": "531711158af85490390b519135c59dba432bd426ca5121a276183950527d1ad8"
+  },
+  "direct_checks": [
+    {
+      "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/source018-admission-20260927-001/source018-baseline-selftest-direct-check-20260927T105358652Z-09f1195a.json",
+      "sha256": "b2edebde304e749c45b15bdb4bf7363ed89f588f0f21cd2c005210ea2acb9364"
+    },
+    {
+      "path": "E:/SpaceSyndicateData/evidence/full-code-negative-layer-20260908-001/provenance156-current-direct-check-001.json",
+      "sha256": "14a2176d58cc615c26925f27cf4bc800fa19cf48db67a62a8c803816038d1d04"
+    }
+  ],
+  "full_code_start_authorization": {
+    "path": "reports/reuse/full_convergence/generation10/full_code_start_revalidation_authorization_013.json",
+    "sha256": "0b15d34aa38defe9410ce175a28869d4713150ee585936d55fbbd2a20d61ee2f"
+  },
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "human_green": false,
+  "independent_direct_review": {
+    "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/source018-independent-review-20260927-001/independent-source018-six-source-review-001.json",
+    "sha256": "ab0a943dad0bb3699f61c3649c2887f7203b44d7f7ee8dbe3475aa7993a4a2d1"
+  },
+  "kind": "CURRENT_IMPLEMENTATION_SUCCESSOR_NOT_TASK_RECOMPLETION",
+  "predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_017.json",
+    "sha256": "12b1516c930e7234291940b47ee1f9e49af1dfa9dc90fca7383ea45c65564416"
+  },
+  "production_green": false,
+  "required_gate_complete": false,
+  "source_documents": [
+    {
+      "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/source018-admission-20260927-001/source018-current-document-001.json",
+      "sha256": "d474e21c0fa0c70b6c1be267193488b12212931ee31e4322281ebf3c4f8725aa"
+    }
+  ],
+  "source_transitions": [
+    {
+      "documents": [
+        {
+          "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/source018-admission-20260927-001/source018-current-document-001.json",
+          "sha256": "d474e21c0fa0c70b6c1be267193488b12212931ee31e4322281ebf3c4f8725aa"
+        }
+      ],
+      "path": "tools/product_continuity/current_work_baseline_successor.py"
+    },
+    {
+      "documents": [
+        {
+          "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/source018-admission-20260927-001/source018-current-document-001.json",
+          "sha256": "d474e21c0fa0c70b6c1be267193488b12212931ee31e4322281ebf3c4f8725aa"
+        }
+      ],
+      "path": "tools/product_continuity/current_work_baseline_successor_selftest.py"
+    },
+    {
+      "documents": [
+        {
+          "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/source018-admission-20260927-001/source018-current-document-001.json",
+          "sha256": "d474e21c0fa0c70b6c1be267193488b12212931ee31e4322281ebf3c4f8725aa"
+        }
+      ],
+      "path": "tools/product_continuity/current_work_continuation.py"
+    },
+    {
+      "documents": [
+        {
+          "path": "E:/SpaceSyndicateData/evidence/ae850e00e6a28132/source018-admission-20260927-001/source018-current-document-001.json",
+          "sha256": "d474e21c0fa0c70b6c1be267193488b12212931ee31e4322281ebf3c4f8725aa"
+        }
+      ],
+      "path": "tools/product_continuity/current_work_development_lane_selftest.py"
+    }
+  ]
+}

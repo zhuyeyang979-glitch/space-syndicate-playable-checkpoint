@@ -438,6 +438,7 @@ var _combat_map_callout_count := 0
 var _combat_map_last_sync_signature := ""
 var _selected_track_item: Dictionary = {}
 var _selected_commodity_item: Dictionary = {}
+var _hand_layout_refresh_pending := false
 var _pending_confirm_binding: Dictionary = {}
 var _military_target_choice_bindings: Array[Dictionary] = []
 var _current_action_mode := "idle"
@@ -652,6 +653,10 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_on_combat_viewport_size_changed)
 	get_viewport().size_changed.connect(_layout_bottom_countdown)
 	super._ready()
+	# The commercial menu is the single New Game entry after the first run.
+	# The inherited header control would reopen setup on an active table.
+	_new_game_button.disabled = true
+	_new_game_button.visible = false
 	var track_finished := Callable(self, "_on_track_handoff_animation_finished")
 	if not track_handoff_animation_finished.is_connected(track_finished):
 		track_handoff_animation_finished.connect(track_finished)
@@ -3721,8 +3726,6 @@ func _apply_human_flow_receipt(
 		var item := action_before.get("track_item", {}) as Dictionary
 		var kind := str(item.get("card_kind", receipt.get("card_kind", "")))
 		var destination := str(receipt.get("destination_zone", ""))
-		var color_id := str(item.get("primary_color", ""))
-		var cost := int(item.get("primary_asset_cost", 0))
 		if accepted:
 			var destination_text := (
 				"HAND"
@@ -3733,10 +3736,8 @@ func _apply_human_flow_receipt(
 				if kind == "commodity_card"
 				else destination.to_upper()
 			)
-			var payment := "免费取得" if cost <= 0 else "支付 %s资产 %d" % [
-				_combat_color_label(color_id),
-				cost,
-			]
+			# A play-asset cost is not an acquisition cash receipt.
+			var payment := "免费取得" if kind == "commodity_card" else "已购入"
 			_append_local_public_feedback({
 				"actor_label": "你",
 				"action_label": "取得" if kind == "commodity_card" else "购买",
@@ -3774,6 +3775,10 @@ func _apply_human_flow_receipt(
 			# side effect of acquisition: that made the player's ordinary cards appear
 			# to vanish immediately after a successful claim.
 		else:
+			var rejected_source_id := str(item.get("instance_id", ""))
+			if _pending_deck_acquisition_contexts.has(rejected_source_id):
+				_pending_deck_acquisition_contexts.erase(rejected_source_id)
+				_deck_acquisition_pending_cancel_count += 1
 			_current_action_reason.text = _purchase_rejection_text(
 				str(receipt.get("reason_code", "购买条件已变化"))
 			)
@@ -6537,6 +6542,11 @@ func _set_v075_chrome() -> void:
 		as Label
 	)
 	dock_title.text = "HAND + CURRENT / DIRECT ACTION"
+	# The category tabs carry the full counts. This secondary heading may
+	# elide, rather than widening the whole table beyond a laptop viewport.
+	dock_title.clip_text = true
+	dock_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	dock_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
 func _refresh_hand() -> void:
@@ -6577,8 +6587,16 @@ func _refresh_hand() -> void:
 		"commodity_inventory_count",
 		(facts.get("commodity_inventory", []) as Array).size()
 	))
-	_update_hand_dock_minimum_height(facts)
 	_update_current_action_panel()
+	if not _hand_layout_refresh_pending:
+		_hand_layout_refresh_pending = true
+		call_deferred("_refresh_hand_layout_budget")
+
+
+func _refresh_hand_layout_budget() -> void:
+	_hand_layout_refresh_pending = false
+	if is_inside_tree():
+		_apply_single_viewport_layout()
 
 
 func _render_commodity_hand_preview(facts: Dictionary) -> void:
@@ -6619,7 +6637,7 @@ func _render_commodity_hand_preview(facts: Dictionary) -> void:
 		var commodity := (commodity_variant as Dictionary).duplicate(true)
 		commodity["authority_zone"] = "commodity_hand"
 		commodity["projection_role"] = "private_commodity_card"
-		var card := _commodity_card_face(commodity, "hand_mini")
+		var card := _commodity_card_face(commodity, "dock_mini")
 		if card == null:
 			continue
 		card.scale = Vector2(0.86, 0.86)
@@ -6659,13 +6677,15 @@ func _commodity_card_face(
 		"short_effect": str(commodity.get("short_effect", commodity.get("effect", "商品操作"))),
 		"use_case": "操盘商品",
 		"purpose": "操盘商品",
-		"target_type": str(commodity.get("target_type", "商品库存")),
+		# This face inspects inventory; the untouched payload retains effect targets.
+		"target_type": "商品库存",
 		"legality_state": "可查看",
 		"play_state": "可查看",
 		"disabled": false,
 		"keywords": [
 			{"text": "操盘商品", "tooltip": "用途：操盘商品", "accent": Color("#fde68a")},
 			{"text": "商品库存", "tooltip": "独立商品手牌，不占普通手牌上限", "accent": Color("#bfdbfe")},
+			{"text": "可查看", "tooltip": "查看现有商品详情；此卡面不会直接安装或提交", "accent": Color("#86efac")},
 		],
 		"keywords_authoritative": true,
 		"illustration_key": str(commodity.get("illustration_key", "")),
@@ -6693,9 +6713,15 @@ func _fit_preview_card_row() -> void:
 	var preview_card_width := clampf(
 		(available_width - 24.0 - float(card_count - 1) * 4.0) / float(card_count),
 		48.0,
-		94.0
+		112.0
 	)
-	var preview_card_height := 112.0 if available_width >= 300.0 else 88.0
+	var short_view := get_viewport_rect().size.y < 820.0
+	var preview_card_height := 98.0 if short_view else (124.0 if available_width >= 300.0 else 104.0)
+	var preview_margin := _commodity_hand_preview_panel.get_node("PreviewMargin") as MarginContainer
+	preview_margin.add_theme_constant_override("margin_top", 2 if short_view else 5)
+	preview_margin.add_theme_constant_override("margin_bottom", 2 if short_view else 5)
+	_commodity_hand_preview_rail.custom_minimum_size.y = _hand_card_rail_height(preview_card_height)
+	_commodity_hand_preview_rail.alignment = BoxContainer.ALIGNMENT_CENTER
 	for child in _commodity_hand_preview_rail.get_children():
 		if child is Control:
 			var control := child as Control
@@ -6707,6 +6733,7 @@ func _fit_preview_card_row() -> void:
 			# Expanding a single card to the whole preview lane made its CardUI
 			# vertically exceed the fixed dock and clipped the semantic footer.
 			control.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			control.size_flags_vertical = Control.SIZE_SHRINK_END
 			control.size_flags_stretch_ratio = 0.0
 
 
@@ -6732,60 +6759,9 @@ func _render_commodity_inventory(facts: Dictionary) -> void:
 		var commodity := (commodity_variant as Dictionary).duplicate(true)
 		commodity["authority_zone"] = "commodity_hand"
 		commodity["projection_role"] = "private_commodity_card"
-		var color_id := str(commodity.get("primary_color", "industry"))
-		var level := int(commodity.get("level", 1))
-		var card := (
-			V075InteractiveCardFaceScene.instantiate()
-			as V075InteractiveCardFace
-		)
-		var tooltip := "%s · %s · Lv.%d\n来源：共享寿司轨 · %s\n%s\n合法操作：%s" % [
-			str(commodity.get("name", "商品牌")),
-			_combat_color_label(color_id),
-			level,
-			str(commodity.get("source_receipt_id", "待回执")),
-			str(commodity.get("effect", "等待 Catalog 效果投影")),
-			str(commodity.get("legal_action_summary", "查看合法目标")),
-		]
-		var presentation := {
-			"name": str(commodity.get("name", "商品牌")),
-			"effect": str(commodity.get(
-				"short_effect",
-				commodity.get("effect", "商品操作")
-			)),
-			"type": str(commodity.get("card_type", "商品牌")),
-			"rank": str(commodity.get("rank", "L%d" % level)),
-			"cost": str(commodity.get("cost", "免费")),
-			"kind": "commodity_card",
-			"route": _combat_color_label(color_id),
-			"accent": COLOR_VALUES.get(color_id, Color.WHITE),
-			"presentation": "dock_mini",
-			"summary": str(commodity.get("short_effect", commodity.get("effect", "商品操作"))),
-			"short_effect": str(commodity.get("short_effect", commodity.get("effect", "商品操作"))),
-			"use_case": "操盘商品",
-			"purpose": "操盘商品",
-			"target_type": str(commodity.get("target_type", "商品库存")),
-			"legality_state": "可查看",
-			"play_state": "可查看",
-			"disabled": false,
-			"keywords": [
-				{"text": "操盘商品", "tooltip": "用途：操盘商品", "accent": Color("#fde68a")},
-				{"text": "商品库存", "tooltip": "独立商品手牌，不占普通手牌上限", "accent": Color("#bfdbfe")},
-			],
-			"keywords_authoritative": true,
-			"illustration_key": str(commodity.get("illustration_key", "")),
-			"card_frame_key": "card.frame.commodity",
-			"tooltip": tooltip,
-		}
-		card.call("configure", commodity, presentation, false)
-		card.set_selected(
-			str(commodity.get("instance_id", ""))
-				== str(_selected_commodity_item.get("instance_id", ""))
-		)
-		card.activated.connect(_on_commodity_inventory_activated)
-		card.hover_summary.connect(
-			_on_card_hover_summary.bind("commodity_inventory")
-		)
-		_hand_rail.add_child(card)
+		var card := _commodity_card_face(commodity)
+		if card != null:
+			_hand_rail.add_child(card)
 	_fit_hand_cards_to_single_row()
 
 
@@ -7130,30 +7106,34 @@ func _fit_hand_cards_to_single_row() -> void:
 			continue
 		visible_card_count += 1
 	var card_count := maxi(1, visible_card_count)
-	var rail_separation := 6 if _active_hand_category == "commodity" else -18
+	var rail_separation := 6
 	var fit_width := (
 		available_width
 		- 16.0
 		- float(rail_separation) * float(card_count - 1)
 	) / float(card_count)
 	var min_width := 48.0 if narrow_view else (68.0 if compact_view else 84.0)
-	var max_width := 76.0 if narrow_view else (92.0 if compact_view else 104.0)
+	var max_width := 76.0 if narrow_view else (116.0 if compact_view else 132.0)
 	var card_width := clampf(fit_width, min_width, max_width)
-	var card_height_budget := 96.0 if get_viewport_rect().size.y < 820.0 else (112.0 if compact_view else 140.0)
+	var card_height_budget := _hand_card_height_budget()
 	var card_height := minf(card_width * 4.0 / 3.0, card_height_budget)
-	if _active_hand_category != "commodity" and narrow_view:
+	# Only overlap when the actual lane cannot contain the minimum-size row.
+	# Desktop lanes have enough room: do not cover neighboring names/ranks.
+	if _active_hand_category != "commodity" and card_width * float(card_count) + float(rail_separation * (card_count - 1)) > available_width - 16.0:
 		rail_separation = -int(ceil(maxf(
-			18.0,
-			(card_width * float(card_count) - available_width) / float(maxi(card_count - 1, 1))
+			0.0,
+			(card_width * float(card_count) - available_width + 16.0) / float(maxi(card_count - 1, 1))
 		)))
 	_hand_rail.add_theme_constant_override("separation", rail_separation)
-	hand_scroll.custom_minimum_size.y = card_height
+	var rail_height := _hand_card_rail_height(card_height)
+	hand_scroll.custom_minimum_size.y = rail_height
 	# ScrollContainer sizes its child from the child's minimum unless the rail
 	# explicitly participates in horizontal expansion.  Without this flag the
 	# five cards remain packed into their fallback-width cluster at the left
 	# edge even though the viewport has a full hand lane available.
 	_hand_rail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_hand_rail.custom_minimum_size = Vector2(0.0, card_height)
+	_hand_rail.alignment = BoxContainer.ALIGNMENT_CENTER
+	_hand_rail.custom_minimum_size = Vector2(0.0, rail_height)
 	for child in _hand_rail.get_children():
 		if child is Control:
 			(child as Control).custom_minimum_size = Vector2(
@@ -7161,7 +7141,24 @@ func _fit_hand_cards_to_single_row() -> void:
 				card_height
 			)
 			(child as Control).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			(child as Control).size_flags_vertical = Control.SIZE_SHRINK_END
 			(child as Control).size_flags_stretch_ratio = 0.0
+
+
+func _hand_card_rail_height(card_height: float) -> float:
+	# Reserve the existing face animation above its resting bottom alignment.
+	# The face grows around its center, so lift alone is not enough headroom.
+	return ceil(card_height + V075InteractiveCardFace.HOVER_LIFT_PX
+		+ card_height * (V075InteractiveCardFace.HOVER_SCALE - 1.0) * 0.5)
+
+
+func _hand_card_height_budget() -> float:
+	var viewport_size := get_viewport_rect().size
+	if viewport_size.x < 720.0:
+		return 96.0
+	if viewport_size.y < 820.0:
+		return 116.0
+	return 132.0 if viewport_size.x < 1500.0 or viewport_size.y < 880.0 else 156.0
 
 
 func _update_hand_dock_minimum_height(facts: Dictionary = {}) -> void:
@@ -7174,18 +7171,21 @@ func _update_hand_dock_minimum_height(facts: Dictionary = {}) -> void:
 		) as Dictionary)
 	var inventory := facts.get("commodity_inventory", []) as Array
 	var viewport_size := get_viewport_rect().size
-	var compact := viewport_size.x < 1500.0 or viewport_size.y < 880.0
 	var narrow := viewport_size.x < 720.0
 	var preview_height := 54.0 if inventory.is_empty() else (82.0 if viewport_size.x < 900.0 else 104.0)
-	var hand_height := 96.0 if viewport_size.y < 820.0 else (112.0 if compact else 140.0)
+	var hand_height := _hand_card_rail_height(_hand_card_height_budget())
 	if narrow:
 		hand_height = minf(hand_height, 96.0)
-	# DockRows = header + independent commodity preview + hand/action body +
-	# command row, with the inherited margin and row separations included.
-	var required_height := 10.0 + 30.0 + preview_height + maxf(hand_height, 108.0) + 32.0 + 12.0
+	# Commodity preview is a horizontal DockBody sibling, not an extra row.
+	# Reuse actual container minimums (including header/footer and margins)
+	# so changing inventory never adds a second vertical card-height budget.
+	var required_height := maxf(
+		dock_panel.get_minimum_size().y,
+		10.0 + 39.0 + maxf(maxf(hand_height, preview_height), 108.0) + 39.0 + 12.0
+	)
 	var available_max := maxf(
 		198.0,
-		viewport_size.y - 12.0 - 82.0 - 144.0 - 34.0 - SINGLE_TABLE_MIN_PLANET_HEIGHT
+		_single_table_available_height() - 82.0 - 144.0 - 34.0 - SINGLE_TABLE_MIN_PLANET_HEIGHT
 	)
 	dock_panel.custom_minimum_size.y = minf(required_height, available_max)
 
@@ -7784,8 +7784,8 @@ func _append_local_public_feedback(entry: Dictionary) -> void:
 
 func _append_combat_public_feedback(cue: Dictionary) -> void:
 	var event_kind := str(cue.get("event_kind", ""))
-	var payload := cue.get("public_payload", {}) as Dictionary
-	var summary := _combat_map_cue_summary(event_kind, payload)
+	var payload := _combat_public_display_payload(cue)
+	var summary := _combat_public_summary(event_kind, payload)
 	if summary.is_empty():
 		summary = "公开战斗效果"
 	_append_local_public_feedback({
@@ -7846,29 +7846,48 @@ func _ai_public_action_feed_entry(receipt: Dictionary) -> Dictionary:
 func _public_history_entry(row: Dictionary) -> Dictionary:
 	var outcome := str(row.get("outcome_id", ""))
 	var reason := str(row.get("reason_code", ""))
+	var display := V075PublicActionArrangement.public_outcome_display(row)
 	var action_label := "结算"
 	if outcome == "unified_track_acquisition":
-		action_label = "购买" if "purchased" in reason else "取得"
+		action_label = "购买" if reason == "normal_card_purchased_to_discard" else "取得"
 	elif outcome == "final_settlement":
 		action_label = "终局结算"
-	elif "facility" in outcome or "facility" in reason:
+	elif outcome == "victory_qualification_latched":
+		action_label = "胜利资格"
+	elif outcome in ["facility_action_resolved", "facility_action_fizzled"]:
 		action_label = "设施行动"
+	elif outcome in ["monster_action_resolved", "monster_action_fizzled"]:
+		action_label = "怪兽行动"
+	elif outcome in ["military_action_resolved", "military_action_fizzled"]:
+		action_label = "军队行动"
+	var target_region := str(row.get("target_region_id", ""))
+	if target_region.is_empty():
+		target_region = str(row.get("region_id", "公开目标"))
 	return {
 		"public_receipt_identity": _public_receipt_key("public", row),
 		"actor_label": "匿名玩家",
 		"action_label": action_label,
 		"subject_label": _public_card_or_effect_label(row, reason, outcome),
-		"target_label": _region_label(str(row.get("region_id", "公开目标"))),
+		"target_label": _region_label(target_region),
 		"cost_label": _public_asset_cost_label(row),
-		"status_label": "FIZZLED" if "fizzle" in reason else "RESOLVED",
-		"result_label": "FIZZLE" if "fizzle" in reason else "成功",
+		"status_label": str(display.get("status", "UNCONFIRMED")),
+		"result_label": str(display.get("result", "结果待确认")),
 	}
+
+
+func _combat_public_summary(event_kind: String, payload: Dictionary) -> String:
+	var status := _public_status_label(event_kind, payload)
+	if status == "FIZZLED":
+		return "行动未生效"
+	if status == "UNCONFIRMED":
+		return "公开结果待确认"
+	return _combat_map_cue_summary(event_kind, payload)
 
 
 func _combat_history_entry(row: Dictionary) -> Dictionary:
 	var event_kind := str(row.get("event_kind", row.get("outcome_id", "")))
 	var payload := _combat_public_display_payload(row)
-	var summary := _combat_map_cue_summary(event_kind, payload)
+	var summary := _combat_public_summary(event_kind, payload)
 	if summary.is_empty():
 		summary = "公开战斗结果"
 	return {
@@ -7890,7 +7909,8 @@ func _combat_public_display_payload(row: Dictionary) -> Dictionary:
 	# pass-through merely because the wrapper is absent.
 	var source_variant: Variant = row.get("public_payload", row)
 	if not (source_variant is Dictionary):
-		return {}
+		# Local display diagnostic only; never forwarded to an Owner or receipt.
+		return {"_display_payload_invalid": true}
 	var source := source_variant as Dictionary
 	var result := {}
 	for field_name in [
@@ -7903,6 +7923,7 @@ func _combat_public_display_payload(row: Dictionary) -> Dictionary:
 		"primary_asset_cost",
 		"asset_debit_count",
 		"fizzled",
+		"outcome",
 		"refresh_percent",
 		"new_rank",
 		"source_rank",
@@ -7923,9 +7944,9 @@ func _public_action_line(entry: Dictionary) -> String:
 		_bbcode_safe(str(entry.get("action_label", "行动"))),
 		_bbcode_safe(str(entry.get("subject_label", "一张匿名牌"))),
 		_bbcode_safe(str(entry.get("target_label", "公开目标"))),
-		_bbcode_safe(str(entry.get("status_label", "RESOLVED"))),
+		_bbcode_safe(V075PublicActionArrangement.public_state_text(str(entry.get("status_label", "UNCONFIRMED")))),
 		_bbcode_safe(str(entry.get("cost_label", "成本已结算"))),
-		_bbcode_safe(str(entry.get("result_label", "成功"))),
+		_bbcode_safe(str(entry.get("result_label", "结果待确认"))),
 	]
 
 
@@ -7939,8 +7960,8 @@ func _plain_public_action_line(entry: Dictionary) -> String:
 		str(entry.get("action_label", "行动")),
 		str(entry.get("subject_label", "一张匿名牌")),
 		str(entry.get("target_label", "公开目标")),
-		str(entry.get("status_label", "RESOLVED")),
-		str(entry.get("result_label", "成功")),
+		V075PublicActionArrangement.public_state_text(str(entry.get("status_label", "UNCONFIRMED"))),
+		str(entry.get("result_label", "结果待确认")),
 	]
 
 
@@ -7981,7 +8002,7 @@ func _public_reason_text(reason: String, outcome: String) -> String:
 		"commodity_claimed": "商品进入库存",
 		"final_settlement_committed_exact_once": "终局结果已确认",
 		"facility_action_resolved": "匿名设施牌已结算",
-	}.get(reason, outcome if not outcome.is_empty() else "公开效果") as String
+	}.get(reason, "公开效果") as String
 
 
 func _public_asset_cost_label(payload: Dictionary) -> String:
@@ -7992,9 +8013,31 @@ func _public_asset_cost_label(payload: Dictionary) -> String:
 	return "成本按规则结算"
 
 
+func _combat_public_outcome_state(payload: Dictionary) -> String:
+	# Physical mission history already publishes this finite enum. Do not copy
+	# raw mission receipts or private fields into the display projection.
+	if payload.get("_display_payload_invalid", false) == true:
+		return "UNCONFIRMED"
+	if payload.has("fizzled") and not (payload.get("fizzled") is bool):
+		return "UNCONFIRMED"
+	if not payload.has("outcome"):
+		return ""
+	var outcome := str(payload.get("outcome", ""))
+	if outcome not in ["resolved", "fizzled"]:
+		return "UNCONFIRMED"
+	if payload.has("fizzled") and (not (payload.get("fizzled") is bool) or bool(payload.get("fizzled")) != (outcome == "fizzled")):
+		return "UNCONFIRMED"
+	return "FIZZLED" if outcome == "fizzled" else "RESOLVED"
+
+
 func _public_result_label(event_kind: String, payload: Dictionary) -> String:
+	var public_outcome := _combat_public_outcome_state(payload)
+	if public_outcome == "UNCONFIRMED":
+		return "结果待确认"
+	if public_outcome == "FIZZLED":
+		return "行动未生效"
 	if bool(payload.get("fizzled", false)) or "fizzled" in event_kind:
-		return "FIZZLE"
+		return "行动未生效"
 	if event_kind in ["military_region_assault", "military_monster_assault"]:
 		return "攻击"
 	if event_kind == "monster_moved":
@@ -8005,6 +8048,9 @@ func _public_result_label(event_kind: String, payload: Dictionary) -> String:
 
 
 func _public_status_label(event_kind: String, payload: Dictionary) -> String:
+	var public_outcome := _combat_public_outcome_state(payload)
+	if public_outcome in ["UNCONFIRMED", "FIZZLED"]:
+		return public_outcome
 	if bool(payload.get("fizzled", false)) or "fizzled" in event_kind:
 		return "FIZZLED"
 	if "withdraw" in event_kind:
@@ -8355,7 +8401,31 @@ func _finish_combat_host_layout_settle() -> void:
 	_combat_host_layout_settle_scheduled = false
 	if _combat_surface_host is ScrollContainer:
 		(_combat_surface_host as ScrollContainer).queue_sort()
+	_refit_root_viewport_height()
 	_refresh_combat_geometry_snapshot()
+
+
+func _single_table_available_height() -> float:
+	# The inherited profile already expresses its safe inset in logical
+	# viewport coordinates. Never budget from the expanded ScrollContainer.
+	var content := _layout_profile.get("content_rect", Rect2()) as Rect2
+	return maxf(1.0, get_viewport_rect().size.y - 2.0 * content.position.y)
+
+
+func _refit_root_viewport_height() -> void:
+	var root_scroll := $RootMargin as ScrollContainer
+	var content := _layout_profile.get("content_rect", Rect2()) as Rect2
+	var top := content.position.y
+	var available := _single_table_available_height()
+	# Control minimums can shrink without shrinking a previously expanded
+	# anchored Control. Restore the existing safe-area height after negotiation.
+	# Keep the actual minimum: an oversized child must still fail geometry QA.
+	root_scroll.size.y = maxf(available, root_scroll.get_combined_minimum_size().y)
+	# Preserve the inherited centered oversized shell on narrow viewports;
+	# set_size can otherwise discard its horizontal grow-center offset.
+	root_scroll.position.x = (get_viewport_rect().size.x - root_scroll.size.x) * 0.5
+	root_scroll.position.y = top
+	root_scroll.queue_sort()
 
 
 func _combat_layout_plan(
@@ -8838,6 +8908,9 @@ func _apply_single_viewport_layout() -> void:
 	var header_height := 82.0 if compact else 88.0
 	var track_height := 144.0 if compact else (154.0 if wide else 148.0)
 	var target_height := 34.0 if compact else 38.0
+	header_height = maxf(header_height, header.get_minimum_size().y)
+	track_height = maxf(track_height, track_panel.get_minimum_size().y)
+	target_height = maxf(target_height, target_panel.get_minimum_size().y)
 	# Resolve the dock from the actual hand/commodity content contract.  The
 	# previous fixed 220px shell clipped five production CardUI faces as soon
 	# as the independent commodity preview and current-action row were present.
@@ -8847,10 +8920,7 @@ func _apply_single_viewport_layout() -> void:
 		dock_height = 220.0 if compact else (226.0 if wide else 220.0)
 	var narrow := viewport_size.x < COMBAT_LAYOUT_NARROW_MAX_WIDTH
 	var shell_separation := 3.0
-	var available_height := maxf(
-		1.0,
-		viewport_size.y - 12.0
-	)
+	var available_height := _single_table_available_height()
 	var fixed_height := (
 		header_height + track_height + target_height + dock_height
 		+ shell_separation * 4.0
@@ -8895,8 +8965,10 @@ func _apply_single_viewport_layout() -> void:
 	roster_panel.custom_minimum_size.x = (
 		0.0 if narrow else (154.0 if compact else 190.0)
 	)
-	if weather_strip != null:
-		weather_strip.visible = not narrow
+	# PlanetBoard already owns the collapsed weather-strip layout. A hand
+	# refresh must not resurrect that extra row after set_layout_mode hid it.
+	if weather_strip != null and narrow:
+		weather_strip.visible = false
 	if left_space_rail != null:
 		left_space_rail.visible = false
 	if right_space_rail != null:
@@ -8941,6 +9013,9 @@ func _apply_single_viewport_layout() -> void:
 	_planet_board.update_minimum_size()
 	table_area.queue_sort()
 	shell.queue_sort()
+	# Refit the ScrollContainer child after propagated minimums settle; its
+	# previous expanded size must not survive a commodity-tab height change.
+	call_deferred("_refit_root_viewport_height")
 	# HandScroll receives its final width only after the Shell/TableArea sort.
 	# Refit the five card faces on the next frame so an early projection cannot
 	# leave them permanently at the fallback width.
@@ -8991,14 +9066,15 @@ func _refresh_targets() -> void:
 
 
 func _on_track_card_activated(payload: Dictionary) -> void:
-	if payload.is_empty():
+	# Keep the in-flight source/receipt context until its accepted or rejected edge.
+	if _action_submission_pending or payload.is_empty():
 		return
 	_track_card_activation_count += 1
 	if not _selected_card_id.is_empty():
 		_clear_selected_card()
 	_pending_confirm_binding = {}
 	_selected_commodity_item = {}
-	_selected_track_item = payload.duplicate(true)
+	_selected_track_item = _current_track_item(str(payload.get("instance_id", "")))
 	_current_action_mode = "purchase"
 	_current_action_source_surface = "unified_track"
 	_current_action_started_msec = Time.get_ticks_msec()
@@ -9008,17 +9084,17 @@ func _on_track_card_activated(payload: Dictionary) -> void:
 		"unified_track"
 	))
 	_update_current_action_panel()
-	# Commodity cards retain the production one-click direct-claim contract.
-	# The fixed action panel still presents the live eligibility/reason and the
-	# accepted receipt is the confirmation edge; normal cards pause for the
-	# explicit purchase confirmation below.
+	# Acquisition is one click; targeted hand-card play still uses fixed Confirm.
+	# Resolve only the current own-segment item, never trust stale card payload facts.
 	if (
-		str(payload.get("card_kind", "")) == "commodity_card"
-		and _track_acquisition_rejection_reason(payload).is_empty()
+		str(_selected_track_item.get("card_kind", "")) == "commodity_card"
+		and _track_acquisition_rejection_reason(_selected_track_item).is_empty()
 	):
 		_action_submission_pending = true
 		_current_action_confirm_button.disabled = true
-		super._on_track_card_activated(payload)
+		super._on_track_card_activated(_selected_track_item)
+	elif str(_selected_track_item.get("card_kind", "")) == "normal_card":
+		_confirm_current_action()
 
 
 func _handle_region_selection(
@@ -9642,6 +9718,7 @@ func _confirm_current_action() -> void:
 				"external_target_global_rect": external_target_global_rect,
 				"card_projection": _selected_track_item.duplicate(true),
 			}
+			_pending_track_event = _card_summary(_selected_track_item, "unified_track")
 			_emit_intent("track.acquire", {
 				"source_instance_id": source_instance_id,
 			})
@@ -9728,6 +9805,7 @@ func _on_region_popup_closed_for_action() -> void:
 func _update_current_action_panel() -> void:
 	if not is_instance_valid(_current_action_panel):
 		return
+	_current_action_confirm_button.visible = _current_action_mode != "purchase"
 	_current_action_cancel_button.disabled = (
 		_current_action_mode == "idle" or _action_submission_pending
 	)
@@ -9737,23 +9815,18 @@ func _update_current_action_panel() -> void:
 			var rejection_reason := _track_acquisition_rejection_reason(item)
 			var claimable := rejection_reason.is_empty()
 			var kind := str(item.get("card_kind", "normal_card"))
-			var color_id := str(item.get("primary_color", ""))
-			var cost := int(item.get("primary_asset_cost", 0))
 			_current_action_title.text = "取得卡牌 · %s" % _track_item_public_name(item)
 			_current_action_details.text = (
-				"成本：%s｜来源：共享寿司轨｜去向：%s"
+				"%s｜来源：共享寿司轨｜去向：%s"
 				% [
-					"免费" if cost <= 0 else "%s资产 %d" % [
-						_combat_color_label(color_id),
-						cost,
-					],
+					"免费取得" if kind == "commodity_card" else "单击购买",
 					"商品库存"
 					if kind == "commodity_card"
 					else "DISCARD（不占手牌，满手也可取得）",
 				]
 			)
 			_current_action_reason.text = (
-				"当前合法，可确认取得"
+				"正在取得" if _action_submission_pending else "单击牌面取得"
 				if claimable
 				else _purchase_rejection_text(rejection_reason)
 			)
@@ -9774,7 +9847,7 @@ func _update_current_action_panel() -> void:
 			var target_label := "请选择高亮目标"
 			if not _pending_confirm_binding.is_empty():
 				target_label = _binding_target_label(_pending_confirm_binding)
-			_current_action_details.text = "成本：%s资产 %d｜任务：%s｜目标：%s" % [
+			_current_action_details.text = "成本：%s资产 %d｜任务：%s\n目标：%s" % [
 				_combat_color_label(color_id),
 				cost,
 				"怪兽模式" if domain == "monster" else "公共批次行动",
@@ -9802,7 +9875,7 @@ func _update_current_action_panel() -> void:
 			_current_action_title.text = "军队直接行动 · %s" % _card_type_label(
 				_selected_card_definition_id
 			)
-			_current_action_details.text = "成本：%s资产 %d｜任务：攻击一次后撤离｜目标：%s" % [
+			_current_action_details.text = "成本：%s资产 %d｜任务：攻击一次后撤离\n目标：%s" % [
 				_combat_color_label(color_id),
 				cost,
 				_binding_target_label(_pending_confirm_binding)
@@ -9852,6 +9925,9 @@ func _update_current_action_panel() -> void:
 			_current_action_reason.visible = false
 			_current_action_confirm_button.text = "确认"
 			_current_action_confirm_button.disabled = true
+	# Wrapped labels need a scene-owned height budget; retain complete details
+	# for a legitimately long target without moving submission authority.
+	_current_action_details.tooltip_text = _current_action_details.text
 	_update_fast_forward_button_state()
 
 

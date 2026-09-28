@@ -10139,3 +10139,119 @@ deleted. Evidence and the remaining action inventory are recorded in
   Generic full smoke stops at its existing Main QA save-path precondition; that
   failure is retained and is not reported as PASS. Natural main.tscn STEP11 and
   the new candidate seal remain pending; no human or production-green claim.
+
+## 2026-09-05 — Existing commercial slice: reset safety and reachable pause/continue
+
+- Explicit user approval permits non-release layered development only. Historical full-code provenance, 63 scoped asset leaves/dynamic selection, Batch013 and Required Gate remain unclosed. Frozen attempts and original dirty work are preserved; no commit or push.
+- Real MCP writes/full byte-matched readback repaired only the existing Deck lifecycle reset generation/Tween cleanup and existing commercial menu signal/back/active-session API checks. No UI, card, clock, asset, map or gameplay Owner was rebuilt. Main-scene asset registration changed only its local content hash; source/license facts were not promoted.
+- Same 4,710 source/resource input rows before and after five real headless runs: Deck69/69, menu32/32, Kernel77/77 with2000 replay/zero mismatches, public arrangement8/8 and combat privacy70/70. Full raw chain: D:/ss-v076-commercial-slice-goal-001-20260905/sentinels/bound-sentinel-evidence-003.json. Earlier failed and unbound runs remain evidence, not current PASS.
+- Real main.tscn normal New Game, tutorial skip, menu/pause, root lobby, continue at1x, return and visible Quit were operated; game stopped normally. Menu capture includes failing no-continue and repaired continue states. This does not prove card acquisition/drag or natural maintenance continuation.
+- Current continuation guard now binds fifth menu test and actual asset-validator output rather than a summary label. Independent direct review41/41; original139/139 and50/50 re-executed against current source with an explicitly pending revalidation projection, then append-only completion004 restores current validation. Final actual-lane regression is recorded in the corresponding checkpoint, not inferred here.
+- Next evidenced gameplay gap: non-automated local player remains in maintenance indefinitely. Inherited rule mandates8seconds without additional merges; implement through existing Kernel tick/sequence/replay and DBG/Runtime/Flow, never player automation or a second clock. World-freeze coverage is a separate known gap (maintenance currently still advances Monster domain); do not claim it passes.
+- Commercial candidate, Human Green and production/release acceptance remain false.
+
+
+## 2026-09-05 - Existing commodity loaded viewport delta (checkpoint 002)
+
+Kept the original Deck/menu fixes and all history. Corrected the horizontal commodity dock minimum-height budget and deferred viewport refit in the existing V075GameScreen. No new Owner, world rules, card catalog, or asset quantity logic. Actual authenticated MCP patches/writes and complete readbacks are retained outside the repo.
+
+Fresh same-input automation: commodity 279, responsive 144, readiness 266, deck 69, kernel 77 (+2000 replays/0 mismatches), arrangement privacy 8, combat privacy 70, commercial shell 32: all 945 checks passed. Current source/UI guards and smoke --check-only passed. Normal main window pointer acquisition of one commodity succeeded with ordinary hand still 5; both hand tabs and header/footer fit 1600x960. This is agent-operated evidence, not Human Green.
+
+Independent review also found real MCP read_file uses an embedded truncation marker, not necessarily a truncated field. Shared complete-read validation now checks the actual 200..500000 character clamp and marker. Existing historical provenance barriers remain intact; scoped triplet helper does not prove unrecovered authorship. Source provenance selftest now 127/127.
+
+Current reuse/continuation checks are NOT all green: 139 suite 137/139, 50 suite 48/50, development lane 53/64. Frozen preflight002 still binds old inputs/asset registry, so the actual entry correctly HOLDs with no selected task. A new baseline must bind the complete predecessor-to-current MCP delta, not only final patch triplets. Asset row internal.v075_game_screen was updated by MCP to actual current bytes; existing 61-row asset validator passes, but 63 retained expanded asset leaves and dynamic/export closure remain unproven.
+
+Maintenance natural 8-second timeout/world freeze, three natural action windows, STEP13-15 and commercial/human acceptance remain incomplete. No commit, push, formal generation rerun, deletion, reboot or pagefile change. Continue from reports/reuse/full_convergence/generation10/commercial_slice_continuity_checkpoint_002.md, preserving all dirty work.
+
+
+## 2026-09-05 - Current-source successor and validated Deck continuation (checkpoint 003)
+
+Preserved checkpoint002 failures and all dirty work. The new finite successor consumer validates the complete fixed-root preflight chain, exact parent-to-child input delta, every MCP transition/readback and inherited asset identities. It does not reset either completed continuity task, invent HTTP status for recovered legacy calls, or convert historical provenance to PASS.
+
+Current six tooling sources were written/read through real MCP, independently traced to original calls. Fresh results: original139/139, continuation50/50, development lane65/65 (64 inherited plus1 positive), provenance156/156, successor92/92. Independent current-source review and independent actual CLI double-resume PASS. The actual entry selected existing DECK_LIFECYCLE_PRESENTATION_SLICE_V1 twice, read-only, executed0; both completed tasks remain DONE. Complete references are in checkpoint003 and external evidence root D:/ss-v076-commercial-slice-goal-001-20260905.
+
+No product code changed in this segment. The unchanged eight-group945 product baseline remains byte-bound retained evidence, not new game runs. Fresh asset validator61rows PASS and220dependencies rehashed;63 unknown leaf identities and dynamic/license/export scope remain open. Full historical MCP, asset release, Batch013, Required, commercial slice, Human Green and production green remain unfinished.
+
+Next in the same validated Deck slice: extend existing Kernel/Runtime/DBG for inherited8second maintenance expiry with world-time freeze; preserve accepted military ETA and Monster lineage, exact-once/manual races, replay/snapshots and terminal macro boundary. No new time Owner, gameplay Owner or UI rewrite. Then verify three natural30second windows and terminal/feedback behavior. Not implemented by this tooling milestone. No commit/push, frozen formal rerun or deletion.
+
+
+## 2026-09-05 - Commercial slice checkpoint004
+
+Inherited Kernel world-time and eight-second maintenance are implemented on the existing Owners;16 product/scene/test sources plus6 generated UIDs. Real MCP writes/full readbacks and independently checked current16/4 source chains are retained. Current18 groups pass1613 checks,4725 inputs unchanged;2000 Kernel replays have zero mismatch. Normal main completed four1x30-second windows, a real local play and commodity claim, one settlement/presentation, and frozen terminal clock, then stopped.
+
+Fresh continuity139/139, continuation50/50, expanded lane149/149, provenance156/156 and successor143/143 pass. Asset008 existing61-row gate passes after exactly two current-blob hash updates;341 static dependencies and63 unknowns remain. Full historical provenance, assets, Batch013, Required, commercial and human acceptance remain incomplete. Supplementary AI45/53 and Victory60/61 failures are frozen: next migrate only the old AI test clock driver and fix the settled-paused diagnostic no-op, preserving all privacy and exact-once assertions. Full smoke legacy-facade failure remains separate. No commit/push/deletion/formal retry. See reports/reuse/full_convergence/generation10/commercial_slice_continuity_checkpoint_004.md.
+
+## 2026-09-05 commercial slice checkpoint005: inherited clock repairs closed
+
+Existing Runtime diagnostic terminal re-entry and AI/Victory tests repaired through real MCP with complete readback; no new Owner or asset. Current20 standard groups1756 checks plus2000 replay PASS; inherited UI/visual/check-only/pacing11/clock21 PASS. Fresh continuity139, continuation50, development-lane173, provenance156 and successor143 PASS. Independent actual continuation twice selects only existing Deck non-release lane and keeps two DONE tasks completed. Preflight005/source successor004 bind exact current inputs. Normal MCP main observation confirms first160tick maintenance expiry and clean game stop; hand-dock diagnostic and card readability remain open. Historical failures, full-code FAIL_UNPROVEN,63 asset gaps, Batch013/Required/human/commercial incompletion remain. Next fix only evidenced public-feedback success/fizzle/target/text presentation using existing Screen and Arrangement. No commit/push/deletion/formal retry. See reports/reuse/full_convergence/generation10/commercial_slice_continuity_checkpoint_005.md.
+
+
+## 2026-09-05 — Commercial slice checkpoint006: truthful public outcomes
+
+Existing Screen/Arrangement public-feedback display repaired via actual MCP and complete byte-matched readback; typed fizzles no longer display success and preserve public target region. No authority, queue, receipt, card or asset reimplementation. Current20 groups1992 checks plus2000 deterministic replays, five supplementary checks,139/50/173 and independent156/143 PASS; full historical smoke is not closed by check-only. Natural main facility-fizzle text verified; errors0 and normal stop. Actual continuation and independent twice select only existing Deck development. A stale captured work-object binding was caught by the real Gate and corrected; original HOLD/raw evidence retained. See reports/reuse/full_convergence/generation10/commercial_slice_continuity_checkpoint_006.md (fa50129f32b60928c28e22cef921f749f078a0f1a81909d9bc524157c9491e06). Next: strict actual hand-dock height budget, then separate mini-card readability. Historical provenance/63 asset leaves/Batch013/Required/Human/commercial acceptance remain unclosed; all dirty history and303UIDs preserved; no commit/push/deletion/formal rerun.
+
+
+## 2026-09-05 — Commercial slice checkpoint007: bounded hand-dock height
+
+Existing Screen now shares actual logical safe-area height across table/dock/root budgets; child minima and strict existing auditor retained. Original loaded12 rows preserved with6 initial/selected samples, including a2px overflow rejection. Real MCP and full byte-equal readbacks: current Screen e24a5937a7c3f209d243a31bccfc4a1112ad1d0c322ef9e4d52fccb44da35d17; loaded test154d22e338306a43f5eee3b458b8abc296f4946311584ae8f5d284a28a5774b6.
+Current focused494/502/144 and full20 groups2207 assertions plus2000Kernel replays PASS;5 supplemental PASS (smoke is check-only, not historical behavioral closure). Current139/50/173 and independent156/143 PASS. Full4725 inputs unchanged; scoped342 dependencies/23source pins keep63 unknown leaves.
+Normal Main initial/postskip bottom950, loaded/selected948 in960; one commodity claim and one own-hand selection, no implicit submission, errors0/normal stop. Independent exact007 bindings and twice real resume PASS;2DONE retained. Preflight007 a3de2ed45f69bc8c30b5407cfef8e78339a67ef965083d8dbb5e44796b60aac5 appends006; source004 unchanged.
+Next: existing miniature-card readability. Real read-only pre-repair main confirms ordinary overlap/oversized accent strip and commodity94x118 face with163px frame; actual commodity has2 wrapping chips (generic limit4). Preserve generic mini/full and use dedicated dock_mini for production commodity, retaining inventory/inspect-only semantics.
+Checkpoint reports/reuse/full_convergence/generation10/commercial_slice_continuity_checkpoint_007.md 1f73badfd1322b65897b70bd01ed61fd31585da90e482c08d320613ddcf5ea3a. All dirty history/303UIDs preserved, no commit/push/deletion/formal retry. Historical MCP/assets/Batch013/Required/full smoke/commercial/Human/production remain independently incomplete.
+
+## 2026-09-05 — Commercial slice miniature-card checkpoint008
+
+Existing Deck lane only. Dedicated miniature density, non-overlapping hand/hover budget and4px accent strip repaired through actual MCP and full byte readbacks; generic/full and commodity inspect-only authority retained. Current20 groups4180 assertions +2000 deterministic replays,5 inherited, two separate illustration checks131/208; fresh139/50/173 and independent156/143 PASS. Full4725 input and11 execution pins stable. Actual Main commodityclaim0to1/hand5, natural four-batch one settlement, feedbackskip and normal stop; no complete three-window player playthrough or Human Green. 1px action details, central public mini text and unwired Codex subpages remain local gaps. Historical full-code FAIL_UNPROVEN,63 asset leaves, Batch013, Required/full behavioral smoke and commercial acceptance stay open. Preflight008 appends007, source successor004/twoDONE/303UIDs preserved. No commit/push, deletion or frozen formal retry. See reports/reuse/full_convergence/generation10/commercial_slice_continuity_checkpoint_008.md (SHA256 788b3655f6cd5f5de3b673eb8838a11e7bc574844ee25e90347da509f19d9c62); final doc-only rebind and actual resume are separate external records.
+
+
+## 2026-09-05 — Existing commercial Deck slice: action details and three natural windows
+
+Checkpoint009: reports/reuse/full_convergence/generation10/commercial_slice_continuity_checkpoint_009.md (8b0ad617916f4db6d4ff7a540cb330cfb6dda600138a03e142ba6c7ef8a1aa6b). Existing1px details repaired within its own scene budget; no Owner/rule/assets/table rewrite. Three real Main windows now each confirm one exact-bound hand card (5to4), naturally replenish/discard and reach one terminal settlement; feedback skipped, no human answers, MCP normal stop/error0. Current20=4390 plus2000 replay/0 mismatch and5 inherited PASS; focused3323 overlaps20. Fresh139/50/173 and independent156/143 PASS. All4725 inputs/11 execution pins matched; original source/cache/strict root/negative checks retained. Real MCP five-file source chains and complete readbacks, source consumer and independent runtime/baseline reviews recorded in009. Prior failures and all303 untrackedUIDs preserved. Historical full-code FAIL_UNPROVEN, assets/Batch013/Required/full smoke/commercial/human remain open. Next: existing CentralPublicActionArrangement small-card readability, exact public target/state chips and measured own-surface geometry; action-details and three-window work must not be restarted. No commit/push or frozen formal rerun.
+
+
+## 2026-09-06 — Existing commercial slice checkpoint010 (non-release)
+
+Public Arrangement mini/hover containment and immutable resolution caption are repaired on the existing table. No new Owner/asset/rules; three product/test files plus two MCP-operation validation files changed through real MCP/full readback. Fresh current20:4793/4793 +2000 deterministic replays, five inherited checks, focused155 and Human905 (overlap not double-counted), and actual Main003 natural15 receipts/15 terminals with normal stop. Current139/50/173 and independent209/156/source/asset/runtime/baseline/continuation reviews pass. Input4725/UID1635 (303 historical untracked) and11 execution pins preserved; raw time-bearing captures remain, derived content snapshots only move observation times out of the compared payload. Full smoke remains check-only, first receipt8.373s is not performance acceptance. Full-code FAIL_UNPROVEN,63 asset leaves,Batch013/Required,commercial/human/production acceptance remain open. Existing7 steps/2 DONE are preserved; next is current ordinary-card acquisition plus full real-pointer drag/target/fixed-confirm evidence, then existing Codex and remaining slice checks. Detailed append-only handoff: reports/reuse/full_convergence/generation10/commercial_slice_continuity_checkpoint_010.md (ef7491da9738f81b9d4522312c9d241597493098679249013a19a77ba6848749). No commit or push.
+
+
+## 2026-09-08 — E-drive local development storage increment
+
+User requested persistent E-drive storage and evidence-aware cleanup. Added local_storage_policy.psm1 and invoke_local_development.ps1; reused the existing test runner and connected the role editor launcher. New local output roots are E:/SpaceSyndicateData/{evidence,temp,profiles}/<project-key>. Guard rejects C/outside paths, links, missing E capacity and low C reserve; no fallback. Scope: reports/reuse/full_convergence/generation10/local_storage_e_drive_scope_001.json. Actual22 storage checks pass. Actual guarded editor PID20752 reports APPDATA/LOCALAPPDATA/TEMP/TMP on E via MCP3703/3704. Guarded smoke --check-only passes, not behavioral smoke.
+
+All4725 product inputs remain identical to accepted preflight012; original139/50/173 outputs from09-07 recovered and verified as prior evidence, not rerun claims. Raw MCP current-source records live at E:/SpaceSyndicateData/evidence/storage-policy-20260908-001. Prior metadata-ID draft and no-change patch3684 mismatch remain recorded; current content readbacks match. Cloud branch HEAD matches c74093a01092a991562cca0d5ee89c12e364e9cf but dirty/untracked work is not cloud-backed. Exact9 synthetic temporary targets revalidated (~1.63GB); deletion rejected before execution, deleted0/freed0, no alternative bypass. Unique recovery backup, sessions, saves, UID and all historical evidence retained.
+
+Current task remains existing Deck slice, next ordinary one-click acquisition through existing purchase authority; no economy values invented. Storage/tooling changes do not close full-code, asset, Required, commercial or human acceptance. No commit/push or formal Gen rerun.
+
+
+## 2026-09-08 — Ordinary one-click through the existing acquisition path
+
+Local three-file delta passes full945 Human and unchanged CardTable1161. Actual Main MCP single click binds source00000000 / intent000007 / personal000013 and discard1 while hand5 stays unchanged; duplicate position click adds no intent; logs0 and clean game stop. See reports/reuse/full_convergence/generation10/commercial_slice_normal_one_click_checkpoint_001.md and E evidence summary b4b8a3179d71b1254ad160a7a9af1ec1dbe683f40d967371e34cf01f19bbeaf4. All writes/readbacks realMCP; first diagnostic failures retained. No cash/Owner/asset/Kernel change. Await E source-evidence admission and fresh affected baseline plus independent review; do not claim full-code, Required, commercial or human completion.
+
+
+## 2026-09-08 — Bounded E evidence reader
+
+Existing reader now admits only E:/SpaceSyndicateData/evidence beside immutable D history, with strict path/hash/link rejection. Actual24 new checks plus156/447 existing selftests pass; actual E MCP source-chain consumer passes. Independent agent returned401 Unauthorized; no independent pass or source008 registration. See reports/reuse/full_convergence/generation10/e_drive_evidence_reader_checkpoint_001.md. Product one-click945/1161/Main proof preserved; no new product change or final acceptance claim.
+
+
+## 2026-09-08 — Current ordinary one-click asset binding
+
+Actual asset gate found the old internal.v075_game_screen blob hash and rejected it. MCP corrected only that content binding; fresh canonical registry/query gate nowPASS for61 entries. Scoped342 dependencies unchanged,63 gaps retained,494 before/after inputs equal. Source inheritance separately checked. See reports/reuse/full_convergence/generation10/one_click_asset_binding_checkpoint_001.md and E scoped-assets-022.json e72d2f595c7109eb6ce4c11a2444a304096bcf3ce94d609c2b45fb252a84bac4. Independent source-review retry still401; no source008/product baseline admission, Human/Required/commercial pass, or formal rerun.
+
+
+## 2026-09-08 — Current one-click affected baseline completed
+
+Single serial25-target run passed:20groups4833 assertions plus2000replays/no mismatch;5 supplements including only check-only smoke.4725 product inputs and19 tool pins stayed equal across27 captures. Evidence f8494d8b1f2dd1d522acc09b79dadc43080cb6e838646459a9de075255068480; see reports/reuse/full_convergence/generation10/one_click_affected_baseline_checkpoint_001.md. Independent review remained401 across3 consecutive goal turns and both allowed roles. No source008/preflight admission or Human/Required/commercial completion claim; preserve review-ready package and stop at this external boundary.
+
+
+## 2026-09-08 — User-authorized independent review replacement
+
+Both original reviewer tasks failed encrypted-history decoding after parent-session recovery. The user explicitly approved an independent replacement; its final six-source review passes with exact task identity, authorization and source008 bindings. Current-source admission alone changed; historical operation-review rules remain unchanged. Actual MCP read/write/fullreadback chains and464 passing focused checks are preserved at E:/SpaceSyndicateData/evidence/review-replacement-20260908-001. The initial single assertion failure and test-only correction remain auditable. Source008 is registered; current one-click product preflight is being independently reviewed. See reports/reuse/full_convergence/generation10/independent_review_replacement_checkpoint_001.md. Historical full-code FAIL_UNPROVEN, asset/Required/Human/production acceptance remain open.
+
+
+## 2026-09-08 — Confirmed independent review replacement and native development admission
+
+Source008 and preflight014 now have scoped independent review and actual current native evidence. Native20:4833 checks,2000 replays,0 mismatches;24 input observations bind4725 unchanged files and19 pins. The first five native successes were retained after sequence001 stopped before launching target6; remaining15 ran once with stable runner markers and the unchanged full terminal validator. Derived A remains rejected. Original25 and inherited5 remain intact.
+
+Normal Resume after generated view refresh returned READY / DEVELOPMENT_ONLY_NOT_RELEASE with no reasons. Actual continuity checks139,50,197 all passed; focused successor464 had already passed on the same current six-source set. Source008 authorizes only the exact replacement reviewer and source set. Historical failures, two DONE states,63 unresolved asset leaves and all release/human/production limitations are unchanged.
+
+Checkpoint: reports/reuse/full_convergence/generation10/independent_review_replacement_checkpoint_002.md | SHA256 9109cb09c832bab74056beff17ff536b8c89869d2ae7852ff38a45632ca32e6d. Final projection refresh and read-only Resume are recorded after this append. Next product path remains existing public Card Codex current-catalog adaptation; no new Card Codex or economy implementation is claimed by this review closure.

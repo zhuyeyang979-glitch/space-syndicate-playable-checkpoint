@@ -1,0 +1,82 @@
+{
+  "kind": "CURRENT_IMPLEMENTATION_SUCCESSOR_NOT_TASK_RECOMPLETION",
+  "completion_anchor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_task_projection_completion_004.json",
+    "sha256": "61e0af58f95f7a92a882cc3e0ee86825d67a60d6e4af3764e0ebb4a7444f5e81"
+  },
+  "authorization": {
+    "path": "reports/reuse/full_convergence/generation10/commercial_slice_layered_authorization_001.json",
+    "sha256": "73add2b32c712381bde1b0f9fa267c65c08ed413a26274bdd71547d306cdc2b2"
+  },
+  "predecessor": {
+    "path": "reports/reuse/full_convergence/generation10/continuity_source_successor_revalidation_010.json",
+    "sha256": "f1863067c72c9df3bb5fc462ac0a224c1a08f4b265ddbcfa9b9fd8280d4be2e1"
+  },
+  "full_code_start_authorization": {
+    "path": "reports/reuse/full_convergence/generation10/full_code_start_revalidation_authorization_002.json",
+    "sha256": "12e5fe05a42d72cf0317de96aac99a8ac77817d035ca578b7c16a718866a7c35"
+  },
+  "current_sources": {
+    "tools/product_continuity/current_work_baseline_successor.py": "c22c9fcb9583639749219a0d559999fce9a0db6c11945364ea1f1745f0ca071c",
+    "tools/product_continuity/current_work_baseline_successor_selftest.py": "3ddf5450e5732500d38f376258751b7d59f04f0163279f2db66cb96ddaf46a6c",
+    "tools/product_continuity/current_work_continuation.py": "4e2c23918bd48dd2ca536b7d9ae992ec9473198cb8d1aa0d3b90e1157cac9e25",
+    "tools/product_continuity/current_work_development_lane_selftest.py": "4784e49051be60513d29686ddd45ddfb466aea929dad20ca58e0f451f6e8c8f8",
+    "tools/v076/v076_full_code_mcp_provenance.py": "c57948d3f3f4397ded97f7ec260d3e813f59085f6100166ef156124405f5205c",
+    "tools/v076/v076_full_code_mcp_provenance_selftest.py": "531711158af85490390b519135c59dba432bd426ca5121a276183950527d1ad8"
+  },
+  "source_documents": [
+    {
+      "path": "E:/SpaceSyndicateData/evidence/full-code-negative-layer-20260908-001/negative-layer-source-document-001.json",
+      "sha256": "3b6f3b075c76e0512bfefa4a84c30167294601ae77549a49957c41d90792991c"
+    }
+  ],
+  "source_transitions": [
+    {
+      "path": "tools/product_continuity/current_work_baseline_successor.py",
+      "documents": [
+        {
+          "path": "E:/SpaceSyndicateData/evidence/full-code-negative-layer-20260908-001/negative-layer-source-document-001.json",
+          "sha256": "3b6f3b075c76e0512bfefa4a84c30167294601ae77549a49957c41d90792991c"
+        }
+      ]
+    },
+    {
+      "path": "tools/product_continuity/current_work_baseline_successor_selftest.py",
+      "documents": [
+        {
+          "path": "E:/SpaceSyndicateData/evidence/full-code-negative-layer-20260908-001/negative-layer-source-document-001.json",
+          "sha256": "3b6f3b075c76e0512bfefa4a84c30167294601ae77549a49957c41d90792991c"
+        }
+      ]
+    },
+    {
+      "path": "tools/product_continuity/current_work_development_lane_selftest.py",
+      "documents": [
+        {
+          "path": "E:/SpaceSyndicateData/evidence/full-code-negative-layer-20260908-001/negative-layer-source-document-001.json",
+          "sha256": "3b6f3b075c76e0512bfefa4a84c30167294601ae77549a49957c41d90792991c"
+        }
+      ]
+    }
+  ],
+  "historical_full_code_mcp_status": "FAIL_UNPROVEN",
+  "required_gate_complete": false,
+  "asset_release_complete": false,
+  "production_green": false,
+  "human_green": false,
+  "direct_checks": [
+    {
+      "path": "E:/SpaceSyndicateData/evidence/full-code-negative-layer-20260908-001/successor-current-direct-check-001.json",
+      "sha256": "d11795e47ca5d97f42ba069ad9b68ecaa1c0e177227389745c53161236852645"
+    },
+    {
+      "path": "E:/SpaceSyndicateData/evidence/full-code-negative-layer-20260908-001/provenance156-current-direct-check-001.json",
+      "sha256": "14a2176d58cc615c26925f27cf4bc800fa19cf48db67a62a8c803816038d1d04"
+    }
+  ],
+  "coverage_note": "Finite existing test-layer repair and exact source011 authorization pairing only; old source010/preflight015/boundary proof unchanged. Full development suite pending actual normal admission; native20 input-dependent evidence reused only if unchanged.",
+  "independent_direct_review": {
+    "path": "E:/SpaceSyndicateData/evidence/full-code-negative-layer-20260908-001/independent-source011-six-source-review-001.json",
+    "sha256": "c409fe5c20786d099e08decf06172d958891ddfaaf9e9cad64b3eadd5e14b875"
+  }
+}
