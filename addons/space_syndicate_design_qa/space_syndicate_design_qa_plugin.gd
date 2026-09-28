@@ -4,12 +4,16 @@ extends EditorPlugin
 const DOCK_SCENE_PATH := "res://addons/space_syndicate_design_qa/SpaceSyndicateDesignQADock.tscn"
 const DOCK_TITLE := "Space QA"
 const CARD_AUTHORING_INSPECTOR_PLUGIN_SCRIPT := preload("res://addons/space_syndicate_design_qa/card_runtime_authoring_inspector_plugin.gd")
+const ALPHA_RUNTIME_EXPORT_PLUGIN_SCRIPT := preload("res://addons/space_syndicate_design_qa/alpha_runtime_payload_export_plugin.gd")
 
 var _dock: Control = null
 var _card_authoring_inspector_plugin: EditorInspectorPlugin = null
+var _alpha_runtime_export_plugin: EditorExportPlugin = null
 
 
 func _enter_tree() -> void:
+	_alpha_runtime_export_plugin = ALPHA_RUNTIME_EXPORT_PLUGIN_SCRIPT.new()
+	add_export_plugin(_alpha_runtime_export_plugin)
 	_card_authoring_inspector_plugin = CARD_AUTHORING_INSPECTOR_PLUGIN_SCRIPT.new()
 	_card_authoring_inspector_plugin.call("set_host_plugin", self)
 	add_inspector_plugin(_card_authoring_inspector_plugin)
@@ -28,6 +32,9 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
+	if _alpha_runtime_export_plugin != null:
+		remove_export_plugin(_alpha_runtime_export_plugin)
+		_alpha_runtime_export_plugin = null
 	if _card_authoring_inspector_plugin != null:
 		remove_inspector_plugin(_card_authoring_inspector_plugin)
 		_card_authoring_inspector_plugin = null
